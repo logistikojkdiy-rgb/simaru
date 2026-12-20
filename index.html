@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8B1E24">
+  <meta name="description" content="Simaru OJK DIY — Layanan Penjadwalan dan Peminjaman Ruang Rapat Kantor Otoritas Jasa Keuangan Daerah Istimewa Yogyakarta.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Simaru OJK DIY">
+  <title>Simaru OJK DIY — Layanan Peminjaman Ruang Rapat</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="https://ik.imagekit.io/logojkdiy/Layanan%20Terintegrasi%20-%20OJK%20DIY.png?updatedAt=.">
+  <link rel="apple-touch-icon" href="https://ik.imagekit.io/logojkdiy/Layanan%20Terintegrasi%20-%20OJK%20DIY.png?updatedAt=.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="./simaru-config.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            ojk: {
+              DEFAULT: '#8B1E24',
+              dark: '#6E161B',
+              soft: '#FDF2F2',
+              border: '#F5D0D2'
+            },
+            canvas: '#F8F7F5',
+            ink: {
+              DEFAULT: '#18181B',
+              muted: '#52525B',
+              subtle: '#71717A'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --ojk-red: #8B1E24;
+      --ojk-red-dark: #6E161B;
+      --surface: #FFFFFF;
+      --canvas: #F8F7F5;
+      --border: #E4E4E7;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--canvas);
+      color: #18181B;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--ojk-red);
+      outline-offset: 2px;
+    }
+
+    /* Popup morphing terpusat ala iOS dan Android */
+    .morph-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .morph-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .morph-card {
+      transform: scale(0.86) translateY(10px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, width 0.28s ease;
+    }
+    .morph-backdrop.open .morph-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+    .morph-icon-shell {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.32s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+    }
+    .morph-icon-shell.state-loading {
+      background-color: #F4F4F5;
+      color: #8B1E24;
+    }
+    .morph-icon-shell.state-success {
+      background-color: #ECFDF5;
+      color: #047857;
+      transform: scale(1.06);
+    }
+    .morph-icon-shell.state-warning {
+      background-color: #FFFBEB;
+      color: #B45309;
+      transform: scale(1.04);
+    }
+    .morph-icon-shell.state-error {
+      background-color: #FEF2F2;
+      color: #B91C1C;
+      transform: scale(1.04);
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    .spin-ring {
+      animation: spinRing 0.85s linear infinite;
+    }
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 48; }
+      to { stroke-dashoffset: 0; }
+    }
+    .check-path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawCheck 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .nav-btn-active {
+      background-color: #FDF2F2;
+      color: #8B1E24;
+      font-weight: 600;
+    }
+
+    /* Aturan cetak laporan resmi A4 anti terpotong */
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      #printArea {
+        display: block !important;
+        position: static !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      table { page-break-inside: auto; width: 100%; border-collapse: collapse; }
+      tr { page-break-inside: avoid; }
+      @page { size: A4 portrait; margin: 16mm 18mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Banner Pasang Aplikasi PWA (muncul bila perangkat mendukung) -->
+  <div id="pwaInstallBanner" class="no-print hidden bg-ojk text-white px-4 py-2.5 text-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex w-7 h-7 rounded-lg bg-white/15 items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </span>
+        <span class="truncate">Pasang <strong>Simaru OJK DIY</strong> di layar utama agar akses lebih cepat.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnInstallPwa" type="button" class="px-3 py-1.5 rounded-lg bg-white text-ojk font-semibold text-xs min-h-[36px] hover:bg-ojk-soft transition">Pasang</button>
+        <button id="btnDismissPwa" type="button" aria-label="Tutup banner" class="p-1.5 rounded-lg hover:bg-white/15 min-w-[36px] min-h-[36px] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama -->
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-zinc-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="https://ik.imagekit.io/logojkdiy/Layanan%20Terintegrasi%20-%20OJK%20DIY.png?updatedAt=." alt="Logo OJK DIY" class="w-9 h-9 rounded-lg object-contain border border-zinc-200 bg-white p-1 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-heading font-bold text-base sm:text-lg text-ink leading-tight truncate">Simaru OJK DIY</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-ojk-soft text-ojk border border-ojk-border">Uji Coba</span>
+          </div>
+          <p class="text-xs text-ink-muted truncate">Layanan Peminjaman Ruang Rapat</p>
+        </div>
+      </div>
+
+      <!-- Navigasi Desktop -->
+      <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1">
+        <button type="button" data-nav="jadwal" class="nav-desktop px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[40px]">Jadwal</button>
+        <button type="button" data-nav="ruangan" class="nav-desktop px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[40px]">Ruangan</button>
+        <button type="button" data-nav="ajukan" class="nav-desktop px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[40px]">Ajukan Pinjam</button>
+        <button type="button" data-nav="riwayat" class="nav-desktop px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[40px]">Pengajuan Saya</button>
+        <button type="button" data-nav="admin" id="navAdminDesktop" class="nav-desktop hidden px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[40px]">Panel Admin</button>
+      </nav>
+
+      <!-- Tombol Akun / Masuk -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="modeBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-ink-muted border border-zinc-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span id="modeBadgeText">Terhubung</span>
+        </span>
+        <button id="btnAccount" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-ojk text-white hover:bg-ojk-dark transition min-h-[44px]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="btnAccountLabel">Masuk</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-10">
+
+    <!-- VIEW 1: JADWAL & BERANDA -->
+    <section id="view-jadwal" class="app-view space-y-6">
+      <div class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-ojk mb-1" id="todayDateLabel">Hari ini</p>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Ketersediaan ruang rapat OJK DIY</h2>
+          <p class="text-sm text-ink-muted mt-1">Periksa jadwal harian terlebih dahulu sebelum mengajukan peminjaman ruangan.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="navigateTo('ajukan')" class="px-4 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[44px] inline-flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Ajukan peminjaman
+          </button>
+          <button type="button" onclick="refreshAllData(true)" class="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-300 text-ink text-sm font-medium hover:bg-zinc-50 transition min-h-[44px] inline-flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Muat ulang
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Cepat -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-ink-muted">Kegiatan hari ini</p>
+          <p class="font-heading text-2xl font-bold text-ink mt-1 tabular-nums" id="statTodayCount">0</p>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-ink-muted">Ruangan tersedia sekarang</p>
+          <p class="font-heading text-2xl font-bold text-emerald-700 mt-1 tabular-nums" id="statAvailNow">9</p>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-ink-muted">Bulan ini disetujui</p>
+          <p class="font-heading text-2xl font-bold text-ink mt-1 tabular-nums" id="statMonthApproved">0</p>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-ink-muted">Menunggu persetujuan</p>
+          <p class="font-heading text-2xl font-bold text-amber-700 mt-1 tabular-nums" id="statPendingPublic">0</p>
+        </div>
+      </div>
+
+      <!-- Kalender & Agenda Tanggal Terpilih -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="shiftMonth(-1)" aria-label="Bulan sebelumnya" class="w-10 h-10 rounded-lg border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center text-ink">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <h3 id="calTitle" class="font-heading font-bold text-base text-ink min-w-[140px] text-center">Desember 2026</h3>
+              <button type="button" onclick="shiftMonth(1)" aria-label="Bulan berikutnya" class="w-10 h-10 rounded-lg border border-zinc-200 hover:bg-zinc-50 flex items-center justify-center text-ink">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <select id="calRoomFilter" onchange="renderCalendar()" class="flex-1 sm:w-52 px-3 py-2 rounded-lg border border-zinc-300 text-sm bg-white min-h-[40px]">
+                <option value="all">Semua ruangan</option>
+              </select>
+              <button type="button" onclick="goToday()" class="px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold hover:bg-zinc-50 min-h-[40px]">Hari ini</button>
+            </div>
+          </div>
+
+          <div class="cal-grid text-center text-xs font-semibold text-ink-muted mb-1.5">
+            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+
+          <div class="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Disetujui</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Menunggu</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>Penjadwalan ulang</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100">
+            <div>
+              <h3 class="font-heading font-bold text-base text-ink" id="selectedDayTitle">Agenda terpilih</h3>
+              <p class="text-xs text-ink-muted" id="selectedDaySubtitle">Pilih tanggal pada kalender</p>
+            </div>
+            <button type="button" onclick="quickBookSelectedDate()" class="px-3 py-2 rounded-lg bg-ojk-soft text-ojk text-xs font-semibold hover:bg-ojk-border/60 transition min-h-[38px]">+ Pinjam tanggal ini</button>
+          </div>
+          <div id="selectedDayList" class="mt-3 space-y-2.5 flex-1 overflow-y-auto max-h-[440px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: KATALOG RUANGAN -->
+    <section id="view-ruangan" class="app-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Katalog ruang rapat</h2>
+          <p class="text-sm text-ink-muted mt-1">Pilih ruangan yang sesuai kapasitas kegiatan Anda, lalu lihat galeri atau langsung ajukan peminjaman.</p>
+        </div>
+      </div>
+      <div id="roomsCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- VIEW 3: FORMULIR PENGAJUAN 4 LANGKAH -->
+    <section id="view-ajukan" class="app-view hidden">
+      <div id="bookingAuthGate" class="hidden max-w-lg mx-auto bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-ojk-soft text-ojk mx-auto flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 class="font-heading text-xl font-bold text-ink">Masuk terlebih dahulu untuk mengajukan</h2>
+        <p class="text-sm text-ink-muted mt-2">Gunakan email kantor <strong>@ojk.go.id</strong> atau email terdaftar Anda. Tidak perlu kata sandi, kode verifikasi dikirim langsung ke email.</p>
+        <button type="button" onclick="openLoginModal()" class="mt-5 w-full sm:w-auto px-6 py-3 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[46px]">Masuk dengan email</button>
+      </div>
+
+      <div id="bookingWizardWrap" class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+        <!-- Stepper -->
+        <div class="px-5 py-4 bg-zinc-50 border-b border-zinc-200">
+          <div class="grid grid-cols-4 gap-2 text-center sm:text-left">
+            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="1">
+              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-ojk text-white shrink-0">1</span>
+              <span class="text-xs font-semibold text-ink">Data PIC</span>
+            </div>
+            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="2">
+              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0">2</span>
+              <span class="text-xs font-medium text-ink-muted">Waktu</span>
+            </div>
+            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="3">
+              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0">3</span>
+              <span class="text-xs font-medium text-ink-muted">Ruangan</span>
+            </div>
+            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="4">
+              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0">4</span>
+              <span class="text-xs font-medium text-ink-muted">Konfirmasi</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="bookingForm" class="p-5 sm:p-7 space-y-6" novalidate>
+          <!-- Step 1 -->
+          <div class="wizard-step space-y-4" data-step="1">
+            <div>
+              <h3 class="font-heading text-lg font-bold text-ink">Informasi penanggung jawab</h3>
+              <p class="text-sm text-ink-muted">Pastikan nomor WhatsApp aktif untuk menerima status persetujuan.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="fNamaPic" class="block text-sm font-semibold text-ink mb-1.5">Nama PIC acara <span class="text-ojk">*</span></label>
+                <input id="fNamaPic" type="text" required placeholder="Nama lengkap penanggung jawab" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label for="fUnit" class="block text-sm font-semibold text-ink mb-1.5">Unit kerja / departemen <span class="text-ojk">*</span></label>
+                <select id="fUnit" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]"></select>
+              </div>
+              <div>
+                <label for="fEmail" class="block text-sm font-semibold text-ink mb-1.5">Email peminjam <span class="text-ojk">*</span></label>
+                <input id="fEmail" type="email" required placeholder="nama@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px] bg-zinc-50">
+              </div>
+              <div>
+                <label for="fTelepon" class="block text-sm font-semibold text-ink mb-1.5">Nomor WhatsApp <span class="text-ojk">*</span></label>
+                <input id="fTelepon" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="wizard-step hidden space-y-4" data-step="2">
+            <div>
+              <h3 class="font-heading text-lg font-bold text-ink">Detail waktu dan kegiatan</h3>
+              <p class="text-sm text-ink-muted">Semua waktu menggunakan zona Waktu Indonesia Barat (WIB).</p>
+            </div>
+            <div>
+              <label for="fKeterangan" class="block text-sm font-semibold text-ink mb-1.5">Nama / keterangan kegiatan <span class="text-ojk">*</span></label>
+              <textarea id="fKeterangan" rows="3" required placeholder="Contoh: Rapat Koordinasi Pengawasan LJK Triwulan I" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="fTglMulai" class="block text-sm font-semibold text-ink mb-1.5">Tanggal mulai <span class="text-ojk">*</span></label>
+                <input id="fTglMulai" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label for="fTglSelesai" class="block text-sm font-semibold text-ink mb-1.5">Tanggal selesai <span class="text-ojk">*</span></label>
+                <input id="fTglSelesai" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label for="fJamMulai" class="block text-sm font-semibold text-ink mb-1.5">Jam mulai (WIB) <span class="text-ojk">*</span></label>
+                <input id="fJamMulai" type="time" required value="09:00" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label for="fJamSelesai" class="block text-sm font-semibold text-ink mb-1.5">Jam selesai (WIB) <span class="text-ojk">*</span></label>
+                <input id="fJamSelesai" type="time" required value="11:30" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="wizard-step hidden space-y-4" data-step="3">
+            <div>
+              <h3 class="font-heading text-lg font-bold text-ink">Pilih ruangan dan kelengkapan</h3>
+              <p class="text-sm text-ink-muted">Sistem memeriksa otomatis apakah ada jadwal bersamaan pada waktu yang dipilih.</p>
+            </div>
+            <div>
+              <label for="fRuangan" class="block text-sm font-semibold text-ink mb-1.5">Ruangan <span class="text-ojk">*</span></label>
+              <select id="fRuangan" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]"></select>
+            </div>
+
+            <!-- Panel Hasil Pemeriksaan Jadwal Bersamaan -->
+            <div id="availabilityBox" class="hidden rounded-xl p-4 border text-sm"></div>
+
+            <!-- Opsi Khusus Ballroom Indraprasta -->
+            <div id="ballroomOptions" class="hidden space-y-4 p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div>
+                <h4 class="font-heading font-bold text-sm text-ojk">Model penataan Ballroom Indraprasta</h4>
+                <p class="text-xs text-ink-muted mt-0.5">Pilih bentuk penataan kursi sesuai perkiraan jumlah peserta.</p>
+              </div>
+              <div id="ballroomLayoutCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+              <input type="hidden" id="fPenataan" value="Standar">
+
+              <div>
+                <p class="text-sm font-semibold text-ink mb-2">Kelengkapan penunjang</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="equipmentCheckboxes"></div>
+              </div>
+            </div>
+
+            <div>
+              <label for="fCatatan" class="block text-sm font-semibold text-ink mb-1.5">Catatan tambahan (opsional)</label>
+              <textarea id="fCatatan" rows="2" placeholder="Contoh: Butuh 2 mikrofon tambahan atau monitor bahan tayang" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="wizard-step hidden space-y-4" data-step="4">
+            <div>
+              <h3 class="font-heading text-lg font-bold text-ink">Konfirmasi pengajuan</h3>
+              <p class="text-sm text-ink-muted">Periksa kembali seluruh rincian sebelum mengirimkan permohonan ke Tim Logistik.</p>
+            </div>
+            <div id="summaryCard" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer">
+              <input id="fAgreement" type="checkbox" class="mt-0.5 w-5 h-5 accent-[#8B1E24] rounded">
+              <span class="text-sm text-ink">Saya menyatakan seluruh data kegiatan yang diisi sudah benar dan siap mematuhi tata tertib penggunaan ruang rapat OJK DIY.</span>
+            </label>
+          </div>
+
+          <!-- Navigasi Wizard -->
+          <div class="pt-4 border-t border-zinc-200 flex items-center justify-between gap-3">
+            <button type="button" id="btnWizPrev" onclick="stepWizard(-1)" class="hidden px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-semibold text-ink hover:bg-zinc-50 min-h-[44px]">Kembali</button>
+            <button type="button" id="btnWizNext" onclick="stepWizard(1)" class="ml-auto px-5 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Berikutnya</button>
+            <button type="submit" id="btnWizSubmit" class="hidden ml-auto px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:opacity-50 min-h-[44px]">Kirim pengajuan</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PENGAJUAN SAYA -->
+    <section id="view-riwayat" class="app-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Pengajuan saya</h2>
+          <p class="text-sm text-ink-muted mt-0.5">Pantau status persetujuan dan unduh surat peminjaman Anda di sini.</p>
+        </div>
+        <button type="button" onclick="navigateTo('ajukan')" class="px-4 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px] self-start sm:self-auto">+ Ajukan baru</button>
+      </div>
+      <div id="myBookingsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- VIEW 5: PANEL ADMIN LOGISTIK -->
+    <section id="view-admin" class="app-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Panel Admin Logistik</h2>
+          <p class="text-sm text-ink-muted mt-0.5">Kelola antrean persetujuan, pengaturan ruangan, laporan resmi, dan catatan aktivitas.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-admin-tab="antrean" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-ojk text-white min-h-[40px]">Antrean & Data</button>
+          <button type="button" data-admin-tab="ruang" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Master Ruangan</button>
+          <button type="button" data-admin-tab="laporan" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Statistik & Cetak</button>
+          <button type="button" data-admin-tab="audit" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Catatan Aktivitas</button>
+        </div>
+      </div>
+
+      <!-- Admin KPI -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Total pengajuan</p><p class="font-heading text-2xl font-bold tabular-nums mt-1" id="admKpiTotal">0</p></div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Menunggu</p><p class="font-heading text-2xl font-bold text-amber-700 tabular-nums mt-1" id="admKpiPending">0</p></div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Disetujui</p><p class="font-heading text-2xl font-bold text-emerald-700 tabular-nums mt-1" id="admKpiApproved">0</p></div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Ditolak / dibatalkan</p><p class="font-heading text-2xl font-bold text-red-700 tabular-nums mt-1" id="admKpiRejected">0</p></div>
+      </div>
+
+      <!-- Admin Sub-Tab 1: Antrean & Daftar Pengajuan -->
+      <div id="admin-tab-antrean" class="admin-subtab bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-zinc-200 flex flex-col sm:flex-row gap-3">
+          <input id="admSearch" type="search" placeholder="Cari PIC, kegiatan, kode, atau ruangan..." class="flex-1 px-3.5 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+          <select id="admStatusFilter" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-sm bg-white min-h-[42px]">
+            <option value="all">Semua status</option>
+            <option value="menunggu">Menunggu persetujuan</option>
+            <option value="disetujui">Disetujui</option>
+            <option value="penjadwalan_ulang">Penjadwalan ulang</option>
+            <option value="ditolak">Ditolak</option>
+            <option value="dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Jadwal (WIB)</th>
+                <th class="px-4 py-3 font-semibold">Kegiatan & Ruangan</th>
+                <th class="px-4 py-3 font-semibold">PIC & Unit</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="admTableBody" class="divide-y divide-zinc-100"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 border-t border-zinc-200 flex items-center justify-between text-xs text-ink-muted">
+          <span id="admPageInfo">Menampilkan 0 data</span>
+          <div class="flex gap-2">
+            <button type="button" id="admPrevBtn" onclick="changeAdminPage(-1)" class="px-3 py-1.5 rounded-lg border border-zinc-300 font-semibold disabled:opacity-40 min-h-[36px]">Sebelumnya</button>
+            <button type="button" id="admNextBtn" onclick="changeAdminPage(1)" class="px-3 py-1.5 rounded-lg bg-ink text-white font-semibold disabled:opacity-40 min-h-[36px]">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 2: Master Ruangan (termasuk 3+1 ruang khusus) -->
+      <div id="admin-tab-ruang" class="admin-subtab hidden bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+        <div>
+          <h3 class="font-heading font-bold text-base text-ink">Pengaturan tampil ruangan di formulir pegawai</h3>
+          <p class="text-xs text-ink-muted mt-0.5">Aktifkan ruang khusus sewaktu-waktu jika dibuka untuk peminjaman umum.</p>
+        </div>
+        <div id="adminRoomsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Admin Sub-Tab 3: Statistik & Cetak Laporan A4 -->
+      <div id="admin-tab-laporan" class="admin-subtab hidden space-y-5">
+        <div class="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+            <div>
+              <label for="repType" class="block text-xs font-semibold text-ink-muted mb-1">Jenis laporan</label>
+              <select id="repType" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm bg-white min-h-[42px]">
+                <option value="umum">Rekapitulasi menyeluruh</option>
+                <option value="ruangan">Analisis per ruangan</option>
+                <option value="unit">Analisis per unit kerja</option>
+              </select>
+            </div>
+            <div>
+              <label for="repStart" class="block text-xs font-semibold text-ink-muted mb-1">Dari tanggal</label>
+              <input id="repStart" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+            </div>
+            <div>
+              <label for="repEnd" class="block text-xs font-semibold text-ink-muted mb-1">Sampai tanggal</label>
+              <input id="repEnd" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+            </div>
+          </div>
+          <button type="button" onclick="printOfficialReport()" class="px-5 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px] shrink-0">Cetak laporan A4</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white border border-zinc-200 rounded-2xl p-5">
+            <h3 class="font-heading font-bold text-sm text-ink mb-4">Frekuensi pemakaian ruangan</h3>
+            <div class="h-72"><canvas id="chartRooms"></canvas></div>
+          </div>
+          <div class="bg-white border border-zinc-200 rounded-2xl p-5">
+            <h3 class="font-heading font-bold text-sm text-ink mb-4">Tren pengajuan bulanan</h3>
+            <div class="h-72"><canvas id="chartMonthly"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 4: Catatan Aktivitas -->
+      <div id="admin-tab-audit" class="admin-subtab hidden bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+          <h3 class="font-heading font-bold text-sm text-ink">Catatan aktivitas pengelola</h3>
+          <button type="button" onclick="loadAuditLogs()" class="px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-semibold hover:bg-zinc-50 min-h-[36px]">Segarkan</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Waktu (WIB)</th>
+                <th class="px-4 py-3 font-semibold">Pengelola</th>
+                <th class="px-4 py-3 font-semibold">Tindakan</th>
+                <th class="px-4 py-3 font-semibold">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsBody" class="divide-y divide-zinc-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigasi Bawah Khusus Mobile -->
+  <nav aria-label="Navigasi seluler" class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-zinc-200 safe-bottom">
+    <div class="grid grid-cols-4 max-w-md mx-auto" id="mobileNavGrid">
+      <button type="button" data-nav="jadwal" class="nav-mobile flex flex-col items-center justify-center py-2 text-[11px] font-medium text-ink-muted min-h-[54px]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Jadwal
+      </button>
+      <button type="button" data-nav="ruangan" class="nav-mobile flex flex-col items-center justify-center py-2 text-[11px] font-medium text-ink-muted min-h-[54px]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+        Ruangan
+      </button>
+      <button type="button" data-nav="ajukan" class="nav-mobile flex flex-col items-center justify-center py-2 text-[11px] font-medium text-ink-muted min-h-[54px]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Ajukan
+      </button>
+      <button type="button" data-nav="riwayat" class="nav-mobile flex flex-col items-center justify-center py-2 text-[11px] font-medium text-ink-muted min-h-[54px]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Saya
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Masuk (OTP Email OJK / Uji Coba) -->
+  <div id="loginModal" class="no-print fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 max-w-md w-full p-6 shadow-xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">Masuk ke Simaru OJK DIY</h3>
+          <p class="text-xs text-ink-muted mt-1">Gunakan email kantor <strong>@ojk.go.id</strong> atau email yang sudah terdaftar.</p>
+        </div>
+        <button type="button" onclick="closeModal('loginModal')" aria-label="Tutup" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="loginStepEmail" class="space-y-4">
+        <div>
+          <label for="loginEmailInput" class="block text-sm font-semibold text-ink mb-1.5">Alamat email</label>
+          <input id="loginEmailInput" type="email" placeholder="nama.anda@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+        </div>
+        <button type="button" onclick="submitEmailLogin()" class="w-full py-3 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[46px]">Kirim kode masuk</button>
+        <div id="demoQuickSwitch" class="hidden pt-3 border-t border-zinc-100 space-y-2">
+          <p class="text-xs text-ink-muted text-center">Pratinjau cepat (sebelum layanan tersambung penuh):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="enterPreviewSession('pegawai')" class="py-2.5 px-3 rounded-xl border border-zinc-300 text-xs font-semibold hover:bg-zinc-50 min-h-[42px]">Masuk sebagai Pegawai</button>
+            <button type="button" onclick="enterPreviewSession('admin')" class="py-2.5 px-3 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 min-h-[42px]">Masuk sebagai Admin</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loginStepOtp" class="hidden space-y-4">
+        <p class="text-sm text-ink-muted">Masukkan kode 6 digit yang dikirim ke <strong id="otpTargetEmail" class="text-ink"></strong>.</p>
+        <input id="loginOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-zinc-300 text-center text-lg font-bold tracking-[0.35em] tabular-nums min-h-[48px]">
+        <div class="flex gap-2">
+          <button type="button" onclick="resetLoginStep()" class="px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-medium min-h-[44px]">Ganti email</button>
+          <button type="button" onclick="verifyOtpLogin()" class="flex-1 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Verifikasi & masuk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tindakan Admin (Tolak / Jadwal Ulang / Detail) -->
+  <div id="actionModal" class="no-print fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="actionModalTitle" class="font-heading text-lg font-bold text-ink">Rincian pengajuan</h3>
+        <button type="button" onclick="closeModal('actionModal')" aria-label="Tutup" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="actionModalBody" class="space-y-4 text-sm"></div>
+      <div id="actionModalFooter" class="pt-3 border-t border-zinc-100 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal Galeri Foto Ruangan -->
+  <div id="galleryModal" class="no-print fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/75 p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
+        <h3 id="galleryTitle" class="font-heading font-bold text-base text-ink">Galeri ruangan</h3>
+        <button type="button" onclick="closeModal('galleryModal')" aria-label="Tutup galeri" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 bg-zinc-950 flex items-center justify-center">
+        <img id="galleryMainImg" src="" alt="Foto ruangan" class="max-h-[60vh] w-auto object-contain rounded-lg">
+      </div>
+      <div id="galleryThumbs" class="p-3 bg-white flex gap-2 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- POPUP MORPHING TERPUSAT ALA iOS / ANDROID (Proses -> Loading -> Centang Berhasil) -->
+  <div id="morphPopup" role="dialog" aria-modal="true" aria-live="polite" class="no-print morph-backdrop fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/45 backdrop-blur-[5px] p-4">
+    <div class="morph-card bg-white rounded-[26px] border border-zinc-200/80 shadow-2xl max-w-[330px] w-full px-6 py-7 text-center">
+      <div class="flex justify-center mb-4">
+        <div id="morphIconShell" class="morph-icon-shell state-loading">
+          <div id="morphIconInner"></div>
+        </div>
+      </div>
+      <h3 id="morphTitle" class="font-heading font-bold text-lg text-ink">Memproses...</h3>
+      <p id="morphMessage" class="text-sm text-ink-muted mt-1.5 leading-relaxed">Mohon tunggu sejenak.</p>
+      <div id="morphActions" class="mt-5 hidden">
+        <button id="morphCloseBtn" type="button" onclick="closeStatusPopup()" class="w-full py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-zinc-800 transition min-h-[44px]">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area Cetak Laporan Resmi A4 -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    const CFG = window.SIMARU_CONFIG || {};
+    const EQUIPMENT_LIST = [
+      'LED Proyektor', 'Meja Classroom', 'Layar TV', 'Layar Matador',
+      'Sound System', 'Kamera Zoom', 'Panggung'
+    ];
+
+    const FALLBACK_ROOMS = [
+      { id: 'r1', kode: 'ballroom-indraprasta', nama: 'Ballroom Indraprasta', kapasitas_teks: '60-200 Orang (Fleksibel)', is_ballroom: true, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALL%20INDRAPRASTA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALL%20INDRAPRASTA%201.png?updatedAt=.','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20CLASSROOM.png?updatedAt=1762162520263','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20ROUNDTABLE.png?updatedAt=1762162513892','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20KLASIKAL.png?updatedAt=1762162513759','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20USHAPE.png?updatedAt=1762162513406'], model_penataan: [
+        { nama: 'Roundtable', kapasitas: '80 - 100 orang', foto: 'https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20ROUNDTABLE.png?updatedAt=1762162513892' },
+        { nama: 'U Shape', kapasitas: '60 - 80 orang', foto: 'https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20USHAPE.png?updatedAt=1762162513406' },
+        { nama: 'Classical', kapasitas: '120 - 150 orang', foto: 'https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20KLASIKAL.png?updatedAt=1762162513759' },
+        { nama: 'Theater', kapasitas: '150 - 200 orang', foto: 'https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALL%20INDRAPRASTA%20CLASSROOM.png?updatedAt=1762162520263' }
+      ]},
+      { id: 'r2', kode: 'ruang-rapat-bima', nama: 'Ruang Rapat Bima', kapasitas_teks: '20-35 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20BIMA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20BIMA%201.png?updatedAt=.','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/RUANG%20BIMA%202.png?updatedAt=1762162530676','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/RUANG%20BIMA%203.png?updatedAt=1762162529090'], model_penataan: [] },
+      { id: 'r3', kode: 'ruang-rapat-sadewa', nama: 'Ruang Rapat Sadewa', kapasitas_teks: '8-10 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20SADEWA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20SADEWA%201.png?updatedAt=.','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/RUANG%20SADEWA%202.png?updatedAt=1762162531003'], model_penataan: [] },
+      { id: 'r4', kode: 'ruang-rapat-nakula', nama: 'Ruang Rapat Nakula', kapasitas_teks: '8-10 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20NAKULA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20NAKULA%201.png?updatedAt=.','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/RUANG%20NAKULA%202.png?updatedAt=1762162530825'], model_penataan: [] },
+      { id: 'r5', kode: 'ruang-rapat-arjuna', nama: 'Ruang Rapat Arjuna', kapasitas_teks: '8-10 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20ARJUNA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20ARJUNA%201.png?updatedAt=.'], model_penataan: [] },
+      { id: 'r6', kode: 'bale-astama', nama: 'Bale Astama', kapasitas_teks: '60 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALE%20ASTAMA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALE%20ASTAMA%201.png?updatedAt=.','https://ik.imagekit.io/logojkdiy/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/BALE%20ASTAMA%202.png?updatedAt=1762162526361'], model_penataan: [] },
+      { id: 'r7', kode: 'bale-acitya', nama: 'Bale Acitya', kapasitas_teks: '30 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALE%20ACITYA%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALE%20ACITYA%201.png?updatedAt=.'], model_penataan: [] },
+      { id: 'r8', kode: 'bale-hinggil', nama: 'Bale Hinggil', kapasitas_teks: '10-15 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALE%20HINGGIL%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/BALE%20HINGGIL%201.png?updatedAt=.'], model_penataan: [] },
+      { id: 'r9', kode: 'ruang-rekreasi', nama: 'Ruang Rekreasi', kapasitas_teks: '30 Orang', is_ballroom: false, is_publik_form: true, is_aktif: true, foto_utama: 'https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20REKREASI%201.png?updatedAt=.', galeri_foto: ['https://ik.imagekit.io/logojkdiy/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20III/RUANG%20REKREASI%201.png?updatedAt=.'], model_penataan: [] },
+      { id: 'r10', kode: 'lobby-kantor', nama: 'Lobby Kantor', kapasitas_teks: 'Area Khusus', is_ballroom: false, is_publik_form: false, is_aktif: true, foto_utama: '', galeri_foto: [], model_penataan: [] },
+      { id: 'r11', kode: 'ruang-shinta-1', nama: 'Ruang Shinta 1', kapasitas_teks: 'Ruang Khusus', is_ballroom: false, is_publik_form: false, is_aktif: true, foto_utama: '', galeri_foto: [], model_penataan: [] },
+      { id: 'r12', kode: 'ruang-rapat-yudhistira', nama: 'Ruang Rapat Yudhistira', kapasitas_teks: 'Ruang Khusus', is_ballroom: false, is_publik_form: false, is_aktif: true, foto_utama: '', galeri_foto: [], model_penataan: [] },
+      { id: 'r13', kode: 'ruang-rapat-shinta-2', nama: 'Ruang Rapat Shinta 2', kapasitas_teks: 'Ruang Khusus', is_ballroom: false, is_publik_form: false, is_aktif: true, foto_utama: '', galeri_foto: [], model_penataan: [] }
+    ];
+
+    const FALLBACK_UNITS = [
+      { id: 'u1', kode: 'koyk', nama: 'Kantor OJK DIY' },
+      { id: 'u2', kode: 'pengawasan-ljk-1', nama: 'Pengawasan LJK 1' },
+      { id: 'u3', kode: 'pengawasan-ljk-2', nama: 'Pengawasan LJK 2' },
+      { id: 'u4', kode: 'pengawasan-ljk-12', nama: 'Pengawasan LJK 1 dan 2' },
+      { id: 'u5', kode: 'perizinan', nama: 'Perizinan' },
+      { id: 'u6', kode: 'pepk-lms', nama: 'PEPK dan LMS' },
+      { id: 'u7', kode: 'lmst', nama: 'Layanan Manajemen Strategis (LMSt)' },
+      { id: 'u8', kode: 'sekretaris', nama: 'Sekretaris dan Pimpinan' },
+      { id: 'u9', kode: 'budaya-kerja', nama: 'Budaya Kerja dan IIPOJK DIY' },
+      { id: 'u10', kode: 'ojk-pusat', nama: 'OJK Kantor Pusat dan Daerah Lain' },
+      { id: 'u11', kode: 'fkijk-mitra', nama: 'FKIJK DIY dan Mitra Eksternal' }
+    ];
+
+    const state = {
+      client: null,
+      liveConnected: false,
+      user: null,
+      rooms: [...FALLBACK_ROOMS],
+      units: [...FALLBACK_UNITS],
+      schedule: [],
+      adminBookings: [],
+      auditLogs: [],
+      currentView: 'jadwal',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      selectedDate: '',
+      wizardStep: 1,
+      adminPage: 1,
+      adminLimit: 10,
+      charts: { rooms: null, monthly: null },
+      deferredInstallPrompt: null
+    };
+
+    // Utilitas tanggal lokal WIB tanpa pergeseran UTC
+    function toLocalIso(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatIdDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).slice(0, 10).split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function shortTime(t) {
+      return String(t || '').slice(0, 5);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function statusMeta(st) {
+      const s = String(st || 'menunggu').toLowerCase();
+      if (s === 'disetujui') return { label: 'Disetujui', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', dot: 'bg-emerald-600' };
+      if (s === 'ditolak') return { label: 'Ditolak', cls: 'bg-red-50 text-red-800 border-red-200', dot: 'bg-red-600' };
+      if (s === 'dibatalkan') return { label: 'Dibatalkan', cls: 'bg-zinc-100 text-zinc-700 border-zinc-200', dot: 'bg-zinc-500' };
+      if (s === 'penjadwalan_ulang') return { label: 'Penjadwalan ulang', cls: 'bg-sky-50 text-sky-800 border-sky-200', dot: 'bg-sky-600' };
+      return { label: 'Menunggu', cls: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500' };
+    }
+
+    // Popup Morphing Terpusat (Proses -> Loading -> Centang Berhasil / Peringatan / Gagal)
+    let popupAutoTimer = null;
+    function showStatusPopup(mode, title, message, autoCloseMs = 0) {
+      clearTimeout(popupAutoTimer);
+      const backdrop = document.getElementById('morphPopup');
+      const shell = document.getElementById('morphIconShell');
+      const inner = document.getElementById('morphIconInner');
+      const titleEl = document.getElementById('morphTitle');
+      const msgEl = document.getElementById('morphMessage');
+      const actions = document.getElementById('morphActions');
+
+      shell.className = 'morph-icon-shell state-' + mode;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (mode === 'loading') {
+        inner.innerHTML = `<svg class="w-9 h-9 spin-ring" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="#E4E4E7" stroke-width="3.5"/><path d="M18 4a14 14 0 0 1 14 14" stroke="#8B1E24" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+        actions.classList.add('hidden');
+      } else if (mode === 'success') {
+        inner.innerHTML = `<svg class="w-10 h-10" viewBox="0 0 36 36" fill="none"><path class="check-path" d="M9.5 18.5L15.5 24.5L27 12.5" stroke="#047857" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        actions.classList.remove('hidden');
+      } else if (mode === 'warning') {
+        inner.innerHTML = `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`;
+        actions.classList.remove('hidden');
+      } else {
+        inner.innerHTML = `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>`;
+        actions.classList.remove('hidden');
+      }
+
+      backdrop.classList.add('open');
+      if (autoCloseMs > 0) {
+        popupAutoTimer = setTimeout(closeStatusPopup, autoCloseMs);
+      }
+    }
+
+    function closeStatusPopup() {
+      clearTimeout(popupAutoTimer);
+      document.getElementById('morphPopup').classList.remove('open');
+    }
+
+    function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+    async function runWithMorphPopup(loadingTitle, loadingMsg, taskFn, successTitle, successMsg) {
+      showStatusPopup('loading', loadingTitle, loadingMsg);
+      const started = Date.now();
+      try {
+        const res = await taskFn();
+        const elapsed = Date.now() - started;
+        if (elapsed < 550) await wait(550 - elapsed);
+        showStatusPopup('success', successTitle, typeof successMsg === 'function' ? successMsg(res) : successMsg, 2100);
+        return res;
+      } catch (err) {
+        const elapsed = Date.now() - started;
+        if (elapsed < 450) await wait(450 - elapsed);
+        const raw = String(err?.message || '');
+        if (raw.includes('JADWAL_BERSAMAAN')) {
+          showStatusPopup('warning', 'Jadwal bersamaan', raw.replace(/^.*JADWAL_BERSAMAAN:\s*/, ''));
+        } else if (raw.includes('AKSES_DITOLAK')) {
+          showStatusPopup('warning', 'Email belum terdaftar', 'Hubungi Admin Logistik OJK DIY untuk mendaftarkan email Anda.');
+        } else {
+          showStatusPopup('error', 'Proses belum berhasil', 'Permintaan belum dapat diselesaikan saat ini. Silakan periksa koneksi lalu coba kembali.');
+        }
+        throw err;
+      }
+    }
+
+    // Inisialisasi Layanan
+    function initBackendClient() {
+      const hasKey = CFG.SERVER_URL && CFG.PUBLISHABLE_KEY && CFG.PUBLISHABLE_KEY.trim().length > 15;
+      if (hasKey && window.supabase && typeof window.supabase.createClient === 'function') {
+        state.client = window.supabase.createClient(CFG.SERVER_URL, CFG.PUBLISHABLE_KEY);
+        state.liveConnected = true;
+        document.getElementById('modeBadgeText').textContent = 'Layanan aktif';
+        document.getElementById('demoQuickSwitch').classList.add('hidden');
+      } else {
+        state.liveConnected = false;
+        document.getElementById('modeBadgeText').textContent = 'Mode pratinjau';
+        document.getElementById('demoQuickSwitch').classList.remove('hidden');
+        seedPreviewSchedule();
+      }
+    }
+
+    function seedPreviewSchedule() {
+      const today = toLocalIso();
+      const tmr = toLocalIso(new Date(Date.now() + 86400000));
+      state.schedule = [
+        { id: 'pv-1', kode_booking: 'SPRR-2026-0482', ruangan_id: 'r1', nama_ruangan: 'Ballroom Indraprasta', tanggal_mulai: '2027-01-12', tanggal_selesai: '2027-01-12', jam_mulai: '08:00:00', jam_selesai: '12:00:00', keterangan_kegiatan: 'Kunjungan studi', nama_pic: 'Galuh Santika Daniswara', nama_unit: 'Kantor OJK DIY', email_peminjam: 'galuh.santika@ojk.go.id', no_telepon: '08112644741', model_penataan: 'Theater', kelengkapan_penunjang: ['LED Proyektor', 'Sound System'], status: 'disetujui', ada_antrean_bersamaan: false },
+        { id: 'pv-2', kode_booking: 'SPRR-2026-0483', ruangan_id: 'r1', nama_ruangan: 'Ballroom Indraprasta', tanggal_mulai: '2027-01-14', tanggal_selesai: '2027-01-14', jam_mulai: '09:00:00', jam_selesai: '12:00:00', keterangan_kegiatan: 'Kunjungan Edukasi SMK 1 Mandiraja', nama_pic: 'Galuh Santika Daniswara', nama_unit: 'Kantor OJK DIY', email_peminjam: 'galuh.santika@ojk.go.id', no_telepon: '08112644741', model_penataan: 'Theater', kelengkapan_penunjang: ['LED Proyektor', 'Layar TV', 'Sound System'], status: 'disetujui', ada_antrean_bersamaan: false },
+        { id: 'pv-3', kode_booking: 'SPRR-2026-0484', ruangan_id: 'r1', nama_ruangan: 'Ballroom Indraprasta', tanggal_mulai: '2027-01-21', tanggal_selesai: '2027-01-21', jam_mulai: '09:00:00', jam_selesai: '12:00:00', keterangan_kegiatan: 'Kunjungan Edukasi SMK Negeri 6 Kendal', nama_pic: 'Galuh Santika Daniswara', nama_unit: 'Kantor OJK DIY', email_peminjam: 'galuh.santika@ojk.go.id', no_telepon: '08112644741', model_penataan: 'Theater', kelengkapan_penunjang: ['LED Proyektor', 'Sound System'], status: 'disetujui', ada_antrean_bersamaan: false },
+        { id: 'pv-4', kode_booking: 'SMR-2026-0001', ruangan_id: 'r2', nama_ruangan: 'Ruang Rapat Bima', tanggal_mulai: today, tanggal_selesai: today, jam_mulai: '09:00:00', jam_selesai: '11:30:00', keterangan_kegiatan: 'Rapat Koordinasi Persiapan Akhir Tahun OJK DIY', nama_pic: 'Thos Mohamad', nama_unit: 'Layanan Manajemen Strategis (LMSt)', email_peminjam: 'thos.mohamad@ojk.go.id', no_telepon: '089679229547', model_penataan: 'Standar', kelengkapan_penunjang: [], status: 'disetujui', ada_antrean_bersamaan: false },
+        { id: 'pv-5', kode_booking: 'SMR-2026-0002', ruangan_id: 'r3', nama_ruangan: 'Ruang Rapat Sadewa', tanggal_mulai: tmr, tanggal_selesai: tmr, jam_mulai: '10:00:00', jam_selesai: '12:00:00', keterangan_kegiatan: 'Pembahasan RBB BPR Triwulan I', nama_pic: 'Ika Meilia', nama_unit: 'Pengawasan LJK 1 dan 2', email_peminjam: 'ika.meilia@ojk.go.id', no_telepon: '082327050440', model_penataan: 'Standar', kelengkapan_penunjang: [], status: 'menunggu', ada_antrean_bersamaan: false }
+      ];
+      state.adminBookings = [...state.schedule];
+      state.auditLogs = [
+        { waktu_sistem: new Date().toISOString(), aktor_nama: 'Admin Logistik OJK DIY', tindakan: 'Inisialisasi', deskripsi: 'Mode pratinjau lokal Simaru OJK DIY aktif.' }
+      ];
+    }
+
+    async function refreshAllData(withPopup = false) {
+      const work = async () => {
+        if (state.liveConnected) {
+          const [rRes, uRes, sRes] = await Promise.all([
+            state.client.from('ruangan').select('*').order('urutan'),
+            state.client.from('unit_kerja').select('*').eq('is_aktif', true).order('urutan'),
+            state.client.from('v_jadwal_publik').select('*').order('tanggal_mulai', { ascending: true })
+          ]);
+          if (rRes.error) throw rRes.error;
+          if (uRes.error) throw uRes.error;
+          if (sRes.error) throw sRes.error;
+          state.rooms = rRes.data || FALLBACK_ROOMS;
+          state.units = uRes.data || FALLBACK_UNITS;
+          state.schedule = sRes.data || [];
+
+          if (state.user && (state.user.peran === 'admin' || state.user.peran === 'pemantau')) {
+            const aRes = await state.client
+              .from('peminjaman')
+              .select('*, ruangan(nama), unit_kerja(nama)')
+              .order('waktu_pengajuan', { ascending: false });
+            if (!aRes.error) {
+              state.adminBookings = (aRes.data || []).map((row) => ({
+                ...row,
+                nama_ruangan: row.ruangan?.nama || '-',
+                nama_unit: row.unit_kerja?.nama || row.departemen_asli
+              }));
+            }
+          } else if (state.user) {
+            const myRes = await state.client
+              .from('peminjaman')
+              .select('*, ruangan(nama), unit_kerja(nama)')
+              .eq('pengguna_id', state.user.id)
+              .order('waktu_pengajuan', { ascending: false });
+            if (!myRes.error) {
+              state.adminBookings = (myRes.data || []).map((row) => ({
+                ...row,
+                nama_ruangan: row.ruangan?.nama || '-',
+                nama_unit: row.unit_kerja?.nama || row.departemen_asli
+              }));
+            }
+          }
+        }
+        populateSelectors();
+        renderPublicSummary();
+        renderCalendar();
+        renderRoomsCatalog();
+        renderMyBookings();
+        if (state.user?.peran === 'admin') {
+          renderAdminPanel();
+        }
+      };
+
+      if (withPopup) {
+        await runWithMorphPopup('Memperbarui jadwal', 'Mengambil data terbaru untuk Anda...', work, 'Jadwal diperbarui', 'Seluruh informasi ruang rapat sudah terbaru.');
+      } else {
+        try { await work(); } catch (_) {}
+      }
+    }
+
+    function populateSelectors() {
+      const calFilter = document.getElementById('calRoomFilter');
+      const prevCal = calFilter.value || 'all';
+      calFilter.innerHTML = '<option value="all">Semua ruangan</option>' +
+        state.rooms.filter((r) => r.is_aktif).map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nama)}</option>`).join('');
+      calFilter.value = prevCal;
+
+      const fRuangan = document.getElementById('fRuangan');
+      const prevRoom = fRuangan.value;
+      const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form);
+      fRuangan.innerHTML = '<option value="">Pilih ruangan</option>' +
+        publikRooms.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nama)} (${escapeHtml(r.kapasitas_teks)})</option>`).join('');
+      if (prevRoom) fRuangan.value = prevRoom;
+
+      const fUnit = document.getElementById('fUnit');
+      const prevUnit = fUnit.value;
+      fUnit.innerHTML = '<option value="">Pilih unit kerja</option>' +
+        state.units.map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.nama)}</option>`).join('');
+      if (prevUnit) fUnit.value = prevUnit;
+    }
+
+    // Navigasi Antar Halaman
+    function navigateTo(view) {
+      state.currentView = view;
+      document.querySelectorAll('.app-view').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + view);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-desktop').forEach((btn) => {
+        btn.classList.toggle('nav-btn-active', btn.dataset.nav === view);
+      });
+      document.querySelectorAll('.nav-mobile').forEach((btn) => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('text-ojk', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-ink-muted', !active);
+      });
+
+      if (view === 'ajukan') syncBookingAuthState();
+      if (view === 'riwayat') renderMyBookings();
+      if (view === 'admin') renderAdminPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Ringkasan Publik & Kalender
+    function renderPublicSummary() {
+      const todayIso = toLocalIso();
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const todayEvents = state.schedule.filter((e) => e.tanggal_mulai <= todayIso && e.tanggal_selesai >= todayIso && e.status === 'disetujui');
+      const busyRoomIds = new Set(todayEvents.filter((e) => shortTime(e.jam_mulai) <= nowTime && shortTime(e.jam_selesai) > nowTime).map((e) => e.ruangan_id));
+      const publikCount = state.rooms.filter((r) => r.is_aktif && r.is_publik_form).length;
+      const monthPrefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}`;
+      const monthApproved = state.schedule.filter((e) => String(e.tanggal_mulai).startsWith(monthPrefix) && e.status === 'disetujui').length;
+      const pendingCount = state.schedule.filter((e) => e.status === 'menunggu').length;
+
+      document.getElementById('statTodayCount').textContent = todayEvents.length;
+      document.getElementById('statAvailNow').textContent = Math.max(0, publikCount - busyRoomIds.size);
+      document.getElementById('statMonthApproved').textContent = monthApproved;
+      document.getElementById('statPendingPublic').textContent = pendingCount;
+    }
+
+    function shiftMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+      renderCalendar();
+      renderPublicSummary();
+    }
+
+    function goToday() {
+      const now = new Date();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth();
+      state.selectedDate = toLocalIso(now);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      document.getElementById('calTitle').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
+
+      const roomFilter = document.getElementById('calRoomFilter').value || 'all';
+      const filtered = state.schedule.filter((e) => roomFilter === 'all' || e.ruangan_id === roomFilter);
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const todayIso = toLocalIso();
+      if (!state.selectedDate) state.selectedDate = todayIso;
+
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.insertAdjacentHTML('beforeend', '<div class="h-14 sm:h-16 rounded-lg bg-zinc-50/60"></div>');
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayEvents = filtered.filter((e) => e.tanggal_mulai <= iso && e.tanggal_selesai >= iso);
+        const isToday = iso === todayIso;
+        const isSel = iso === state.selectedDate;
+        const dots = dayEvents.slice(0, 3).map((e) => `<span class="w-1.5 h-1.5 rounded-full ${statusMeta(e.status).dot}"></span>`).join('');
+        const extra = dayEvents.length > 3 ? `<span class="text-[9px] text-ink-subtle font-semibold">+${dayEvents.length - 3}</span>` : '';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-14 sm:h-16 rounded-xl border p-1.5 flex flex-col items-center justify-between transition text-xs ${
+          isSel ? 'border-ojk bg-ojk-soft text-ojk font-bold' :
+          isToday ? 'border-zinc-400 bg-white font-bold text-ink' :
+          'border-zinc-200 bg-white hover:border-zinc-300 text-ink'
+        }`;
+        btn.innerHTML = `<span class="tabular-nums">${d}</span><span class="flex items-center gap-0.5">${dots}${extra}</span>`;
+        btn.onclick = () => { state.selectedDate = iso; renderCalendar(); };
+        grid.appendChild(btn);
+      }
+
+      renderSelectedDayAgenda(filtered);
+    }
+
+    function renderSelectedDayAgenda(filtered) {
+      const iso = state.selectedDate || toLocalIso();
+      document.getElementById('selectedDayTitle').textContent = formatIdDate(iso);
+      const list = filtered
+        .filter((e) => e.tanggal_mulai <= iso && e.tanggal_selesai >= iso)
+        .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
+
+      document.getElementById('selectedDaySubtitle').textContent = list.length
+        ? `${list.length} kegiatan terjadwal`
+        : 'Belum ada kegiatan pada tanggal ini';
+
+      const wrap = document.getElementById('selectedDayList');
+      if (!list.length) {
+        wrap.innerHTML = `
+          <div class="py-10 text-center border border-dashed border-zinc-200 rounded-xl">
+            <p class="text-sm font-semibold text-ink">Semua ruang masih lowong</p>
+            <p class="text-xs text-ink-muted mt-1">Anda dapat langsung mengajukan peminjaman untuk tanggal ini.</p>
+          </div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map((e) => {
+        const sm = statusMeta(e.status);
+        return `
+          <div class="p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/50 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-ojk tabular-nums">${shortTime(e.jam_mulai)} - ${shortTime(e.jam_selesai)} WIB</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sm.cls}">${sm.label}</span>
+            </div>
+            <p class="font-semibold text-sm text-ink leading-snug">${escapeHtml(e.keterangan_kegiatan)}</p>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+              <span class="font-medium text-ink">${escapeHtml(e.nama_ruangan)}</span>
+              <span>PIC: ${escapeHtml(e.nama_pic)}</span>
+              <span>${escapeHtml(e.nama_unit || '')}</span>
+            </div>
+            ${e.ada_antrean_bersamaan ? '<p class="text-[11px] font-semibold text-amber-700">Terdapat antrean pengajuan di jam bersamaan</p>' : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function quickBookSelectedDate() {
+      const iso = state.selectedDate || toLocalIso();
+      document.getElementById('fTglMulai').value = iso;
+      document.getElementById('fTglSelesai').value = iso;
+      navigateTo('ajukan');
+    }
+
+    // Katalog Ruangan
+    function renderRoomsCatalog() {
+      const grid = document.getElementById('roomsCatalogGrid');
+      const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form);
+      grid.innerHTML = publikRooms.map((r) => {
+        const img = r.foto_utama || 'https://placehold.co/640x360/F4F4F5/52525B?text=' + encodeURIComponent(r.nama);
+        const upcomingCount = state.schedule.filter((e) => e.ruangan_id === r.id && e.tanggal_selesai >= toLocalIso() && e.status === 'disetujui').length;
+        return `
+          <article class="bg-white border border-zinc-200 rounded-2xl overflow-hidden flex flex-col">
+            <div class="relative aspect-[16/10] bg-zinc-100 overflow-hidden">
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(r.nama)}" loading="lazy" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-xs font-semibold text-ink border border-zinc-200">${escapeHtml(r.kapasitas_teks)}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="font-heading font-bold text-base text-ink">${escapeHtml(r.nama)}</h3>
+                <p class="text-xs text-ink-muted mt-1">${upcomingCount} kegiatan mendatang terjadwal</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="openRoomGallery('${escapeHtml(r.id)}')" class="flex-1 py-2.5 px-3 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[42px]">Lihat foto</button>
+                <button type="button" onclick="bookSpecificRoom('${escapeHtml(r.id)}')" class="flex-1 py-2.5 px-3 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[42px]">Ajukan ruang</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openRoomGallery(roomId) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+      const imgs = (room.galeri_foto && room.galeri_foto.length) ? room.galeri_foto : (room.foto_utama ? [room.foto_utama] : []);
+      if (!imgs.length) {
+        showStatusPopup('warning', 'Foto belum tersedia', 'Galeri foto untuk ruangan ini belum ditambahkan.');
+        return;
+      }
+      document.getElementById('galleryTitle').textContent = `${room.nama} (${room.kapasitas_teks})`;
+      document.getElementById('galleryMainImg').src = imgs[0];
+      document.getElementById('galleryThumbs').innerHTML = imgs.map((url, idx) =>
+        `<button type="button" onclick="document.getElementById('galleryMainImg').src='${escapeHtml(url)}'" class="shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-ojk' : 'border-zinc-200'}"><img src="${escapeHtml(url)}" alt="Foto ${idx + 1}" class="w-full h-full object-cover"></button>`
+      ).join('');
+      openModal('galleryModal');
+    }
+
+    function bookSpecificRoom(roomId) {
+      document.getElementById('fRuangan').value = roomId;
+      handleRoomSelectionChange();
+      navigateTo('ajukan');
+    }
+
+    // Autentikasi OTP / Sesi Pratinjau
+    function openLoginModal() {
+      if (state.user) {
+        openProfileMenu();
+        return;
+      }
+      resetLoginStep();
+      openModal('loginModal');
+    }
+
+    function resetLoginStep() {
+      document.getElementById('loginStepEmail').classList.remove('hidden');
+      document.getElementById('loginStepOtp').classList.add('hidden');
+      document.getElementById('loginOtpInput').value = '';
+    }
+
+    async function submitEmailLogin() {
+      const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showStatusPopup('warning', 'Email belum sesuai', 'Mohon masukkan alamat email kantor yang valid.');
+        return;
+      }
+      if (!state.liveConnected) {
+        const role = email.includes('logistik') || email.includes('thos') || email.includes('khafid') ? 'admin' : 'pegawai';
+        await runWithMorphPopup('Memeriksa akun', 'Menyiapkan sesi pratinjau Anda...', async () => {
+          state.user = {
+            id: 'preview-' + role,
+            nama_lengkap: role === 'admin' ? 'Thos Mohamad (Admin LMSt)' : email.split('@')[0].replace(/\./g, ' '),
+            email_utama: email,
+            no_telepon: '089679229547',
+            unit_kerja_id: 'u1',
+            peran: role
+          };
+          applyLoggedInUI();
+          closeModal('loginModal');
+        }, 'Berhasil masuk', 'Selamat datang di Simaru OJK DIY.');
+        return;
+      }
+
+      await runWithMorphPopup('Mengirim kode masuk', 'Kode verifikasi sedang dikirim ke email Anda...', async () => {
+        const { error } = await state.client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+        if (error) throw error;
+        document.getElementById('otpTargetEmail').textContent = email;
+        document.getElementById('loginStepEmail').classList.add('hidden');
+        document.getElementById('loginStepOtp').classList.remove('hidden');
+      }, 'Kode terkirim', 'Silakan cek kotak masuk email Anda dan masukkan 6 digit kode verifikasi.');
+    }
+
+    async function verifyOtpLogin() {
+      const email = document.getElementById('otpTargetEmail').textContent.trim().toLowerCase();
+      const token = document.getElementById('loginOtpInput').value.trim();
+      if (token.length < 6) {
+        showStatusPopup('warning', 'Kode belum lengkap', 'Masukkan 6 digit kode verifikasi dari email Anda.');
+        return;
+      }
+      await runWithMorphPopup('Memverifikasi kode', 'Menyiapkan akun Anda...', async () => {
+        const { data, error } = await state.client.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) throw error;
+        await loadAuthenticatedProfile(data.user);
+        closeModal('loginModal');
+      }, 'Berhasil masuk', 'Anda sudah terhubung ke Simaru OJK DIY.');
+    }
+
+    async function loadAuthenticatedProfile(authUser) {
+      if (!authUser || !state.client) return;
+      const { data } = await state.client.from('pengguna').select('*').eq('auth_user_id', authUser.id).maybeSingle();
+      if (data) {
+        state.user = data;
+      } else {
+        const byEmail = await state.client.from('pengguna').select('*').eq('email_utama', authUser.email.toLowerCase()).maybeSingle();
+        state.user = byEmail.data || {
+          id: authUser.id,
+          nama_lengkap: authUser.email.split('@')[0],
+          email_utama: authUser.email.toLowerCase(),
+          no_telepon: '',
+          unit_kerja_id: state.units[0]?.id || '',
+          peran: 'pegawai'
+        };
+      }
+      applyLoggedInUI();
+      await refreshAllData(false);
+    }
+
+    async function enterPreviewSession(role) {
+      await runWithMorphPopup('Menyiapkan pratinjau', 'Memuat tampilan sesuai peran pilihan Anda...', async () => {
+        state.user = role === 'admin'
+          ? { id: 'pv-admin', nama_lengkap: 'Thos Mohamad (Admin LMSt)', email_utama: 'thos.mohamad@ojk.go.id', no_telepon: '089679229547', unit_kerja_id: 'u7', peran: 'admin' }
+          : { id: 'pv-pegawai', nama_lengkap: 'Ika Meilia', email_utama: 'ika.meilia@ojk.go.id', no_telepon: '082327050440', unit_kerja_id: 'u4', peran: 'pegawai' };
+        applyLoggedInUI();
+        closeModal('loginModal');
+      }, 'Berhasil masuk', role === 'admin' ? 'Masuk sebagai Admin Logistik.' : 'Masuk sebagai Pegawai OJK DIY.');
+    }
+
+    function applyLoggedInUI() {
+      const btnLabel = document.getElementById('btnAccountLabel');
+      const adminDesktop = document.getElementById('navAdminDesktop');
+      const mobileGrid = document.getElementById('mobileNavGrid');
+
+      if (state.user) {
+        btnLabel.textContent = state.user.nama_lengkap.split(' ')[0];
+        const isAdmin = state.user.peran === 'admin';
+        adminDesktop.classList.toggle('hidden', !isAdmin);
+
+        const existingAdminMobile = document.getElementById('navAdminMobile');
+        if (isAdmin && !existingAdminMobile) {
+          mobileGrid.classList.remove('grid-cols-4');
+          mobileGrid.classList.add('grid-cols-5');
+          const b = document.createElement('button');
+          b.id = 'navAdminMobile';
+          b.type = 'button';
+          b.dataset.nav = 'admin';
+          b.className = 'nav-mobile flex flex-col items-center justify-center py-2 text-[11px] font-medium text-ink-muted min-h-[54px]';
+          b.innerHTML = `<svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin`;
+          b.onclick = () => navigateTo('admin');
+          mobileGrid.appendChild(b);
+        } else if (!isAdmin && existingAdminMobile) {
+          existingAdminMobile.remove();
+          mobileGrid.classList.remove('grid-cols-5');
+          mobileGrid.classList.add('grid-cols-4');
+        }
+
+        // Prefill form peminjaman
+        document.getElementById('fNamaPic').value = state.user.nama_lengkap || '';
+        document.getElementById('fEmail').value = state.user.email_utama || '';
+        document.getElementById('fTelepon').value = state.user.no_telepon || '';
+        if (state.user.unit_kerja_id) document.getElementById('fUnit').value = state.user.unit_kerja_id;
+      } else {
+        btnLabel.textContent = 'Masuk';
+        adminDesktop.classList.add('hidden');
+        const ex = document.getElementById('navAdminMobile');
+        if (ex) { ex.remove(); mobileGrid.classList.remove('grid-cols-5'); mobileGrid.classList.add('grid-cols-4'); }
+      }
+      syncBookingAuthState();
+      renderMyBookings();
+    }
+
+    function openProfileMenu() {
+      document.getElementById('actionModalTitle').textContent = 'Profil pengguna';
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1.5">
+          <p class="font-bold text-ink text-base">${escapeHtml(state.user.nama_lengkap)}</p>
+          <p class="text-xs text-ink-muted">${escapeHtml(state.user.email_utama)}</p>
+          <span class="inline-flex mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ojk-soft text-ojk border border-ojk-border uppercase">${escapeHtml(state.user.peran)}</span>
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-medium min-h-[42px]">Tutup</button>
+        <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-semibold min-h-[42px]">Keluar akun</button>`;
+      openModal('actionModal');
+    }
+
+    async function logoutUser() {
+      closeModal('actionModal');
+      await runWithMorphPopup('Keluar dari akun', 'Menutup sesi Anda dengan aman...', async () => {
+        if (state.liveConnected && state.client) await state.client.auth.signOut();
+        state.user = null;
+        applyLoggedInUI();
+        navigateTo('jadwal');
+      }, 'Berhasil keluar', 'Sampai jumpa kembali di Simaru OJK DIY.');
+    }
+
+    function syncBookingAuthState() {
+      const gate = document.getElementById('bookingAuthGate');
+      const wrap = document.getElementById('bookingWizardWrap');
+      if (state.user) {
+        gate.classList.add('hidden');
+        wrap.classList.remove('hidden');
+      } else {
+        gate.classList.remove('hidden');
+        wrap.classList.add('hidden');
+      }
+    }
+
+    // Wizard 4 Langkah & Pemeriksaan Jadwal Bersamaan
+    function renderWizardStep() {
+      document.querySelectorAll('.wizard-step').forEach((el) => {
+        el.classList.toggle('hidden', Number(el.dataset.step) !== state.wizardStep);
+      });
+      document.querySelectorAll('.step-pill').forEach((pill) => {
+        const num = Number(pill.dataset.step);
+        const badge = pill.querySelector('.step-num');
+        const txt = pill.querySelectorAll('span')[1];
+        if (num < state.wizardStep) {
+          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-emerald-700 text-white shrink-0';
+          badge.textContent = '✓';
+          txt.className = 'text-xs font-semibold text-ink';
+        } else if (num === state.wizardStep) {
+          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-ojk text-white shrink-0';
+          badge.textContent = String(num);
+          txt.className = 'text-xs font-semibold text-ojk';
+        } else {
+          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0';
+          badge.textContent = String(num);
+          txt.className = 'text-xs font-medium text-ink-muted';
+        }
+      });
+
+      document.getElementById('btnWizPrev').classList.toggle('hidden', state.wizardStep === 1);
+      document.getElementById('btnWizNext').classList.toggle('hidden', state.wizardStep === 4);
+      document.getElementById('btnWizSubmit').classList.toggle('hidden', state.wizardStep !== 4);
+
+      if (state.wizardStep === 3) checkSimultaneousSchedule();
+      if (state.wizardStep === 4) buildWizardSummary();
+    }
+
+    function stepWizard(dir) {
+      if (dir > 0 && !validateWizardStep(state.wizardStep)) return;
+      state.wizardStep = Math.min(4, Math.max(1, state.wizardStep + dir));
+      renderWizardStep();
+    }
+
+    function validateWizardStep(step) {
+      if (step === 1) {
+        if (!document.getElementById('fNamaPic').value.trim() || !document.getElementById('fUnit').value || !document.getElementById('fEmail').value.trim() || !document.getElementById('fTelepon').value.trim()) {
+          showStatusPopup('warning', 'Data belum lengkap', 'Mohon lengkapi nama PIC, unit kerja, email, dan nomor WhatsApp.');
+          return false;
+        }
+      }
+      if (step === 2) {
+        const ket = document.getElementById('fKeterangan').value.trim();
+        const tm = document.getElementById('fTglMulai').value;
+        const ts = document.getElementById('fTglSelesai').value;
+        const jm = document.getElementById('fJamMulai').value;
+        const js = document.getElementById('fJamSelesai').value;
+        if (!ket || !tm || !ts || !jm || !js) {
+          showStatusPopup('warning', 'Jadwal belum lengkap', 'Mohon isi nama kegiatan, tanggal, dan jam peminjaman.');
+          return false;
+        }
+        if (ts < tm) {
+          showStatusPopup('warning', 'Tanggal tidak sesuai', 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+          return false;
+        }
+        if (js <= jm) {
+          showStatusPopup('warning', 'Jam tidak sesuai', 'Jam selesai harus lebih akhir dari jam mulai.');
+          return false;
+        }
+      }
+      if (step === 3) {
+        const rId = document.getElementById('fRuangan').value;
+        if (!rId) {
+          showStatusPopup('warning', 'Ruangan belum dipilih', 'Silakan pilih ruang rapat yang dibutuhkan.');
+          return false;
+        }
+        const check = checkSimultaneousSchedule();
+        if (check.approvedOverlap) {
+          showStatusPopup('warning', 'Jadwal bersamaan', `Ruangan sudah terjadwal bersamaan dengan kegiatan "${check.approvedOverlap.keterangan_kegiatan}" (${shortTime(check.approvedOverlap.jam_mulai)}-${shortTime(check.approvedOverlap.jam_selesai)} WIB). Silakan pilih waktu atau ruangan lain.`);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function handleRoomSelectionChange() {
+      const rId = document.getElementById('fRuangan').value;
+      const room = state.rooms.find((r) => r.id === rId);
+      const box = document.getElementById('ballroomOptions');
+      if (room && room.is_ballroom) {
+        box.classList.remove('hidden');
+        const layouts = room.model_penataan || [];
+        document.getElementById('fPenataan').value = layouts[0]?.nama || 'Roundtable';
+        renderBallroomLayouts(layouts);
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('fPenataan').value = 'Standar';
+      }
+      checkSimultaneousSchedule();
+    }
+
+    function renderBallroomLayouts(layouts) {
+      const selected = document.getElementById('fPenataan').value;
+      document.getElementById('ballroomLayoutCards').innerHTML = layouts.map((l) => {
+        const active = l.nama === selected;
+        return `
+          <button type="button" onclick="selectBallroomLayout('${escapeHtml(l.nama)}')" class="rounded-xl overflow-hidden border-2 text-left transition ${active ? 'border-ojk bg-ojk-soft' : 'border-zinc-200 bg-white hover:border-zinc-300'}">
+            <img src="${escapeHtml(l.foto)}" alt="${escapeHtml(l.nama)}" class="w-full h-20 object-cover">
+            <div class="p-2">
+              <p class="text-xs font-bold text-ink">${escapeHtml(l.nama)}</p>
+              <p class="text-[11px] text-ink-muted">${escapeHtml(l.kapasitas)}</p>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function selectBallroomLayout(nama) {
+      document.getElementById('fPenataan').value = nama;
+      const room = state.rooms.find((r) => r.id === document.getElementById('fRuangan').value);
+      if (room) renderBallroomLayouts(room.model_penataan || []);
+    }
+
+    function checkSimultaneousSchedule() {
+      const box = document.getElementById('availabilityBox');
+      const rId = document.getElementById('fRuangan').value;
+      const tm = document.getElementById('fTglMulai').value;
+      const ts = document.getElementById('fTglSelesai').value;
+      const jm = document.getElementById('fJamMulai').value;
+      const js = document.getElementById('fJamSelesai').value;
+
+      if (!rId || !tm || !ts || !jm || !js) {
+        box.classList.add('hidden');
+        return { approvedOverlap: null, pendingOverlap: null };
+      }
+
+      const overlaps = state.schedule.filter((e) =>
+        e.ruangan_id === rId &&
+        (e.status === 'disetujui' || e.status === 'menunggu') &&
+        e.tanggal_mulai <= ts && e.tanggal_selesai >= tm &&
+        shortTime(e.jam_mulai) < js && shortTime(e.jam_selesai) > jm
+      );
+      const approvedOverlap = overlaps.find((e) => e.status === 'disetujui') || null;
+      const pendingOverlap = overlaps.find((e) => e.status === 'menunggu') || null;
+
+      box.classList.remove('hidden');
+      if (approvedOverlap) {
+        box.className = 'rounded-xl p-4 border border-red-200 bg-red-50 text-red-900 text-sm';
+        box.innerHTML = `<p class="font-bold">Jadwal bersamaan dengan kegiatan yang sudah disetujui</p><p class="text-xs mt-1">"${escapeHtml(approvedOverlap.keterangan_kegiatan)}" (PIC: ${escapeHtml(approvedOverlap.nama_pic)}, ${shortTime(approvedOverlap.jam_mulai)}-${shortTime(approvedOverlap.jam_selesai)} WIB). Mohon pilih jam atau ruangan lain.</p>`;
+      } else if (pendingOverlap) {
+        box.className = 'rounded-xl p-4 border border-amber-200 bg-amber-50 text-amber-900 text-sm';
+        box.innerHTML = `<p class="font-bold">Terdapat pengajuan menunggu di waktu bersamaan</p><p class="text-xs mt-1">Anda tetap dapat mengirim pengajuan ini sebagai <strong>Antrean Bersamaan</strong>. Admin Logistik akan menentukan prioritasnya.</p>`;
+      } else {
+        box.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm';
+        box.innerHTML = `<p class="font-bold">Ruangan tersedia</p><p class="text-xs mt-1">Belum ada jadwal lain pada rentang waktu yang Anda pilih.</p>`;
+      }
+      return { approvedOverlap, pendingOverlap };
+    }
+
+    function buildWizardSummary() {
+      const room = state.rooms.find((r) => r.id === document.getElementById('fRuangan').value);
+      const unit = state.units.find((u) => u.id === document.getElementById('fUnit').value);
+      const equip = Array.from(document.querySelectorAll('input[name="equipCheck"]:checked')).map((c) => c.value);
+      const row = (lbl, val) => `<div class="py-2 border-b border-zinc-100 last:border-0"><p class="text-[11px] text-ink-muted">${lbl}</p><p class="text-sm font-semibold text-ink">${escapeHtml(val || '-')}</p></div>`;
+
+      document.getElementById('summaryCard').innerHTML = `
+        <div class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50">
+          <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-ojk mb-2">Penanggung jawab & waktu</h4>
+          ${row('Nama PIC', document.getElementById('fNamaPic').value)}
+          ${row('Unit kerja', unit?.nama)}
+          ${row('Kontak', `${document.getElementById('fTelepon').value} • ${document.getElementById('fEmail').value}`)}
+          ${row('Tanggal', `${formatIdDate(document.getElementById('fTglMulai').value)} s.d. ${formatIdDate(document.getElementById('fTglSelesai').value)}`)}
+          ${row('Waktu', `${document.getElementById('fJamMulai').value} - ${document.getElementById('fJamSelesai').value} WIB`)}
+        </div>
+        <div class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50">
+          <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-ojk mb-2">Kegiatan & ruangan</h4>
+          ${row('Kegiatan', document.getElementById('fKeterangan').value)}
+          ${row('Ruangan', room?.nama)}
+          ${row('Penataan', document.getElementById('fPenataan').value || 'Standar')}
+          ${row('Kelengkapan', equip.length ? equip.join(', ') : 'Tidak ada')}
+          ${row('Catatan', document.getElementById('fCatatan').value || '-')}
+        </div>`;
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!document.getElementById('fAgreement').checked) {
+        showStatusPopup('warning', 'Konfirmasi diperlukan', 'Mohon centang pernyataan kebenaran data sebelum mengirim pengajuan.');
+        return;
+      }
+
+      const room = state.rooms.find((r) => r.id === document.getElementById('fRuangan').value);
+      const unit = state.units.find((u) => u.id === document.getElementById('fUnit').value);
+      const equip = Array.from(document.querySelectorAll('input[name="equipCheck"]:checked')).map((c) => c.value);
+      const overlap = checkSimultaneousSchedule();
+      const kodeBooking = `SMR-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+
+      const payload = {
+        kode_booking: kodeBooking,
+        pengguna_id: state.user?.id || null,
+        nama_pic: document.getElementById('fNamaPic').value.trim(),
+        email_peminjam: document.getElementById('fEmail').value.trim().toLowerCase(),
+        no_telepon: document.getElementById('fTelepon').value.trim(),
+        unit_kerja_id: unit?.id || null,
+        departemen_asli: unit?.nama || 'Kantor OJK DIY',
+        ruangan_id: room.id,
+        tanggal_mulai: document.getElementById('fTglMulai').value,
+        tanggal_selesai: document.getElementById('fTglSelesai').value,
+        jam_mulai: document.getElementById('fJamMulai').value,
+        jam_selesai: document.getElementById('fJamSelesai').value,
+        keterangan_kegiatan: document.getElementById('fKeterangan').value.trim(),
+        catatan_kegiatan: document.getElementById('fCatatan').value.trim() || null,
+        model_penataan: document.getElementById('fPenataan').value || 'Standar',
+        kelengkapan_penunjang: equip,
+        status: 'menunggu',
+        ada_antrean_bersamaan: Boolean(overlap.pendingOverlap),
+        sumber_data: 'simaru'
+      };
+
+      try {
+        await runWithMorphPopup('Mengirim pengajuan', 'Memeriksa ketersediaan dan menyimpan permohonan Anda...', async () => {
+          if (state.liveConnected) {
+            const { error } = await state.client.from('peminjaman').insert(payload);
+            if (error) throw error;
+            await refreshAllData(false);
+          } else {
+            if (overlap.approvedOverlap) {
+              throw new Error(`JADWAL_BERSAMAAN: Ruangan sudah terjadwal bersamaan dengan kegiatan "${overlap.approvedOverlap.keterangan_kegiatan}".`);
+            }
+            const localRec = { ...payload, id: 'loc-' + Date.now(), nama_ruangan: room.nama, nama_unit: unit?.nama || '-' };
+            state.schedule.unshift(localRec);
+            state.adminBookings.unshift(localRec);
+            renderPublicSummary();
+            renderCalendar();
+            renderMyBookings();
+            if (state.user?.peran === 'admin') renderAdminPanel();
+          }
+          document.getElementById('bookingForm').reset();
+          applyLoggedInUI();
+          state.wizardStep = 1;
+          renderWizardStep();
+          navigateTo('riwayat');
+        }, 'Pengajuan berhasil dikirim', `Nomor referensi ${kodeBooking} tercatat dan menunggu tinjauan Admin Logistik.`);
+      } catch (_) {}
+    });
+
+    // Pengajuan Saya
+    function renderMyBookings() {
+      const wrap = document.getElementById('myBookingsContainer');
+      if (!state.user) {
+        wrap.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center"><p class="font-semibold text-ink">Masuk untuk melihat pengajuan Anda</p><button type="button" onclick="openLoginModal()" class="mt-4 px-5 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold min-h-[44px]">Masuk sekarang</button></div>`;
+        return;
+      }
+
+      const mine = state.adminBookings.filter((b) =>
+        b.pengguna_id === state.user.id ||
+        String(b.email_peminjam || '').toLowerCase() === String(state.user.email_utama || '').toLowerCase()
+      );
+      if (!mine.length) {
+        wrap.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center"><p class="font-semibold text-ink">Belum ada riwayat pengajuan</p><p class="text-sm text-ink-muted mt-1">Ajukan peminjaman ruang rapat pertama Anda di Simaru.</p></div>`;
+        return;
+      }
+
+      wrap.innerHTML = mine.map((b) => {
+        const sm = statusMeta(b.status);
+        return `
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono text-ink-subtle">${escapeHtml(b.kode_booking)}</span>
+                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${sm.cls}">${sm.label}</span>
+                ${b.ada_antrean_bersamaan ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Antrean bersamaan</span>' : ''}
+              </div>
+              <h3 class="font-heading font-bold text-base text-ink">${escapeHtml(b.keterangan_kegiatan)}</h3>
+              <p class="text-xs text-ink-muted">${escapeHtml(b.nama_ruangan)} • ${formatIdDate(b.tanggal_mulai)} (${shortTime(b.jam_mulai)} - ${shortTime(b.jam_selesai)} WIB)</p>
+              ${b.keterangan_status ? `<p class="text-xs text-ink-muted italic">Catatan admin: ${escapeHtml(b.keterangan_status)}</p>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              ${b.surat_pdf_url ? `<a href="${escapeHtml(b.surat_pdf_url)}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[40px] inline-flex items-center">Unduh surat</a>` : ''}
+              ${b.status === 'menunggu' ? `<button type="button" onclick="cancelMyBooking('${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-50 min-h-[40px]">Batalkan</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function cancelMyBooking(id) {
+      await runWithMorphPopup('Membatalkan pengajuan', 'Memperbarui status permohonan Anda...', async () => {
+        if (state.liveConnected) {
+          const { error } = await state.client.from('peminjaman').update({ status: 'dibatalkan', keterangan_status: 'Dibatalkan oleh pemohon' }).eq('id', id);
+          if (error) throw error;
+          await refreshAllData(false);
+        } else {
+          [state.schedule, state.adminBookings].forEach((arr) => {
+            const item = arr.find((x) => x.id === id);
+            if (item) { item.status = 'dibatalkan'; item.keterangan_status = 'Dibatalkan oleh pemohon'; }
+          });
+          renderPublicSummary(); renderCalendar(); renderMyBookings();
+        }
+      }, 'Pengajuan dibatalkan', 'Jadwal ruangan telah dilepaskan kembali.');
+    }
+
+    // Panel Admin Logistik
+    function renderAdminPanel() {
+      const list = state.adminBookings;
+      document.getElementById('admKpiTotal').textContent = list.length;
+      document.getElementById('admKpiPending').textContent = list.filter((x) => x.status === 'menunggu').length;
+      document.getElementById('admKpiApproved').textContent = list.filter((x) => x.status === 'disetujui').length;
+      document.getElementById('admKpiRejected').textContent = list.filter((x) => x.status === 'ditolak' || x.status === 'dibatalkan').length;
+      renderAdminTable();
+      renderAdminRooms();
+    }
+
+    function renderAdminTable() {
+      const q = (document.getElementById('admSearch').value || '').toLowerCase();
+      const st = document.getElementById('admStatusFilter').value || 'all';
+      const filtered = state.adminBookings.filter((b) => {
+        const matchSt = st === 'all' || b.status === st;
+        const matchQ = !q || [b.kode_booking, b.nama_pic, b.keterangan_kegiatan, b.nama_ruangan, b.nama_unit].some((v) => String(v || '').toLowerCase().includes(q));
+        return matchSt && matchQ;
+      });
+
+      const total = filtered.length;
+      const start = (state.adminPage - 1) * state.adminLimit;
+      const pageItems = filtered.slice(start, start + state.adminLimit);
+      const tbody = document.getElementById('admTableBody');
+
+      if (!pageItems.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-10 text-center text-ink-muted">Tidak ada pengajuan yang sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = pageItems.map((b) => {
+          const sm = statusMeta(b.status);
+          return `
+            <tr class="hover:bg-zinc-50/70">
+              <td class="px-4 py-3 whitespace-nowrap">
+                <p class="font-semibold text-ink tabular-nums">${formatIdDate(b.tanggal_mulai)}</p>
+                <p class="text-xs text-ink-muted tabular-nums">${shortTime(b.jam_mulai)} - ${shortTime(b.jam_selesai)} WIB</p>
+              </td>
+              <td class="px-4 py-3 max-w-xs">
+                <p class="font-semibold text-ink truncate" title="${escapeHtml(b.keterangan_kegiatan)}">${escapeHtml(b.keterangan_kegiatan)}</p>
+                <p class="text-xs text-ojk font-medium">${escapeHtml(b.nama_ruangan)}</p>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <p class="font-medium text-ink">${escapeHtml(b.nama_pic)}</p>
+                <p class="text-xs text-ink-muted">${escapeHtml(b.nama_unit || b.departemen_asli)}</p>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${sm.cls}">${sm.label}</span>
+                ${b.ada_antrean_bersamaan ? '<div class="text-[11px] font-semibold text-amber-700 mt-1">Antrean bersamaan</div>' : ''}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="adminApprove('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 min-h-[36px]">Setujui</button>
+                  <button type="button" onclick="openRejectDialog('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-800 border border-red-200 text-xs font-semibold hover:bg-red-100 min-h-[36px]">Tolak</button>
+                  <button type="button" onclick="openDetailDialog('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-100 min-h-[36px]">Detail</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+      document.getElementById('admPageInfo').textContent = total ? `Menampilkan ${start + 1}-${Math.min(start + state.adminLimit, total)} dari ${total} data` : '0 data';
+      document.getElementById('admPrevBtn').disabled = state.adminPage <= 1;
+      document.getElementById('admNextBtn').disabled = start + state.adminLimit >= total;
+    }
+
+    function changeAdminPage(delta) {
+      state.adminPage = Math.max(1, state.adminPage + delta);
+      renderAdminTable();
+    }
+
+    async function adminApprove(id) {
+      await runWithMorphPopup('Menyetujui pengajuan', 'Memastikan tidak ada jadwal bersamaan dan mencatat persetujuan...', async () => {
+        const note = 'Disetujui Admin Logistik pada ' + new Date().toLocaleString('id-ID');
+        if (state.liveConnected) {
+          const { error } = await state.client.from('peminjaman').update({
+            status: 'disetujui',
+            keterangan_status: note,
+            diproses_oleh: state.user?.id || null,
+            diproses_pada: new Date().toISOString()
+          }).eq('id', id);
+          if (error) throw error;
+          await writeAudit('Setujui pengajuan', `Menyetujui pengajuan ID ${id}`);
+          await refreshAllData(false);
+        } else {
+          const rec = state.adminBookings.find((x) => x.id === id);
+          if (rec) { rec.status = 'disetujui'; rec.keterangan_status = note; rec.ada_antrean_bersamaan = false; }
+          const pub = state.schedule.find((x) => x.id === id);
+          if (pub) { pub.status = 'disetujui'; pub.ada_antrean_bersamaan = false; }
+          state.auditLogs.unshift({ waktu_sistem: new Date().toISOString(), aktor_nama: state.user.nama_lengkap, tindakan: 'Setujui', deskripsi: `Menyetujui ${rec?.kode_booking || id}` });
+          renderPublicSummary(); renderCalendar(); renderAdminPanel();
+        }
+      }, 'Pengajuan disetujui', 'Status diperbarui dan siap ditindaklanjuti ke pemohon.');
+    }
+
+    function openRejectDialog(id) {
+      document.getElementById('actionModalTitle').textContent = 'Tolak pengajuan';
+      document.getElementById('actionModalBody').innerHTML = `
+        <p class="text-sm text-ink-muted">Tuliskan alasan penolakan yang jelas untuk disampaikan kepada pemohon.</p>
+        <textarea id="rejectReasonInput" rows="3" placeholder="Contoh: Ruangan dijadwalkan untuk pemeliharaan berkala" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-medium min-h-[42px]">Batal</button>
+        <button type="button" onclick="confirmAdminReject('${escapeHtml(id)}')" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-semibold min-h-[42px]">Simpan penolakan</button>`;
+      openModal('actionModal');
+    }
+
+    async function confirmAdminReject(id) {
+      const reason = document.getElementById('rejectReasonInput').value.trim();
+      if (!reason) {
+        showStatusPopup('warning', 'Alasan wajib diisi', 'Mohon isi alasan penolakan terlebih dahulu.');
+        return;
+      }
+      closeModal('actionModal');
+      await runWithMorphPopup('Menyimpan penolakan', 'Memperbarui status pengajuan...', async () => {
+        if (state.liveConnected) {
+          const { error } = await state.client.from('peminjaman').update({
+            status: 'ditolak',
+            keterangan_status: 'Alasan penolakan: ' + reason,
+            diproses_oleh: state.user?.id || null,
+            diproses_pada: new Date().toISOString()
+          }).eq('id', id);
+          if (error) throw error;
+          await writeAudit('Tolak pengajuan', `Menolak pengajuan ID ${id}: ${reason}`);
+          await refreshAllData(false);
+        } else {
+          const rec = state.adminBookings.find((x) => x.id === id);
+          if (rec) { rec.status = 'ditolak'; rec.keterangan_status = 'Alasan penolakan: ' + reason; }
+          state.schedule = state.schedule.filter((x) => x.id !== id);
+          state.auditLogs.unshift({ waktu_sistem: new Date().toISOString(), aktor_nama: state.user.nama_lengkap, tindakan: 'Tolak', deskripsi: `Menolak ${rec?.kode_booking || id}: ${reason}` });
+          renderPublicSummary(); renderCalendar(); renderAdminPanel();
+        }
+      }, 'Penolakan tersimpan', 'Alasan penolakan telah dicatat pada riwayat pengajuan.');
+    }
+
+    function openDetailDialog(id) {
+      const b = state.adminBookings.find((x) => x.id === id);
+      if (!b) return;
+      const sm = statusMeta(b.status);
+      const waPhone = String(b.no_telepon || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
+      const waText = encodeURIComponent(`Yth. Bapak/Ibu ${b.nama_pic}, terkait pengajuan ruangan ${b.nama_ruangan} untuk kegiatan "${b.keterangan_kegiatan}" pada ${formatIdDate(b.tanggal_mulai)}, status saat ini: ${sm.label}.`);
+      document.getElementById('actionModalTitle').textContent = `Rincian ${b.kode_booking}`;
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="space-y-3">
+          <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold border ${sm.cls}">${sm.label}</span>
+          <h4 class="font-heading font-bold text-base text-ink">${escapeHtml(b.keterangan_kegiatan)}</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
+            <div><span class="text-ink-muted block">PIC</span><strong class="text-ink">${escapeHtml(b.nama_pic)}</strong></div>
+            <div><span class="text-ink-muted block">Unit kerja</span><strong class="text-ink">${escapeHtml(b.nama_unit || b.departemen_asli)}</strong></div>
+            <div><span class="text-ink-muted block">Ruangan</span><strong class="text-ink">${escapeHtml(b.nama_ruangan)} (${escapeHtml(b.model_penataan || 'Standar')})</strong></div>
+            <div><span class="text-ink-muted block">Waktu (WIB)</span><strong class="text-ink">${formatIdDate(b.tanggal_mulai)} • ${shortTime(b.jam_mulai)}-${shortTime(b.jam_selesai)}</strong></div>
+            <div><span class="text-ink-muted block">Kontak</span><strong class="text-ink">${escapeHtml(b.no_telepon || '-')}</strong></div>
+            <div><span class="text-ink-muted block">Email</span><strong class="text-ink">${escapeHtml(b.email_peminjam || '-')}</strong></div>
+          </div>
+          ${b.catatan_kegiatan ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Catatan pemohon:</strong> ${escapeHtml(b.catatan_kegiatan)}</div>` : ''}
+          ${b.keterangan_status ? `<div class="p-3 rounded-xl bg-zinc-100 text-xs text-ink"><strong>Catatan admin:</strong> ${escapeHtml(b.keterangan_status)}</div>` : ''}
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold inline-flex items-center min-h-[40px]">Hubungi via WhatsApp</a>` : ''}
+        ${b.surat_pdf_url ? `<a href="${escapeHtml(b.surat_pdf_url)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold inline-flex items-center min-h-[40px]">Buka surat PDF</a>` : ''}
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[40px]">Tutup</button>`;
+      openModal('actionModal');
+    }
+
+    function renderAdminRooms() {
+      document.getElementById('adminRoomsList').innerHTML = state.rooms.map((r) => `
+        <div class="p-3.5 rounded-xl border border-zinc-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-sm text-ink">${escapeHtml(r.nama)}</p>
+            <p class="text-xs text-ink-muted">${escapeHtml(r.kapasitas_teks)} • ${r.is_publik_form ? 'Tampil di formulir pegawai' : 'Ruang khusus (non-publik)'}</p>
+          </div>
+          <button type="button" onclick="toggleRoomPublic('${escapeHtml(r.id)}', ${!r.is_publik_form})" class="px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[38px] ${r.is_publik_form ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-zinc-100 text-ink-muted border border-zinc-300'}">${r.is_publik_form ? 'Aktif di form' : 'Aktifkan'}</button>
+        </div>`).join('');
+    }
+
+    async function toggleRoomPublic(roomId, nextVal) {
+      await runWithMorphPopup('Menyimpan pengaturan ruangan', 'Memperbarui ketersediaan ruangan pada formulir...', async () => {
+        if (state.liveConnected) {
+          const { error } = await state.client.from('ruangan').update({ is_publik_form: nextVal }).eq('id', roomId);
+          if (error) throw error;
+          await refreshAllData(false);
+        } else {
+          const r = state.rooms.find((x) => x.id === roomId);
+          if (r) r.is_publik_form = nextVal;
+          populateSelectors(); renderRoomsCatalog(); renderAdminRooms();
+        }
+      }, 'Pengaturan disimpan', nextVal ? 'Ruangan kini tampil di formulir pengajuan pegawai.' : 'Ruangan diatur sebagai opsi khusus.');
+    }
+
+    async function writeAudit(tindakan, deskripsi) {
+      if (!state.liveConnected || !state.client) return;
+      await state.client.from('audit_logs').insert({
+        kode_log: 'LOG-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+        level_keamanan: 'INFO',
+        aktor_email: state.user?.email_utama || 'admin@ojk.go.id',
+        aktor_nama: state.user?.nama_lengkap || 'Admin Logistik',
+        tindakan,
+        deskripsi,
+        status_eksekusi: 'SUCCESS'
+      });
+    }
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('auditLogsBody');
+      if (state.liveConnected) {
+        const { data } = await state.client.from('audit_logs').select('*').order('waktu_sistem', { ascending: false }).limit(80);
+        state.auditLogs = data || [];
+      }
+      if (!state.auditLogs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-ink-muted">Belum ada catatan aktivitas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.auditLogs.map((l) => `
+        <tr>
+          <td class="px-4 py-2.5 text-xs font-mono text-ink-muted whitespace-nowrap">${new Date(l.waktu_sistem).toLocaleString('id-ID')}</td>
+          <td class="px-4 py-2.5 text-xs font-semibold text-ink">${escapeHtml(l.aktor_nama || l.aktor_email)}</td>
+          <td class="px-4 py-2.5 text-xs"><span class="px-2 py-0.5 rounded bg-zinc-100 font-semibold">${escapeHtml(l.tindakan)}</span></td>
+          <td class="px-4 py-2.5 text-xs text-ink-muted">${escapeHtml(l.deskripsi)}</td>
+        </tr>`).join('');
+    }
+
+    function renderAdminCharts() {
+      const approved = state.adminBookings.filter((b) => b.status !== 'ditolak' && b.status !== 'dibatalkan');
+      const byRoom = {};
+      const byMonth = Array(12).fill(0);
+      approved.forEach((b) => {
+        byRoom[b.nama_ruangan] = (byRoom[b.nama_ruangan] || 0) + 1;
+        const m = Number(String(b.tanggal_mulai || '').slice(5, 7)) - 1;
+        if (m >= 0 && m < 12) byMonth[m] += 1;
+      });
+
+      if (state.charts.rooms) state.charts.rooms.destroy();
+      state.charts.rooms = new Chart(document.getElementById('chartRooms'), {
+        type: 'bar',
+        data: { labels: Object.keys(byRoom), datasets: [{ data: Object.values(byRoom), backgroundColor: '#8B1E24', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      if (state.charts.monthly) state.charts.monthly.destroy();
+      state.charts.monthly = new Chart(document.getElementById('chartMonthly'), {
+        type: 'line',
+        data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'], datasets: [{ data: byMonth, borderColor: '#8B1E24', backgroundColor: 'rgba(139,30,36,0.08)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function printOfficialReport() {
+      const repType = document.getElementById('repType').value;
+      const start = document.getElementById('repStart').value;
+      const end = document.getElementById('repEnd').value;
+      const rows = state.adminBookings.filter((b) => {
+        if (start && b.tanggal_mulai < start) return false;
+        if (end && b.tanggal_mulai > end) return false;
+        return true;
+      });
+      const titleMap = { umum: 'LAPORAN REKAPITULASI PENGGUNAAN RUANG RAPAT', ruangan: 'LAPORAN ANALISIS PEMAKAIAN PER RUANGAN', unit: 'LAPORAN ANALISIS PEMOHON PER UNIT KERJA' };
+      const bodyRows = rows.map((r, idx) => `
+        <tr>
+          <td style="border:1px solid #000;padding:5px;text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #000;padding:5px;">${formatIdDate(r.tanggal_mulai)}<br>${shortTime(r.jam_mulai)}-${shortTime(r.jam_selesai)} WIB</td>
+          <td style="border:1px solid #000;padding:5px;">${escapeHtml(r.nama_ruangan)}</td>
+          <td style="border:1px solid #000;padding:5px;">${escapeHtml(r.keterangan_kegiatan)}</td>
+          <td style="border:1px solid #000;padding:5px;">${escapeHtml(r.nama_pic)}<br><small>${escapeHtml(r.nama_unit || r.departemen_asli)}</small></td>
+          <td style="border:1px solid #000;padding:5px;text-align:center;">${statusMeta(r.status).label}</td>
+        </tr>`).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <div style="font-family:'Times New Roman',serif;color:#000;font-size:11pt;">
+          <div style="text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:16px;">
+            <h2 style="margin:0;font-size:15pt;">OTORITAS JASA KEUANGAN</h2>
+            <h3 style="margin:2px 0;font-size:13pt;">DAERAH ISTIMEWA YOGYAKARTA</h3>
+            <p style="margin:2px 0 0;font-size:9pt;">Jl. Jendral Sudirman No. 22, Gowongan, Jetis, Kota Yogyakarta</p>
+          </div>
+          <h4 style="text-align:center;text-decoration:underline;margin:0 0 6px;">${titleMap[repType]}</h4>
+          <p style="text-align:center;font-size:9.5pt;margin:0 0 14px;">Periode: ${start ? formatIdDate(start) : 'Awal'} s.d. ${end ? formatIdDate(end) : 'Sekarang'} | Total: ${rows.length} pengajuan</p>
+          <table style="width:100%;border-collapse:collapse;font-size:9.5pt;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000;padding:6px;">No</th>
+                <th style="border:1px solid #000;padding:6px;">Waktu</th>
+                <th style="border:1px solid #000;padding:6px;">Ruangan</th>
+                <th style="border:1px solid #000;padding:6px;">Kegiatan</th>
+                <th style="border:1px solid #000;padding:6px;">PIC & Unit</th>
+                <th style="border:1px solid #000;padding:6px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+          <div style="margin-top:28px;float:right;width:240px;text-align:center;font-size:10pt;">
+            <p>Yogyakarta, ${formatIdDate(toLocalIso())}</p>
+            <p>Admin Logistik OJK DIY,</p>
+            <div style="height:56px;"></div>
+            <p><strong>( .......................................... )</strong></p>
+          </div>
+        </div>`;
+      window.print();
+    }
+
+    // Utilitas Modal
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    // Event Binding & Boot
+    document.addEventListener('DOMContentLoaded', async () => {
+      state.selectedDate = toLocalIso();
+      document.getElementById('fTglMulai').value = state.selectedDate;
+      document.getElementById('fTglSelesai').value = state.selectedDate;
+
+      document.getElementById('equipmentCheckboxes').innerHTML = EQUIPMENT_LIST.map((item) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-zinc-200 text-sm cursor-pointer min-h-[42px]">
+          <input type="checkbox" name="equipCheck" value="${escapeHtml(item)}" class="w-4 h-4 accent-[#8B1E24]">
+          <span>${escapeHtml(item)}</span>
+        </label>`).join('');
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.adminTab;
+          document.querySelectorAll('.admin-subtab').forEach((s) => s.classList.add('hidden'));
+          document.getElementById('admin-tab-' + target).classList.remove('hidden');
+          document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+            const act = b.dataset.adminTab === target;
+            b.className = act
+              ? 'admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-ojk text-white min-h-[40px]'
+              : 'admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]';
+          });
+          if (target === 'laporan') setTimeout(renderAdminCharts, 60);
+          if (target === 'audit') loadAuditLogs();
+        });
+      });
+
+      document.getElementById('btnAccount').addEventListener('click', openLoginModal);
+      document.getElementById('fRuangan').addEventListener('change', handleRoomSelectionChange);
+      ['fTglMulai', 'fTglSelesai', 'fJamMulai', 'fJamSelesai'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', checkSimultaneousSchedule);
+      });
+      document.getElementById('admSearch').addEventListener('input', () => { state.adminPage = 1; renderAdminTable(); });
+      document.getElementById('admStatusFilter').addEventListener('change', () => { state.adminPage = 1; renderAdminTable(); });
+
+      // Registrasi Service Worker PWA
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        if (!localStorage.getItem('simaruInstallDismissed')) {
+          document.getElementById('pwaInstallBanner').classList.remove('hidden');
+        }
+      });
+      document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        document.getElementById('pwaInstallBanner').classList.add('hidden');
+      });
+      document.getElementById('btnDismissPwa').addEventListener('click', () => {
+        localStorage.setItem('simaruInstallDismissed', '1');
+        document.getElementById('pwaInstallBanner').classList.add('hidden');
+      });
+
+      initBackendClient();
+      if (state.liveConnected) {
+        const { data } = await state.client.auth.getSession();
+        if (data?.session?.user) await loadAuthenticatedProfile(data.session.user);
+      }
+      await refreshAllData(false);
+      navigateTo('jadwal');
+      renderWizardStep();
+    });
+  </script>
+</body>
+</html>
