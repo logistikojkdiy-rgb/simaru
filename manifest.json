@@ -11,13 +11,13 @@
   "lang": "id",
   "icons": [
     {
-      "src": "https://ik.imagekit.io/logojkdiy/Layanan%20Terintegrasi%20-%20OJK%20DIY.png?updatedAt=.",
+      "src": "./assets/simaru-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://ik.imagekit.io/logojkdiy/Layanan%20Terintegrasi%20-%20OJK%20DIY.png?updatedAt=.",
+      "src": "./assets/simaru-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
