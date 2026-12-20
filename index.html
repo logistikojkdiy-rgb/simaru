@@ -770,11 +770,50 @@
       </div>
 
       <div id="loginStepOtp" class="hidden space-y-4">
-        <p class="text-sm text-ink-muted">Masukkan kode 6 digit yang dikirim ke <strong id="otpTargetEmail" class="text-ink"></strong>.</p>
-        <input id="loginOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-zinc-300 text-center text-lg font-bold tracking-[0.35em] tabular-nums min-h-[48px]">
+        <div id="otpAccountCard" class="hidden p-3.5 rounded-xl bg-ojk-soft border border-ojk-border space-y-1 text-xs">
+          <p class="font-bold text-ojk uppercase tracking-wider text-[10px]">Akun terdaftar ditemukan</p>
+          <p class="text-sm font-bold text-ink" id="otpAccountName">-</p>
+          <p class="text-ink-muted"><span id="otpAccountUnit">-</span> • <span id="otpAccountRole" class="font-semibold text-ink">-</span></p>
+        </div>
+        <p class="text-sm text-ink-muted">Masukkan <strong>8 digit kode</strong> yang dikirim ke <strong id="otpTargetEmail" class="text-ink"></strong>.</p>
+        <input id="loginOtpInput" type="text" inputmode="numeric" maxlength="8" placeholder="00000000" class="w-full px-3 py-3 rounded-xl border border-zinc-300 text-center text-lg font-bold tracking-[0.22em] tabular-nums min-h-[48px]">
         <div class="flex gap-2">
           <button type="button" onclick="resetLoginStep()" class="px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-medium min-h-[44px]">Ganti email</button>
           <button type="button" onclick="verifyOtpLogin()" class="flex-1 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Verifikasi & masuk</button>
+        </div>
+      </div>
+
+      <div id="loginStepRegister" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <strong>Email belum terdaftar di data SPRR.</strong> Silakan lengkapi pendaftaran akun di bawah ini terlebih dahulu.
+        </div>
+        <div>
+          <label for="regNama" class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap</label>
+          <input id="regNama" type="text" placeholder="Nama sesuai identitas" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="regUnit" class="block text-xs font-semibold text-ink-muted mb-1">Divisi / unit kerja</label>
+            <select id="regUnit" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm bg-white min-h-[42px]"></select>
+          </div>
+          <div>
+            <label for="regPhone" class="block text-xs font-semibold text-ink-muted mb-1">Nomor WhatsApp</label>
+            <input id="regPhone" type="tel" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="regEmailOjk" class="block text-xs font-semibold text-ink-muted mb-1">Email OJK</label>
+            <input id="regEmailOjk" type="email" placeholder="nama@ojk.go.id" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+          </div>
+          <div>
+            <label for="regEmailPribadi" class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (alternatif)</label>
+            <input id="regEmailPribadi" type="email" placeholder="nama@gmail.com" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="resetLoginStep()" class="px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-medium min-h-[44px]">Kembali</button>
+          <button type="button" onclick="submitSelfRegistration()" class="flex-1 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Daftar akun</button>
         </div>
       </div>
     </div>
@@ -1388,7 +1427,45 @@
     function resetLoginStep() {
       document.getElementById('loginStepEmail').classList.remove('hidden');
       document.getElementById('loginStepOtp').classList.add('hidden');
+      document.getElementById('loginStepRegister').classList.add('hidden');
+      document.getElementById('otpAccountCard').classList.add('hidden');
       document.getElementById('loginOtpInput').value = '';
+    }
+
+    function openRegisterStep(email) {
+      const regUnit = document.getElementById('regUnit');
+      regUnit.innerHTML = state.units.map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.nama)}</option>`).join('');
+      const isOjk = email.endsWith('@ojk.go.id');
+      document.getElementById('regEmailOjk').value = isOjk ? email : '';
+      document.getElementById('regEmailPribadi').value = isOjk ? '' : email;
+      document.getElementById('loginStepEmail').classList.add('hidden');
+      document.getElementById('loginStepOtp').classList.add('hidden');
+      document.getElementById('loginStepRegister').classList.remove('hidden');
+    }
+
+    async function sendOtpWithMetadata(email, info) {
+      const meta = {
+        nama_lengkap: info?.nama_lengkap || '',
+        unit_kerja: info?.unit_kerja || '',
+        peran: info?.peran || 'Pegawai'
+      };
+      const { error } = await state.client.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true, data: meta }
+      });
+      if (error) throw error;
+      if (info?.nama_lengkap) {
+        document.getElementById('otpAccountName').textContent = info.nama_lengkap;
+        document.getElementById('otpAccountUnit').textContent = info.unit_kerja || 'Kantor OJK DIY';
+        document.getElementById('otpAccountRole').textContent = info.peran || 'Pegawai';
+        document.getElementById('otpAccountCard').classList.remove('hidden');
+      } else {
+        document.getElementById('otpAccountCard').classList.add('hidden');
+      }
+      document.getElementById('otpTargetEmail').textContent = email;
+      document.getElementById('loginStepEmail').classList.add('hidden');
+      document.getElementById('loginStepRegister').classList.add('hidden');
+      document.getElementById('loginStepOtp').classList.remove('hidden');
     }
 
     async function submitEmailLogin() {
@@ -1414,20 +1491,74 @@
         return;
       }
 
-      await runWithMorphPopup('Mengirim kode masuk', 'Kode verifikasi sedang dikirim ke email Anda...', async () => {
-        const { error } = await state.client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      try {
+        let info = null;
+        await runWithMorphPopup('Memeriksa akun', 'Mencocokkan email Anda dengan data terdaftar...', async () => {
+          const { data, error } = await state.client.rpc('cek_akun_simaru', { p_email: email });
+          if (error) throw error;
+          info = data || { terdaftar: false };
+          if (!info.terdaftar) {
+            openRegisterStep(email);
+            return;
+          }
+          if (info.is_aktif === false) {
+            throw new Error('MENUNGGU_ADMIN');
+          }
+          await sendOtpWithMetadata(email, info);
+        }, 'Lanjut verifikasi', () => info?.terdaftar
+          ? `Kode 8 digit dikirim ke ${email}.`
+          : 'Silakan lengkapi data pendaftaran akun terlebih dahulu.');
+      } catch (err) {
+        if (String(err?.message || '').includes('MENUNGGU_ADMIN')) {
+          showStatusPopup('warning', 'Menunggu persetujuan admin', 'Pendaftaran akun Anda sudah tercatat. Mohon tunggu aktivasi dari Admin Logistik OJK DIY.');
+        }
+      }
+    }
+
+    async function submitSelfRegistration() {
+      const emailUtama = (document.getElementById('loginEmailInput').value || '').trim().toLowerCase();
+      const nama = document.getElementById('regNama').value.trim();
+      const unitId = document.getElementById('regUnit').value;
+      const phone = document.getElementById('regPhone').value.trim();
+      const emailOjk = document.getElementById('regEmailOjk').value.trim().toLowerCase();
+      const emailPribadi = document.getElementById('regEmailPribadi').value.trim().toLowerCase();
+
+      if (!nama || !unitId || (!emailOjk && !emailPribadi)) {
+        showStatusPopup('warning', 'Data belum lengkap', 'Mohon isi nama lengkap, divisi, dan minimal satu alamat email.');
+        return;
+      }
+      const targetEmail = emailUtama || emailOjk || emailPribadi;
+      let regRes = null;
+      await runWithMorphPopup('Mendaftarkan akun', 'Menyimpan profil dan memeriksa hak akses...', async () => {
+        const { data, error } = await state.client.rpc('daftar_pengguna_baru', {
+          p_email: targetEmail,
+          p_nama: nama,
+          p_unit_kerja_id: unitId,
+          p_no_telepon: phone,
+          p_email_ojk: emailOjk || null,
+          p_email_pribadi: emailPribadi || null
+        });
         if (error) throw error;
-        document.getElementById('otpTargetEmail').textContent = email;
-        document.getElementById('loginStepEmail').classList.add('hidden');
-        document.getElementById('loginStepOtp').classList.remove('hidden');
-      }, 'Kode terkirim', 'Silakan cek kotak masuk email Anda dan masukkan 6 digit kode verifikasi.');
+        regRes = data;
+        if (!regRes?.sukses) throw new Error(regRes?.pesan || 'Gagal mendaftar');
+        if (regRes.is_aktif) {
+          await sendOtpWithMetadata(targetEmail, regRes);
+        } else {
+          resetLoginStep();
+          closeModal('loginModal');
+        }
+      }, regRes?.is_aktif ? 'Akun terdaftar' : 'Pendaftaran terkirim', () =>
+        regRes?.is_aktif
+          ? `Kode 8 digit sudah dikirim ke ${targetEmail}.`
+          : 'Pendaftaran email eksternal menunggu persetujuan Admin Logistik OJK DIY.'
+      );
     }
 
     async function verifyOtpLogin() {
       const email = document.getElementById('otpTargetEmail').textContent.trim().toLowerCase();
       const token = document.getElementById('loginOtpInput').value.trim();
-      if (token.length < 6) {
-        showStatusPopup('warning', 'Kode belum lengkap', 'Masukkan 6 digit kode verifikasi dari email Anda.');
+      if (token.length < 8) {
+        showStatusPopup('warning', 'Kode belum lengkap', 'Masukkan 8 digit kode verifikasi dari email Anda.');
         return;
       }
       await runWithMorphPopup('Memverifikasi kode', 'Menyiapkan akun Anda...', async () => {
