@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#8B1E24">
   <meta name="description" content="Simaru OJK DIY — Layanan Penjadwalan dan Peminjaman Ruang Rapat Kantor Otoritas Jasa Keuangan Daerah Istimewa Yogyakarta.">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Simaru OJK DIY">
@@ -2031,27 +2032,138 @@
               ${b.keterangan_status ? `<p class="text-xs text-ink-muted italic">Catatan admin: ${escapeHtml(b.keterangan_status)}</p>` : ''}
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
-              ${b.surat_pdf_url ? `<a href="${escapeHtml(b.surat_pdf_url)}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[40px] inline-flex items-center">Unduh surat</a>` : ''}
-              ${b.status === 'menunggu' ? `<button type="button" onclick="cancelMyBooking('${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-50 min-h-[40px]">Batalkan</button>` : ''}
+              <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[40px]">Cetak PDF</button>
+              <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl border border-sky-200 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 min-h-[40px]">Jadwal ulang</button>
+              <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 min-h-[40px]">Batalkan</button>
             </div>
           </div>`;
       }).join('');
     }
 
-    async function cancelMyBooking(id) {
-      await runWithMorphPopup('Membatalkan pengajuan', 'Memperbarui status permohonan Anda...', async () => {
+    function openUserCancelModal(id) {
+      const b = state.adminBookings.find((x) => x.id === id);
+      if (!b) return;
+      document.getElementById('actionModalTitle').textContent = 'Batalkan pengajuan ruangan';
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900">
+            <strong>Perhatian:</strong> Setelah dibatalkan, data <strong>${escapeHtml(b.kode_booking)}</strong> (${escapeHtml(b.nama_ruangan)}) akan <strong>dihapus penuh</strong> dan slot waktu langsung terbuka untuk peminjam lain.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Alasan pembatalan (wajib)</label>
+            <textarea id="cancelReasonInput" rows="3" placeholder="Contoh: Kegiatan ditunda / pindah lokasi" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>
+          </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs cursor-pointer">
+            <input id="cancelSureCheck" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#8B1E24]">
+            <span>Saya yakin ingin membatalkan dan menghapus pengajuan ini.</span>
+          </label>
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[42px]">Kembali</button>
+        <button type="button" onclick="confirmUserCancel('${escapeHtml(id)}')" class="px-4 py-2 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800 min-h-[42px]">Ya, batalkan & hapus</button>`;
+      openModal('actionModal');
+    }
+
+    async function confirmUserCancel(id) {
+      const alasan = document.getElementById('cancelReasonInput').value.trim();
+      const sure = document.getElementById('cancelSureCheck').checked;
+      if (!alasan) {
+        showStatusPopup('warning', 'Alasan wajib diisi', 'Mohon tuliskan alasan pembatalan terlebih dahulu.');
+        return;
+      }
+      if (!sure) {
+        showStatusPopup('warning', 'Konfirmasi diperlukan', 'Centang kotak keyakinan untuk membatalkan dan menghapus pengajuan.');
+        return;
+      }
+      closeModal('actionModal');
+      await runWithMorphPopup('Membatalkan pengajuan', 'Menghapus jadwal agar ruangan segera tersedia kembali...', async () => {
         if (state.liveConnected) {
-          const { error } = await state.client.from('peminjaman').update({ status: 'dibatalkan', keterangan_status: 'Dibatalkan oleh pemohon' }).eq('id', id);
+          const { data, error } = await state.client.rpc('batalkan_peminjaman_pengguna', { p_id: id, p_alasan: alasan });
           if (error) throw error;
+          if (!data?.sukses) throw new Error(data?.pesan || 'Gagal membatalkan');
           await refreshAllData(false);
         } else {
-          [state.schedule, state.adminBookings].forEach((arr) => {
-            const item = arr.find((x) => x.id === id);
-            if (item) { item.status = 'dibatalkan'; item.keterangan_status = 'Dibatalkan oleh pemohon'; }
-          });
+          state.schedule = state.schedule.filter((x) => x.id !== id);
+          state.adminBookings = state.adminBookings.filter((x) => x.id !== id);
           renderPublicSummary(); renderCalendar(); renderMyBookings();
         }
-      }, 'Pengajuan dibatalkan', 'Jadwal ruangan telah dilepaskan kembali.');
+      }, 'Berhasil dibatalkan', 'Pengajuan dihapus penuh dan ruangan kini dapat digunakan unit lain.');
+    }
+
+    function openUserRescheduleModal(id) {
+      const b = state.adminBookings.find((x) => x.id === id);
+      if (!b) return;
+      document.getElementById('actionModalTitle').textContent = 'Ajukan penjadwalan ulang';
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="space-y-3">
+          <p class="text-xs text-ink-muted">Ubah tanggal/jam untuk <strong>${escapeHtml(b.keterangan_kegiatan)}</strong> (${escapeHtml(b.nama_ruangan)}).</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Tgl mulai baru</label><input id="rsTglM" type="date" value="${escapeHtml(b.tanggal_mulai)}" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Tgl selesai baru</label><input id="rsTglS" type="date" value="${escapeHtml(b.tanggal_selesai)}" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Jam mulai</label><input id="rsJamM" type="time" value="${escapeHtml(shortTime(b.jam_mulai))}" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Jam selesai</label><input id="rsJamS" type="time" value="${escapeHtml(shortTime(b.jam_selesai))}" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
+          </div>
+          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Alasan penjadwalan ulang</label><textarea id="rsAlasan" rows="2" placeholder="Jelaskan alasan perubahan jadwal" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm"></textarea></div>
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[42px]">Batal</button>
+        <button type="button" onclick="confirmUserReschedule('${escapeHtml(id)}')" class="px-4 py-2 rounded-xl bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 min-h-[42px]">Ajukan jadwal baru</button>`;
+      openModal('actionModal');
+    }
+
+    async function confirmUserReschedule(id) {
+      const tm = document.getElementById('rsTglM').value;
+      const ts = document.getElementById('rsTglS').value;
+      const jm = document.getElementById('rsJamM').value;
+      const js = document.getElementById('rsJamS').value;
+      const al = document.getElementById('rsAlasan').value.trim();
+      if (!tm || !ts || !jm || !js || !al) {
+        showStatusPopup('warning', 'Data belum lengkap', 'Mohon isi jadwal baru dan alasan penjadwalan ulang.');
+        return;
+      }
+      closeModal('actionModal');
+      await runWithMorphPopup('Mengajukan jadwal ulang', 'Memperiksa ketersediaan dan menyimpan perubahan...', async () => {
+        if (state.liveConnected) {
+          const { data, error } = await state.client.rpc('ajukan_jadwal_ulang_pengguna', {
+            p_id: id, p_tgl_mulai: tm, p_tgl_selesai: ts, p_jam_mulai: jm, p_jam_selesai: js, p_alasan: al
+          });
+          if (error) throw error;
+          if (!data?.sukses) throw new Error(data?.pesan || 'Gagal mengubah jadwal');
+          await refreshAllData(false);
+        }
+      }, 'Jadwal ulang diajukan', 'Admin Logistik akan meninjau perubahan jadwal Anda.');
+    }
+
+    function printBookingSlip(id) {
+      const b = state.adminBookings.find((x) => x.id === id);
+      if (!b) return;
+      const sm = statusMeta(b.status);
+      document.getElementById('printArea').innerHTML = `
+        <div style="font-family:'Times New Roman',serif;color:#000;font-size:11pt;">
+          <div style="text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:18px;">
+            <h2 style="margin:0;font-size:15pt;">OTORITAS JASA KEUANGAN</h2>
+            <h3 style="margin:2px 0;font-size:13pt;">DAERAH ISTIMEWA YOGYAKARTA</h3>
+            <p style="margin:2px 0 0;font-size:9pt;">Jl. Jendral Sudirman No. 22, Gowongan, Jetis, Kota Yogyakarta</p>
+          </div>
+          <h4 style="text-align:center;text-decoration:underline;margin:0 0 14px;">BUKTI ${sm.label.toUpperCase()} PEMINJAMAN RUANG RAPAT</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:10.5pt;margin-bottom:16px;">
+            <tr><td style="border:1px solid #000;padding:7px;width:35%;">Kode Referensi</td><td style="border:1px solid #000;padding:7px;"><strong>${escapeHtml(b.kode_booking)}</strong></td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Status</td><td style="border:1px solid #000;padding:7px;"><strong>${sm.label}</strong></td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Nama PIC Acara</td><td style="border:1px solid #000;padding:7px;">${escapeHtml(b.nama_pic)}</td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Unit Kerja</td><td style="border:1px solid #000;padding:7px;">${escapeHtml(b.nama_unit || b.departemen_asli)}</td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Kegiatan</td><td style="border:1px solid #000;padding:7px;">${escapeHtml(b.keterangan_kegiatan)}</td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Ruangan & Penataan</td><td style="border:1px solid #000;padding:7px;">${escapeHtml(b.nama_ruangan)} (${escapeHtml(b.model_penataan || 'Standar')})</td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Tanggal & Waktu</td><td style="border:1px solid #000;padding:7px;">${formatIdDate(b.tanggal_mulai)} s.d. ${formatIdDate(b.tanggal_selesai)} (${shortTime(b.jam_mulai)}–${shortTime(b.jam_selesai)} WIB)</td></tr>
+            <tr><td style="border:1px solid #000;padding:7px;">Catatan</td><td style="border:1px solid #000;padding:7px;">${escapeHtml(b.keterangan_status || b.catatan_kegiatan || '-')}</td></tr>
+          </table>
+          <div style="margin-top:28px;float:right;width:240px;text-align:center;font-size:10pt;">
+            <p>Yogyakarta, ${formatIdDate(toLocalIso())}</p>
+            <p>Admin Logistik OJK DIY,</p>
+            <div style="height:56px;"></div>
+            <p><strong>( .......................................... )</strong></p>
+          </div>
+        </div>`;
+      window.print();
     }
 
     // Panel Admin Logistik
