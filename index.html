@@ -658,41 +658,79 @@
     </section>
 
     <!-- VIEW 5: PANEL ADMIN LOGISTIK -->
-    <section id="view-admin" class="app-view hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Panel Admin Logistik</h2>
-          <p class="text-sm text-ink-muted mt-0.5">Kelola antrean persetujuan, pengaturan ruangan, laporan resmi, dan catatan aktivitas.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-admin-tab="antrean" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-ojk text-white min-h-[40px]">Antrean & Data</button>
-          <button type="button" data-admin-tab="ruang" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Master Ruangan</button>
-          <button type="button" data-admin-tab="divisi" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Master Divisi</button>
-          <button type="button" data-admin-tab="pengguna" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Pengguna &amp; RBAC</button>
-          <button type="button" data-admin-tab="notifikasi" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Pengaturan WA &amp; Email</button>
-          <button type="button" data-admin-tab="arsip" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Arsip Batal &amp; Hapus</button>
-          <button type="button" data-admin-tab="laporan" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Statistik &amp; Cetak</button>
-          <button type="button" data-admin-tab="audit" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Catatan Aktivitas</button>
-          <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[40px]">
+    <section id="view-admin" class="app-view hidden space-y-5">
+      <div class="bg-white border border-zinc-300 rounded-md p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-3.5">
+          <div>
+            <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Panel Admin Logistik</h2>
+            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Kelola antrean persetujuan, kustomisasi ruangan, divisi, pengaturan WA/Email, laporan resmi, dan arsip.</p>
+          </div>
+          <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-3.5 py-2 rounded-md text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[38px] shrink-0 self-start sm:self-auto">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></svg>
             Tarik dari Spreadsheet
           </button>
         </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-admin-tab="antrean" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-ojk text-white inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Antrean &amp; Data
+          </button>
+          <button type="button" data-admin-tab="ruang" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+            Master Ruangan
+          </button>
+          <button type="button" data-admin-tab="divisi" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Master Divisi
+          </button>
+          <button type="button" data-admin-tab="pengguna" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Pengguna &amp; RBAC
+          </button>
+          <button type="button" data-admin-tab="notifikasi" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Pengaturan WA &amp; Email
+          </button>
+          <button type="button" data-admin-tab="arsip" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            Arsip Batal &amp; Hapus
+          </button>
+          <button type="button" data-admin-tab="laporan" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Statistik &amp; Cetak
+          </button>
+          <button type="button" data-admin-tab="audit" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Catatan Aktivitas
+          </button>
+        </div>
       </div>
 
-      <!-- Admin KPI -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Total pengajuan</p><p class="font-heading text-2xl font-bold tabular-nums mt-1" id="admKpiTotal">0</p></div>
-        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Menunggu</p><p class="font-heading text-2xl font-bold text-amber-700 tabular-nums mt-1" id="admKpiPending">0</p></div>
-        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Disetujui</p><p class="font-heading text-2xl font-bold text-emerald-700 tabular-nums mt-1" id="admKpiApproved">0</p></div>
-        <div class="bg-white border border-zinc-200 rounded-xl p-4"><p class="text-xs text-ink-muted">Ditolak / dibatalkan</p><p class="font-heading text-2xl font-bold text-red-700 tabular-nums mt-1" id="admKpiRejected">0</p></div>
+      <!-- Admin KPI (Garis tegas rapi + ikon SVG) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white border border-zinc-300 border-t-2 border-t-zinc-800 rounded-md p-4">
+          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Total pengajuan</p><svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <p class="font-heading text-2xl font-bold tabular-nums mt-1.5" id="admKpiTotal">0</p>
+        </div>
+        <div class="bg-white border border-zinc-300 border-t-2 border-t-amber-600 rounded-md p-4">
+          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Menunggu</p><svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <p class="font-heading text-2xl font-bold text-amber-700 tabular-nums mt-1.5" id="admKpiPending">0</p>
+        </div>
+        <div class="bg-white border border-zinc-300 border-t-2 border-t-emerald-700 rounded-md p-4">
+          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Disetujui</p><svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <p class="font-heading text-2xl font-bold text-emerald-700 tabular-nums mt-1.5" id="admKpiApproved">0</p>
+        </div>
+        <div class="bg-white border border-zinc-300 border-t-2 border-t-red-700 rounded-md p-4">
+          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Ditolak / dibatalkan</p><svg class="w-4 h-4 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+          <p class="font-heading text-2xl font-bold text-red-700 tabular-nums mt-1.5" id="admKpiRejected">0</p>
+        </div>
       </div>
 
-      <!-- Admin Sub-Tab 1: Antrean & Daftar Pengajuan -->
-      <div id="admin-tab-antrean" class="admin-subtab bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-zinc-200 flex flex-col sm:flex-row gap-3">
-          <input id="admSearch" type="search" placeholder="Cari PIC, kegiatan, kode, atau ruangan..." class="flex-1 px-3.5 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
-          <select id="admStatusFilter" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-sm bg-white min-h-[42px]">
+      <!-- Admin Sub-Tab 1: Antrean & Daftar Pengajuan (Tabel Tegas) -->
+      <div id="admin-tab-antrean" class="admin-subtab bg-white border border-zinc-300 rounded-md overflow-hidden">
+        <div class="p-3.5 border-b border-zinc-300 bg-zinc-50 flex flex-col sm:flex-row gap-2.5">
+          <input id="admSearch" type="search" placeholder="Cari PIC, kegiatan, kode, atau ruangan..." class="flex-1 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-sm min-h-[40px]">
+          <select id="admStatusFilter" class="px-3.5 py-2 rounded-md border border-zinc-300 text-sm bg-white min-h-[40px]">
             <option value="all">Semua status</option>
             <option value="menunggu">Menunggu persetujuan</option>
             <option value="disetujui">Disetujui</option>
@@ -702,24 +740,24 @@
           </select>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead class="bg-zinc-100 text-xs uppercase text-zinc-700 border-b-2 border-zinc-300">
               <tr>
-                <th class="px-4 py-3 font-semibold">Jadwal (WIB)</th>
-                <th class="px-4 py-3 font-semibold">Kegiatan & Ruangan</th>
-                <th class="px-4 py-3 font-semibold">PIC & Unit</th>
-                <th class="px-4 py-3 font-semibold">Status</th>
-                <th class="px-4 py-3 font-semibold text-right">Tindakan</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Jadwal (WIB)</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Kegiatan &amp; Ruangan</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">PIC &amp; Unit</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Status</th>
+                <th class="px-4 py-3 font-bold text-right">Tindakan</th>
               </tr>
             </thead>
-            <tbody id="admTableBody" class="divide-y divide-zinc-100"></tbody>
+            <tbody id="admTableBody" class="divide-y divide-zinc-200"></tbody>
           </table>
         </div>
-        <div class="px-4 py-3 border-t border-zinc-200 flex items-center justify-between text-xs text-ink-muted">
+        <div class="px-4 py-3 border-t border-zinc-300 bg-zinc-50 flex items-center justify-between text-xs text-ink-muted">
           <span id="admPageInfo">Menampilkan 0 data</span>
           <div class="flex gap-2">
-            <button type="button" id="admPrevBtn" onclick="changeAdminPage(-1)" class="px-3 py-1.5 rounded-lg border border-zinc-300 font-semibold disabled:opacity-40 min-h-[36px]">Sebelumnya</button>
-            <button type="button" id="admNextBtn" onclick="changeAdminPage(1)" class="px-3 py-1.5 rounded-lg bg-ink text-white font-semibold disabled:opacity-40 min-h-[36px]">Berikutnya</button>
+            <button type="button" id="admPrevBtn" onclick="changeAdminPage(-1)" class="px-3 py-1.5 rounded-md border border-zinc-300 bg-white font-semibold disabled:opacity-40 min-h-[34px]">Sebelumnya</button>
+            <button type="button" id="admNextBtn" onclick="changeAdminPage(1)" class="px-3 py-1.5 rounded-md bg-ink text-white font-semibold disabled:opacity-40 min-h-[34px]">Berikutnya</button>
           </div>
         </div>
       </div>
@@ -797,50 +835,50 @@
       </div>
 
       <!-- Admin Sub-Tab 2B: Pengguna & Hak Akses RBAC -->
-      <div id="admin-tab-pengguna" class="admin-subtab hidden bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="admin-tab-pengguna" class="admin-subtab hidden bg-white border border-zinc-300 rounded-md overflow-hidden">
+        <div class="p-4 border-b border-zinc-300 bg-zinc-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 class="font-heading font-bold text-base text-ink">Manajemen pengguna & hak akses (RBAC)</h3>
+            <h3 class="font-heading font-bold text-base text-ink">Manajemen pengguna &amp; hak akses (RBAC)</h3>
             <p class="text-xs text-ink-muted">Tunjuk Admin Logistik tambahan, aktifkan pendaftar eksternal, atau atur peran pengguna.</p>
           </div>
-          <input id="rbacSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari nama atau email..." class="sm:w-64 px-3.5 py-2 rounded-xl border border-zinc-300 text-sm min-h-[40px]">
+          <input id="rbacSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari nama atau email..." class="sm:w-64 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-sm min-h-[38px]">
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead class="bg-zinc-100 text-xs uppercase text-zinc-700 border-b-2 border-zinc-300">
               <tr>
-                <th class="px-4 py-3 font-semibold">Nama & Email</th>
-                <th class="px-4 py-3 font-semibold">Divisi</th>
-                <th class="px-4 py-3 font-semibold">Peran</th>
-                <th class="px-4 py-3 font-semibold">Status</th>
-                <th class="px-4 py-3 font-semibold text-right">Akses</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Nama &amp; Email</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Divisi</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Peran</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Status</th>
+                <th class="px-4 py-3 font-bold text-right">Akses</th>
               </tr>
             </thead>
-            <tbody id="adminUsersBody" class="divide-y divide-zinc-100"></tbody>
+            <tbody id="adminUsersBody" class="divide-y divide-zinc-200"></tbody>
           </table>
         </div>
       </div>
 
       <!-- Admin Sub-Tab 2C: Arsip Permanen Batal, Hapus, & Penjadwalan Ulang -->
-      <div id="admin-tab-arsip" class="admin-subtab hidden bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div id="admin-tab-arsip" class="admin-subtab hidden bg-white border border-zinc-300 rounded-md overflow-hidden">
+        <div class="p-4 border-b border-zinc-300 bg-zinc-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="font-heading font-bold text-base text-ink">Arsip pembatalan, penghapusan & penjadwalan ulang</h3>
-            <p class="text-xs text-ink-muted">Jadwal yang dibatalkan/dihapus sudah bersih dari kalender aktif dan Form SPRR, namun seluruh rekam jejak & alasannya tersimpan permanen di sini.</p>
+            <h3 class="font-heading font-bold text-base text-ink">Arsip pembatalan, penghapusan &amp; penjadwalan ulang</h3>
+            <p class="text-xs text-ink-muted">Jadwal yang dibatalkan/dihapus sudah bersih dari kalender aktif dan Form SPRR, namun seluruh rekam jejak &amp; alasannya tersimpan permanen di sini.</p>
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead class="bg-zinc-100 text-xs uppercase text-zinc-700 border-b-2 border-zinc-300">
               <tr>
-                <th class="px-4 py-3 font-semibold">Waktu Arsip (WIB)</th>
-                <th class="px-4 py-3 font-semibold">Jenis & Kode</th>
-                <th class="px-4 py-3 font-semibold">Kegiatan & Ruangan</th>
-                <th class="px-4 py-3 font-semibold">PIC & Aktor</th>
-                <th class="px-4 py-3 font-semibold">Alasan Tercatat</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Waktu Arsip (WIB)</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Jenis &amp; Kode</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Kegiatan &amp; Ruangan</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">PIC &amp; Aktor</th>
+                <th class="px-4 py-3 font-bold">Alasan Tercatat</th>
               </tr>
             </thead>
-            <tbody id="adminArchiveBody" class="divide-y divide-zinc-100"></tbody>
+            <tbody id="adminArchiveBody" class="divide-y divide-zinc-200"></tbody>
           </table>
         </div>
       </div>
@@ -2831,28 +2869,142 @@
         </div>`).join('');
     }
 
+    state.roomEditGallery = [];
+    state.roomEditLayouts = [];
+
     function openRoomFormModal(roomId) {
       const r = roomId ? state.rooms.find((x) => x.id === roomId) : null;
-      document.getElementById('actionModalTitle').textContent = r ? `Edit ${r.nama}` : 'Registrasi ruangan baru';
+      state.roomEditGallery = Array.isArray(r?.galeri_foto) ? [...r.galeri_foto] : [];
+      state.roomEditLayouts = Array.isArray(r?.model_penataan) ? r.model_penataan.map((m) => ({
+        nama: m.nama || '', kapasitas: m.kapasitas || '', foto: m.foto || ''
+      })) : [];
+      document.getElementById('actionModalTitle').textContent = r ? `Kustomisasi ${r.nama}` : 'Registrasi ruangan baru';
       document.getElementById('actionModalBody').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-ink-muted mb-1">Nama ruangan</label><input id="rmNama" type="text" value="${escapeHtml(r?.nama || '')}" placeholder="Contoh: Ruang Rapat Pandawa" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
-          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Kapasitas (teks)</label><input id="rmCap" type="text" value="${escapeHtml(r?.kapasitas_teks || '15-20 Orang')}" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
-          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Lokasi / lantai</label><input id="rmLok" type="text" value="${escapeHtml(r?.lokasi || 'Gedung OJK DIY')}" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]"></div>
-          <div class="sm:col-span-2 p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
-            <label class="block text-xs font-bold text-ink">Unggah foto ruangan langsung (PNG / JPG / WEBP, maks. 5 MB)</label>
-            <input id="rmFotoFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewRoomUpload(this)" class="block w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-ojk file:text-white hover:file:bg-ojk-dark">
-            <img id="rmFotoPreview" src="${escapeHtml(r?.foto_utama || '')}" alt="Pratinjau foto ruangan" class="${r?.foto_utama ? '' : 'hidden'} w-full h-36 object-cover rounded-lg border border-zinc-200">
-            <label class="block text-[11px] font-semibold text-ink-muted pt-1">Atau tautan foto manual (opsional)</label>
-            <input id="rmFoto" type="url" value="${escapeHtml(r?.foto_utama || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-white text-xs min-h-[38px]">
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-ink-muted mb-1">Nama ruangan</label><input id="rmNama" type="text" value="${escapeHtml(r?.nama || '')}" placeholder="Contoh: Ruang Rapat Pandawa" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Kapasitas (teks)</label><input id="rmCap" type="text" value="${escapeHtml(r?.kapasitas_teks || '15-20 Orang')}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Lokasi / lantai</label><input id="rmLok" type="text" value="${escapeHtml(r?.lokasi || 'Gedung OJK DIY')}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Urutan tampil</label><input id="rmUrutan" type="number" min="1" value="${Number(r?.urutan || (state.rooms.length + 1))}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Deskripsi / fasilitas singkat</label><input id="rmDesk" type="text" value="${escapeHtml(r?.deskripsi || '')}" placeholder="Cth: TV 75 inci, Video Conference" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
           </div>
-          <label class="flex items-center gap-2 text-xs font-semibold"><input id="rmPub" type="checkbox" ${!r || r.is_publik_form ? 'checked' : ''} class="w-4 h-4 accent-[#8B1E24]"> Tampil di formulir pegawai</label>
-          <label class="flex items-center gap-2 text-xs font-semibold"><input id="rmBall" type="checkbox" ${r?.is_ballroom ? 'checked' : ''} class="w-4 h-4 accent-[#8B1E24]"> Tipe Ballroom (ada penataan)</label>
+
+          <div class="p-3 rounded-md bg-zinc-50 border border-zinc-300 space-y-2">
+            <label class="block text-xs font-bold text-ink">Foto utama ruangan (Unggah langsung atau URL)</label>
+            <input id="rmFotoFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewRoomUpload(this)" class="block w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-ojk file:text-white hover:file:bg-ojk-dark">
+            <img id="rmFotoPreview" src="${escapeHtml(r?.foto_utama || '')}" alt="Pratinjau foto ruangan" class="${r?.foto_utama ? '' : 'hidden'} w-full h-32 object-cover rounded-md border border-zinc-300">
+            <input id="rmFoto" type="url" value="${escapeHtml(r?.foto_utama || '')}" placeholder="Atau tempel tautan foto https://..." class="w-full px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-xs min-h-[36px]">
+          </div>
+
+          <div class="p-3 rounded-md bg-zinc-50 border border-zinc-300 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-ink">Galeri foto tambahan (bisa unggah banyak foto)</p>
+              <label class="px-2.5 py-1 rounded-md bg-zinc-900 text-white text-[11px] font-semibold cursor-pointer hover:bg-zinc-800">
+                + Unggah foto galeri
+                <input type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="uploadExtraGalleryPhotos(this)" class="hidden">
+              </label>
+            </div>
+            <div id="rmGalleryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="p-3 rounded-md bg-zinc-50 border border-zinc-300 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-ink">Kustomisasi tata letak / model penataan ruang</p>
+                <p class="text-[11px] text-ink-muted">Tambahkan opsi tata letak (Roundtable, U Shape, Classroom, dll.) beserta kapasitas &amp; fotonya.</p>
+              </div>
+              <button type="button" onclick="addRoomLayoutRow()" class="px-2.5 py-1 rounded-md bg-ojk text-white text-[11px] font-semibold hover:bg-ojk-dark shrink-0">+ Tata letak</button>
+            </div>
+            <div id="rmLayoutsEditor" class="space-y-2"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 pt-1">
+            <label class="flex items-center gap-2 text-xs font-semibold"><input id="rmPub" type="checkbox" ${!r || r.is_publik_form ? 'checked' : ''} class="w-4 h-4 accent-[#8B1E24]"> Tampil di formulir pegawai</label>
+            <label class="flex items-center gap-2 text-xs font-semibold"><input id="rmBall" type="checkbox" ${r?.is_ballroom ? 'checked' : ''} class="w-4 h-4 accent-[#8B1E24]"> Aktifkan pilihan tata letak &amp; kelengkapan khusus</label>
+          </div>
         </div>`;
+      renderRoomGalleryEditor();
+      renderRoomLayoutsEditor();
       document.getElementById('actionModalFooter').innerHTML = `
-        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[42px]">Batal</button>
-        <button type="button" onclick="saveRoomForm('${escapeHtml(roomId || '')}')" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[42px]">Simpan ruangan</button>`;
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-md border border-zinc-300 text-xs font-semibold min-h-[40px]">Batal</button>
+        <button type="button" onclick="saveRoomForm('${escapeHtml(roomId || '')}')" class="px-4 py-2 rounded-md bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[40px]">Simpan ruangan</button>`;
       openModal('actionModal');
+    }
+
+    function renderRoomGalleryEditor() {
+      const grid = document.getElementById('rmGalleryGrid');
+      if (!grid) return;
+      if (!state.roomEditGallery.length) {
+        grid.innerHTML = '<p class="col-span-full text-[11px] text-ink-muted">Belum ada foto galeri tambahan.</p>';
+        return;
+      }
+      grid.innerHTML = state.roomEditGallery.map((url, idx) => `
+        <div class="relative border border-zinc-300 rounded-md overflow-hidden bg-white">
+          <img src="${escapeHtml(url)}" alt="Galeri ${idx + 1}" class="w-full h-16 object-cover">
+          <button type="button" onclick="state.roomEditGallery.splice(${idx},1);renderRoomGalleryEditor();" class="absolute top-1 right-1 w-5 h-5 rounded-sm bg-red-700 text-white text-[10px] font-bold flex items-center justify-center">×</button>
+        </div>`).join('');
+    }
+
+    async function uploadExtraGalleryPhotos(input) {
+      const files = Array.from(input?.files || []);
+      if (!files.length || !state.liveConnected) return;
+      await runWithMorphPopup('Mengunggah foto galeri', `Mengunggah ${files.length} foto ke penyimpanan ruangan...`, async () => {
+        for (const f of files) {
+          const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const path = `galeri-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+          const { error } = await state.client.storage.from('foto-ruangan').upload(path, f, { upsert: true, contentType: f.type || 'image/jpeg' });
+          if (error) throw error;
+          const { data } = state.client.storage.from('foto-ruangan').getPublicUrl(path);
+          if (data?.publicUrl) state.roomEditGallery.push(data.publicUrl);
+        }
+        renderRoomGalleryEditor();
+      }, 'Foto galeri diunggah', `${files.length} foto siap disimpan bersama data ruangan.`);
+      input.value = '';
+    }
+
+    function renderRoomLayoutsEditor() {
+      const wrap = document.getElementById('rmLayoutsEditor');
+      if (!wrap) return;
+      if (!state.roomEditLayouts.length) {
+        wrap.innerHTML = '<p class="text-[11px] text-ink-muted">Belum ada opsi tata letak khusus. Klik "+ Tata letak" untuk menambahkan.</p>';
+        return;
+      }
+      wrap.innerHTML = state.roomEditLayouts.map((m, idx) => `
+        <div class="p-2.5 rounded-md bg-white border border-zinc-300 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(m.nama)}" oninput="state.roomEditLayouts[${idx}].nama=this.value" placeholder="Nama tata letak (mis. Roundtable)" class="px-2.5 py-1.5 rounded-md border border-zinc-300 text-xs min-h-[34px]">
+            <input type="text" value="${escapeHtml(m.kapasitas)}" oninput="state.roomEditLayouts[${idx}].kapasitas=this.value" placeholder="Kapasitas (mis. 80 - 100 orang)" class="px-2.5 py-1.5 rounded-md border border-zinc-300 text-xs min-h-[34px]">
+          </div>
+          <div class="flex items-center gap-2">
+            ${m.foto ? `<img src="${escapeHtml(m.foto)}" class="w-10 h-10 rounded-sm object-cover border border-zinc-300 shrink-0">` : ''}
+            <input type="url" value="${escapeHtml(m.foto)}" oninput="state.roomEditLayouts[${idx}].foto=this.value" placeholder="Tautan foto tata letak atau unggah ->" class="flex-1 px-2.5 py-1.5 rounded-md border border-zinc-300 text-xs min-h-[34px]">
+            <label class="px-2.5 py-1.5 rounded-md border border-zinc-300 bg-zinc-100 text-[11px] font-semibold cursor-pointer hover:bg-zinc-200 shrink-0">
+              Unggah
+              <input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadLayoutPhoto(${idx}, this)" class="hidden">
+            </label>
+            <button type="button" onclick="state.roomEditLayouts.splice(${idx},1);renderRoomLayoutsEditor();" class="px-2 py-1.5 rounded-md border border-red-200 text-red-700 text-[11px] font-semibold hover:bg-red-50 shrink-0">Hapus</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function addRoomLayoutRow() {
+      state.roomEditLayouts.push({ nama: '', kapasitas: '', foto: '' });
+      renderRoomLayoutsEditor();
+    }
+
+    async function uploadLayoutPhoto(idx, input) {
+      const f = input?.files?.[0];
+      if (!f || !state.liveConnected) return;
+      await runWithMorphPopup('Mengunggah foto tata letak', 'Menyimpan gambar penataan ruang...', async () => {
+        const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const path = `layout-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+        const { error } = await state.client.storage.from('foto-ruangan').upload(path, f, { upsert: true, contentType: f.type || 'image/jpeg' });
+        if (error) throw error;
+        const { data } = state.client.storage.from('foto-ruangan').getPublicUrl(path);
+        if (data?.publicUrl) state.roomEditLayouts[idx].foto = data.publicUrl;
+        renderRoomLayoutsEditor();
+      }, 'Foto tata letak siap', 'Klik Simpan ruangan untuk menerapkan perubahan.');
+      input.value = '';
     }
 
     function previewRoomUpload(input) {
@@ -2867,15 +3019,20 @@
       const nama = document.getElementById('rmNama').value.trim();
       const kapasitas_teks = document.getElementById('rmCap').value.trim() || '-';
       const lokasi = document.getElementById('rmLok').value.trim() || 'Gedung OJK DIY';
+      const urutan = parseInt(document.getElementById('rmUrutan').value, 10) || (state.rooms.length + 1);
+      const deskripsi = document.getElementById('rmDesk').value.trim() || null;
       let foto_utama = document.getElementById('rmFoto').value.trim() || null;
       const fileInput = document.getElementById('rmFotoFile');
       const uploadFile = fileInput?.files?.[0] || null;
       const is_publik_form = document.getElementById('rmPub').checked;
-      const is_ballroom = document.getElementById('rmBall').checked;
+      const model_penataan = state.roomEditLayouts.filter((m) => String(m.nama || '').trim()).map((m) => ({
+        nama: m.nama.trim(), kapasitas: String(m.kapasitas || '').trim(), foto: String(m.foto || '').trim()
+      }));
+      const is_ballroom = document.getElementById('rmBall').checked || model_penataan.length > 0;
       if (!nama) { showStatusPopup('warning', 'Nama ruangan wajib diisi', 'Mohon lengkapi nama ruangan terlebih dahulu.'); return; }
       closeModal('actionModal');
       const kode = nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      await runWithMorphPopup('Menyimpan master ruangan', uploadFile ? 'Mengunggah foto ruangan & memperbarui data...' : 'Memperbarui daftar ruangan rapat...', async () => {
+      await runWithMorphPopup('Menyimpan kustomisasi ruangan', uploadFile ? 'Mengunggah foto utama & memperbarui data...' : 'Memperbarui ruangan, galeri, & tata letak...', async () => {
         if (state.liveConnected) {
           if (uploadFile) {
             const ext = (uploadFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -2885,20 +3042,20 @@
             const { data: pubData } = state.client.storage.from('foto-ruangan').getPublicUrl(path);
             if (pubData?.publicUrl) foto_utama = pubData.publicUrl;
           }
+          const galeri = [...state.roomEditGallery];
+          if (foto_utama && !galeri.includes(foto_utama)) galeri.unshift(foto_utama);
+          const payload = { nama, kapasitas_teks, lokasi, deskripsi, urutan, foto_utama, galeri_foto: galeri, model_penataan, is_publik_form, is_ballroom };
           if (roomId) {
-            const old = state.rooms.find((x) => x.id === roomId);
-            const galeri = Array.isArray(old?.galeri_foto) ? [...old.galeri_foto] : [];
-            if (foto_utama && !galeri.includes(foto_utama)) galeri.unshift(foto_utama);
-            const { error } = await state.client.from('ruangan').update({ nama, kapasitas_teks, lokasi, foto_utama, galeri_foto: galeri, is_publik_form, is_ballroom }).eq('id', roomId);
+            const { error } = await state.client.from('ruangan').update(payload).eq('id', roomId);
             if (error) throw error;
           } else {
-            const { error } = await state.client.from('ruangan').insert({ kode, nama, kapasitas_teks, lokasi, foto_utama, galeri_foto: foto_utama ? [foto_utama] : [], is_publik_form, is_ballroom, is_aktif: true, urutan: state.rooms.length + 1 });
+            const { error } = await state.client.from('ruangan').insert({ kode, ...payload, is_aktif: true });
             if (error) throw error;
           }
-          await writeAudit(roomId ? 'Edit Ruangan' : 'Registrasi Ruangan Baru', `${nama} (${kapasitas_teks})`);
+          await writeAudit(roomId ? 'Kustomisasi Ruangan' : 'Registrasi Ruangan Baru', `${nama} (${kapasitas_teks}, ${model_penataan.length} tata letak)`);
           await refreshAllData(false);
         }
-      }, 'Master ruangan disimpan', `${nama} beserta foto sudah diperbarui.`);
+      }, 'Ruangan berhasil disimpan', `${nama}, galeri foto, dan tata letaknya sudah diperbarui.`);
     }
 
     // Master Divisi / Unit Kerja (CRUD)
@@ -3518,8 +3675,8 @@
           document.querySelectorAll('.admin-tab-btn').forEach((b) => {
             const act = b.dataset.adminTab === target;
             b.className = act
-              ? 'admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-ojk text-white min-h-[40px]'
-              : 'admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]';
+              ? 'admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-ojk text-white inline-flex items-center gap-1.5 min-h-[38px]'
+              : 'admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]';
           });
           if (target === 'divisi') renderAdminDivisions();
           if (target === 'pengguna') loadAdminUsers();
