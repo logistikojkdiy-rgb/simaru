@@ -19,6 +19,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="./simaru-config.js"></script>
   <script>
     tailwind.config = {
@@ -293,6 +294,10 @@
       <button type="button" data-nav="riwayat" class="nav-desktop w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[42px]">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>Pengajuan &amp; Profil</span>
+      </button>
+      <button type="button" onclick="openTvLobbyMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-ojk hover:bg-ojk-soft transition min-h-[42px]">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span>Layar TV / Lobi</span>
       </button>
       <div id="navAdminDesktopWrap" class="hidden pt-3 mt-2 border-t border-zinc-200 space-y-1">
         <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-ojk">Administrasi</p>
@@ -793,7 +798,19 @@
             <h3 class="font-heading font-bold text-base text-ink">Pengaturan notifikasi Email CC, WhatsApp Admin &amp; Template WA</h3>
             <p class="text-xs text-ink-muted mt-0.5">Semua pengaturan di bawah langsung dipakai otomatis setiap ada pengajuan, persetujuan, penjadwalan ulang, atau pembatalan.</p>
           </div>
-          <button type="button" onclick="saveNotifSettings()" class="px-5 py-2.5 rounded-xl bg-ojk text-white text-xs font-bold hover:bg-ojk-dark min-h-[42px] shrink-0">Simpan semua pengaturan</button>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="applyCleanWaTemplates()" class="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-ink text-xs font-semibold hover:bg-zinc-50 min-h-[40px]">Isi Template WA Rapi</button>
+            <button type="button" onclick="triggerDailyRecapNow()" class="px-3.5 py-2 rounded-md bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 min-h-[40px]">Uji Rekap Besok</button>
+            <button type="button" onclick="saveNotifSettings()" class="px-4 py-2 rounded-md bg-ojk text-white text-xs font-bold hover:bg-ojk-dark min-h-[40px]">Simpan pengaturan</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-md border border-zinc-300 bg-zinc-50 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+          <div>
+            <label for="cfgWaGroupId" class="block text-xs font-bold text-ink">ID Grup WA Pengumuman Jam 18:00 WIB (Opsional)</label>
+            <p class="text-[11px] text-ink-muted mt-0.5">Rekap jadwal ruangan besok dikirim otomatis tiap jam 18:00 WIB ke semua WA Admin CC + Grup WA ini (tidak kirim bila besok kosong).</p>
+          </div>
+          <input id="cfgWaGroupId" type="text" placeholder="Contoh: 1203630xxxx@g.us (kosongkan jika tidak pakai grup)" class="w-full px-3 py-2 rounded-md border border-zinc-300 bg-white text-xs font-mono min-h-[38px]">
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -904,7 +921,16 @@
               <input id="repEnd" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
             </div>
           </div>
-          <button type="button" onclick="printOfficialReport()" class="px-5 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px] shrink-0">Cetak laporan A4</button>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="exportOfficialExcel()" class="px-4 py-2.5 rounded-md bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[42px]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8M10 9H8"/></svg>
+              Ekspor Excel (.xlsx)
+            </button>
+            <button type="button" onclick="printOfficialReport()" class="px-4 py-2.5 rounded-md bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark inline-flex items-center gap-1.5 min-h-[42px]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Cetak laporan A4
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -920,19 +946,19 @@
       </div>
 
       <!-- Admin Sub-Tab 4: Catatan Aktivitas -->
-      <div id="admin-tab-audit" class="admin-subtab hidden bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+      <div id="admin-tab-audit" class="admin-subtab hidden bg-white border border-zinc-300 rounded-md overflow-hidden">
+        <div class="p-4 border-b border-zinc-300 bg-zinc-50 flex items-center justify-between">
           <h3 class="font-heading font-bold text-sm text-ink">Catatan aktivitas pengelola</h3>
-          <button type="button" onclick="loadAuditLogs()" class="px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-semibold hover:bg-zinc-50 min-h-[36px]">Segarkan</button>
+          <button type="button" onclick="loadAuditLogs()" class="px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-xs font-semibold hover:bg-zinc-100 min-h-[34px]">Segarkan</button>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead class="bg-zinc-100 text-xs uppercase text-zinc-700 border-b-2 border-zinc-300">
               <tr>
-                <th class="px-4 py-3 font-semibold">Waktu (WIB)</th>
-                <th class="px-4 py-3 font-semibold">Pengelola</th>
-                <th class="px-4 py-3 font-semibold">Tindakan</th>
-                <th class="px-4 py-3 font-semibold">Keterangan</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Waktu (WIB)</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Pengelola</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Tindakan</th>
+                <th class="px-4 py-3 font-bold">Keterangan</th>
               </tr>
             </thead>
             <tbody id="auditLogsBody" class="divide-y divide-zinc-100"></tbody>
@@ -1103,6 +1129,32 @@
       <div id="morphActions" class="mt-5 hidden">
         <button id="morphCloseBtn" type="button" onclick="closeStatusPopup()" class="w-full py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-zinc-800 transition min-h-[44px]">Selesai</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Overlay Mode Layar TV / Lobi (Kiosk Full-Screen Auto-Refresh) -->
+  <div id="tvKioskOverlay" class="no-print hidden fixed inset-0 z-[80] bg-zinc-950 text-white flex flex-col overflow-hidden">
+    <div class="px-6 py-4 bg-zinc-900 border-b-2 border-ojk flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3.5">
+        <img src="https://ik.imagekit.io/logojkdiy/ojk-indonesia-seeklogo.png?updatedAt=1754402028771" alt="OJK" class="h-10 w-auto bg-white px-2 py-1 rounded-sm">
+        <img src="./assets/simaru-standalone-email.png" alt="Simaru" class="h-10 w-10 bg-white p-1 rounded-sm">
+        <div>
+          <h2 class="font-heading text-xl sm:text-2xl font-extrabold tracking-tight">JADWAL RUANG RAPAT HARI INI</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">Kantor Otoritas Jasa Keuangan Daerah Istimewa Yogyakarta • Simaru</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <p id="tvClockTime" class="font-heading text-2xl sm:text-3xl font-extrabold tabular-nums text-white leading-none">00:00:00 WIB</p>
+          <p id="tvClockDate" class="text-xs sm:text-sm text-zinc-400 mt-1">-</p>
+        </div>
+        <button type="button" onclick="closeTvLobbyMode()" class="px-3.5 py-2 rounded-md border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Keluar</button>
+      </div>
+    </div>
+    <div id="tvKioskBody" class="flex-1 p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+    <div class="px-6 py-2.5 bg-zinc-900 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 shrink-0">
+      <span>Pembaruan otomatis setiap 60 detik • Buka <strong>logistikojkdiy-rgb.github.io/simaru</strong> untuk memesan ruangan.</span>
+      <span id="tvLastSync">Diperbarui: -</span>
     </div>
   </div>
 
@@ -2650,7 +2702,7 @@
                 <div>Yogyakarta, ${formatIdDate(toLocalIso())}</div>
                 <div style="font-weight:700;margin-top:2px;">Tim Layanan Manajemen Strategis (LMSt) / Logistik</div>
                 <div style="font-size:8pt;color:#52525B;">Kantor OJK Daerah Istimewa Yogyakarta</div>
-                <div style="font-size:8pt;font-weight:700;color:${accent};margin-top:8px;">[ Terverifikasi Elektronik — Sistem Simaru OJK DIY ]</div>
+                <div style="font-size:7.6pt;font-style:italic;color:#52525B;margin-top:8px;">Dokumen ini diterbitkan dan diverifikasi secara elektronik melalui Sistem Simaru OJK DIY.</div>
               </td>
             </tr>
           </table>
@@ -3174,6 +3226,8 @@
       renderAdminWaRows();
       document.getElementById('cfgTplApprove').value = cfg.template_wa_persetujuan || '';
       document.getElementById('cfgTplCancel').value = cfg.template_wa_pembatalan || '';
+      const gidEl = document.getElementById('cfgWaGroupId');
+      if (gidEl) gidEl.value = cfg.wa_group_id || '';
     }
 
     function renderAdminWaRows() {
@@ -3210,6 +3264,7 @@
       const nilai = {
         email_cc_admin: emailList,
         wa_cc_admin: waList,
+        wa_group_id: (document.getElementById('cfgWaGroupId')?.value || '').trim(),
         template_wa_persetujuan: document.getElementById('cfgTplApprove').value.trim(),
         template_wa_pembatalan: document.getElementById('cfgTplCancel').value.trim()
       };
@@ -3223,6 +3278,191 @@
         if (error) throw error;
         await writeAudit('Ubah Pengaturan Notifikasi', `Email CC: ${emailList.length}, WA Admin: ${waList.length}`);
       }, 'Pengaturan tersimpan', 'Email CC, daftar WA Admin, dan template pesan langsung aktif.');
+    }
+
+    function applyCleanWaTemplates() {
+      document.getElementById('cfgTplApprove').value = [
+        '*SIMARU OJK DIY*',
+        'Surat Persetujuan Penggunaan Ruang Rapat',
+        '──────────────',
+        'Yth. Bapak/Ibu *{{nama_pic}}*,',
+        'Permohonan peminjaman ruang rapat Anda telah *DISETUJUI*.',
+        '',
+        '*Ringkasan Jadwal*',
+        'Ruangan: *{{nama_ruangan}}* ({{penataan}})',
+        'Tanggal: {{tanggal}}',
+        'Waktu: {{waktu}} WIB',
+        '',
+        '*Detail Pengajuan*',
+        'No. Referensi: *{{kode_booking}}*',
+        'Kegiatan: {{kegiatan}}',
+        'Unit Kerja: {{unit}}',
+        'Kelengkapan: {{kelengkapan}}',
+        'Keterangan: {{keterangan}}',
+        '',
+        '*Tautan Resmi*',
+        'Surat PDF: {{pdf_url}}',
+        'Validasi QR: {{verifikasi_url}}',
+        '',
+        '──────────────',
+        '_Tim LMSt / Logistik OJK DIY_'
+      ].join('\n');
+      document.getElementById('cfgTplCancel').value = [
+        '*SIMARU OJK DIY*',
+        'Keterangan Pembatalan Peminjaman',
+        '──────────────',
+        'Yth. Bapak/Ibu *{{nama_pic}}*,',
+        'Permohonan peminjaman ruang rapat berikut telah *DIBATALKAN* dan jadwal ruangan dibuka kembali.',
+        '',
+        'No. Referensi: *{{kode_booking}}*',
+        'Ruangan: *{{nama_ruangan}}*',
+        'Kegiatan: {{kegiatan}}',
+        'Jadwal semula: {{tanggal}}, {{waktu}} WIB',
+        'Alasan: {{keterangan}}',
+        '',
+        'Validasi QR: {{verifikasi_url}}',
+        '',
+        '──────────────',
+        '_Tim LMSt / Logistik OJK DIY_'
+      ].join('\n');
+      showStatusPopup('success', 'Template WA rapi diisikan', 'Klik "Simpan pengaturan" untuk mengaktifkan template rapi ini.');
+    }
+
+    async function triggerDailyRecapNow() {
+      if (!CFG.WEBHOOK_URL || !CFG.WEBHOOK_URL.trim()) return;
+      await runWithMorphPopup('Mengirim rekap besok', 'Memeriksa jadwal ruangan besok dan mengirim ke WA Admin / Grup...', async () => {
+        await fetch(CFG.WEBHOOK_URL.trim() + '?action=rekap_besok', { method: 'GET', mode: 'no-cors' });
+        await new Promise((r) => setTimeout(r, 1500));
+      }, 'Permintaan rekap dikirim', 'Bila ada jadwal untuk besok, pengumuman WA langsung dikirim. Bila kosong, tidak ada WA yang dikirim.');
+    }
+
+    function exportOfficialExcel() {
+      if (typeof XLSX === 'undefined') {
+        showStatusPopup('warning', 'Modul Excel belum siap', 'Periksa koneksi internet lalu coba kembali.');
+        return;
+      }
+      const start = document.getElementById('repStart').value;
+      const end = document.getElementById('repEnd').value;
+      const rows = state.adminBookings.filter((b) => (!start || b.tanggal_mulai >= start) && (!end || b.tanggal_mulai <= end));
+      if (!rows.length) {
+        showStatusPopup('warning', 'Tidak ada data', 'Tidak ditemukan data peminjaman pada rentang tanggal tersebut.');
+        return;
+      }
+      const detailSheet = rows.map((b, i) => ({
+        'No': i + 1,
+        'Nomor Referensi': b.kode_booking,
+        'Tanggal Mulai': b.tanggal_mulai,
+        'Tanggal Selesai': b.tanggal_selesai,
+        'Jam Mulai (WIB)': shortTime(b.jam_mulai),
+        'Jam Selesai (WIB)': shortTime(b.jam_selesai),
+        'Ruangan': b.nama_ruangan,
+        'Penataan': b.model_penataan || 'Standar',
+        'Nama Kegiatan': b.keterangan_kegiatan,
+        'PIC': b.nama_pic,
+        'Unit Kerja': b.nama_unit || b.departemen_asli || '-',
+        'Status': statusMeta(b.status).label,
+        'Keterangan': b.keterangan_status || b.catatan_kegiatan || '-'
+      }));
+      const byRoom = {};
+      rows.forEach((b) => { byRoom[b.nama_ruangan] = (byRoom[b.nama_ruangan] || 0) + 1; });
+      const summarySheet = Object.entries(byRoom).sort((a, b) => b[1] - a[1]).map(([ruang, jml], idx) => ({
+        'Peringkat': idx + 1,
+        'Nama Ruangan': ruang,
+        'Jumlah Pemakaian': jml
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summarySheet), 'Ringkasan Ruangan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailSheet), 'Rincian Peminjaman');
+      const label = (start || end) ? `${start || 'awal'}_sd_${end || 'akhir'}` : toLocalIso();
+      XLSX.writeFile(wb, `Rekap Peminjaman Ruang OJK DIY ${label}.xlsx`);
+      showStatusPopup('success', 'Excel berhasil diunduh', `${rows.length} data peminjaman telah diekspor ke file .xlsx.`);
+    }
+
+    let tvClockTimer = null;
+    let tvRefreshTimer = null;
+    function openTvLobbyMode() {
+      const ov = document.getElementById('tvKioskOverlay');
+      if (!ov) return;
+      ov.classList.remove('hidden');
+      renderTvLobbyBoard();
+      const tick = () => {
+        const now = new Date();
+        const tEl = document.getElementById('tvClockTime');
+        const dEl = document.getElementById('tvClockDate');
+        if (tEl) tEl.textContent = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }) + ' WIB';
+        if (dEl) dEl.textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      };
+      tick();
+      clearInterval(tvClockTimer);
+      clearInterval(tvRefreshTimer);
+      tvClockTimer = setInterval(tick, 1000);
+      tvRefreshTimer = setInterval(async () => {
+        await refreshAllData(false);
+        renderTvLobbyBoard();
+      }, 60000);
+    }
+
+    function closeTvLobbyMode() {
+      const ov = document.getElementById('tvKioskOverlay');
+      if (ov) ov.classList.add('hidden');
+      clearInterval(tvClockTimer);
+      clearInterval(tvRefreshTimer);
+    }
+
+    function renderTvLobbyBoard() {
+      const body = document.getElementById('tvKioskBody');
+      if (!body) return;
+      const today = toLocalIso();
+      const nowHm = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }).slice(0, 5);
+      const todayEvents = state.schedule
+        .filter((e) => e.tanggal_mulai <= today && e.tanggal_selesai >= today && (e.status === 'disetujui' || e.status === 'menunggu'))
+        .sort((a, b) => String(a.jam_mulai).localeCompare(String(b.jam_mulai)));
+      const busyIds = new Set(todayEvents.filter((e) => e.status === 'disetujui' && shortTime(e.jam_mulai) <= nowHm && shortTime(e.jam_selesai) >= nowHm).map((e) => e.ruangan_id));
+      const freeRooms = state.rooms.filter((r) => r.is_publik_form && !busyIds.has(r.id));
+
+      const leftHtml = todayEvents.length
+        ? todayEvents.map((e) => {
+            const jm = shortTime(e.jam_mulai), js = shortTime(e.jam_selesai);
+            const live = e.status === 'disetujui' && jm <= nowHm && js >= nowHm;
+            const done = js < nowHm;
+            const badge = live
+              ? '<span class="px-2.5 py-1 rounded-sm bg-emerald-600 text-white text-xs font-bold uppercase">Sedang Berlangsung</span>'
+              : (done ? '<span class="px-2.5 py-1 rounded-sm bg-zinc-700 text-zinc-300 text-xs font-bold uppercase">Selesai</span>'
+                : (e.status === 'menunggu' ? '<span class="px-2.5 py-1 rounded-sm bg-amber-600 text-white text-xs font-bold uppercase">Menunggu</span>'
+                  : '<span class="px-2.5 py-1 rounded-sm bg-sky-700 text-white text-xs font-bold uppercase">Akan Datang</span>'));
+            return `
+              <div class="p-4 rounded-md border ${live ? 'border-emerald-500 bg-emerald-950/40' : 'border-zinc-800 bg-zinc-900'} flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="font-heading text-lg font-extrabold text-amber-400 tabular-nums">${jm} – ${js} WIB</span>
+                    <span class="px-2 py-0.5 rounded-sm bg-ojk text-white text-xs font-bold">${escapeHtml(e.nama_ruangan)}</span>
+                  </div>
+                  <p class="text-base font-bold text-white mt-1.5">${escapeHtml(e.keterangan_kegiatan)}</p>
+                  <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(e.nama_unit || '-')}</p>
+                </div>
+                <div class="shrink-0">${badge}</div>
+              </div>`;
+          }).join('')
+        : '<div class="p-10 rounded-md border border-zinc-800 bg-zinc-900 text-center text-zinc-400"><p class="text-lg font-bold text-white">Belum ada agenda rapat hari ini</p><p class="text-sm mt-1">Seluruh ruang rapat publik tersedia untuk digunakan.</p></div>';
+
+      const rightHtml = `
+        <div class="p-5 rounded-md border border-zinc-800 bg-zinc-900 space-y-3 h-fit">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <h3 class="font-heading font-bold text-base text-white">Ruangan Tersedia Saat Ini</h3>
+            <span class="px-2.5 py-0.5 rounded-sm bg-emerald-700 text-white text-xs font-bold">${freeRooms.length} Ruang</span>
+          </div>
+          <div class="space-y-2">
+            ${freeRooms.map((r) => `
+              <div class="p-3 rounded-sm bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-2">
+                <div><p class="text-sm font-bold text-white">${escapeHtml(r.nama)}</p><p class="text-xs text-zinc-400">${escapeHtml(r.kapasitas_teks)}</p></div>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+
+      body.innerHTML = `<div class="lg:col-span-2 space-y-3">${leftHtml}</div><div>${rightHtml}</div>`;
+      const syncEl = document.getElementById('tvLastSync');
+      if (syncEl) syncEl.textContent = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }) + ' WIB';
     }
 
     function openAdminReviseModal(id) {
@@ -3805,6 +4045,7 @@
       }
       renderWizardStep();
       setTimeout(hideSplash, 380);
+      if (qp.get('mode') === 'tv') openTvLobbyMode();
       checkUrlVerification();
     });
   </script>
