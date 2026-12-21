@@ -2208,11 +2208,30 @@
       const rId = document.getElementById('fRuangan').value;
       const room = state.rooms.find((r) => r.id === rId);
       const box = document.getElementById('ballroomOptions');
-      if (room && room.is_ballroom) {
+      const eqBox = document.getElementById('equipmentCheckboxes');
+      const layouts = Array.isArray(room?.model_penataan) ? room.model_penataan : [];
+      const equips = Array.isArray(room?.kelengkapan_tersedia) && room.kelengkapan_tersedia.length
+        ? room.kelengkapan_tersedia
+        : (room?.is_ballroom ? EQUIPMENT_LIST : []);
+
+      if (eqBox) {
+        eqBox.innerHTML = equips.map((item) => `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-zinc-200 text-sm cursor-pointer min-h-[42px]">
+            <input type="checkbox" name="equipCheck" value="${escapeHtml(item)}" class="w-4 h-4 accent-[#8B1E24]">
+            <span>${escapeHtml(item)}</span>
+          </label>`).join('');
+      }
+
+      if (room && (room.is_ballroom || layouts.length || equips.length)) {
         box.classList.remove('hidden');
-        const layouts = room.model_penataan || [];
-        document.getElementById('fPenataan').value = layouts[0]?.nama || 'Roundtable';
-        renderBallroomLayouts(layouts);
+        if (layouts.length) {
+          document.getElementById('fPenataan').value = layouts[0]?.nama || 'Standar';
+          renderBallroomLayouts(layouts);
+        } else {
+          document.getElementById('fPenataan').value = 'Standar';
+          const lc = document.getElementById('ballroomLayoutCards');
+          if (lc) lc.innerHTML = '';
+        }
       } else {
         box.classList.add('hidden');
         document.getElementById('fPenataan').value = 'Standar';
@@ -2918,6 +2937,23 @@
             <div id="rmLayoutsEditor" class="space-y-2"></div>
           </div>
 
+          <div class="p-3 rounded-md bg-zinc-50 border border-zinc-300 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-ink">Fasilitas &amp; kelengkapan ruangan (LED Proyektor, TV, Sound, dll.)</p>
+                <p class="text-[11px] text-ink-muted">Centang atau tambahkan fasilitas yang tersedia di ruangan ini agar bisa dipilih peminjam.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="rmEquipChecklist">
+              ${['LED Proyektor', 'Meja Classroom', 'Layar TV', 'Layar Matador', 'Sound System', 'Kamera Zoom', 'Panggung', 'Papan Tulis / Flipchart', 'Mikrofon Wireless'].map((eq) => {
+                const list = Array.isArray(r?.kelengkapan_tersedia) ? r.kelengkapan_tersedia : (r?.is_ballroom ? EQUIPMENT_LIST : ['LED Proyektor', 'Layar TV', 'Sound System', 'Kamera Zoom']);
+                const chk = list.includes(eq) ? 'checked' : '';
+                return `<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-white border border-zinc-200 text-xs cursor-pointer"><input type="checkbox" name="rmEquipOpt" value="${escapeHtml(eq)}" ${chk} class="w-3.5 h-3.5 accent-[#8B1E24]"><span>${escapeHtml(eq)}</span></label>`;
+              }).join('')}
+            </div>
+            <input id="rmEquipCustom" type="text" value="${escapeHtml((Array.isArray(r?.kelengkapan_tersedia) ? r.kelengkapan_tersedia.filter((x) => !['LED Proyektor', 'Meja Classroom', 'Layar TV', 'Layar Matador', 'Sound System', 'Kamera Zoom', 'Panggung', 'Papan Tulis / Flipchart', 'Mikrofon Wireless'].includes(x)) : []).join(', '))}" placeholder="Tambah fasilitas lain (pisahkan koma, cth: Pointer, Podium, Wifi Khusus)" class="w-full px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-xs min-h-[36px]">
+          </div>
+
           <div class="flex flex-wrap gap-4 pt-1">
             <label class="flex items-center gap-2 text-xs font-semibold"><input id="rmPub" type="checkbox" ${!r || r.is_publik_form ? 'checked' : ''} class="w-4 h-4 accent-[#8B1E24]"> Tampil di formulir pegawai</label>
             <label class="flex items-center gap-2 text-xs font-semibold"><input id="rmBall" type="checkbox" ${r?.is_ballroom ? 'checked' : ''} class="w-4 h-4 accent-[#8B1E24]"> Aktifkan pilihan tata letak &amp; kelengkapan khusus</label>
@@ -3028,6 +3064,9 @@
       const model_penataan = state.roomEditLayouts.filter((m) => String(m.nama || '').trim()).map((m) => ({
         nama: m.nama.trim(), kapasitas: String(m.kapasitas || '').trim(), foto: String(m.foto || '').trim()
       }));
+      const checkedEquip = Array.from(document.querySelectorAll('input[name="rmEquipOpt"]:checked')).map((el) => el.value);
+      const customEquip = (document.getElementById('rmEquipCustom')?.value || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const kelengkapan_tersedia = Array.from(new Set([...checkedEquip, ...customEquip]));
       const is_ballroom = document.getElementById('rmBall').checked || model_penataan.length > 0;
       if (!nama) { showStatusPopup('warning', 'Nama ruangan wajib diisi', 'Mohon lengkapi nama ruangan terlebih dahulu.'); return; }
       closeModal('actionModal');
@@ -3044,7 +3083,7 @@
           }
           const galeri = [...state.roomEditGallery];
           if (foto_utama && !galeri.includes(foto_utama)) galeri.unshift(foto_utama);
-          const payload = { nama, kapasitas_teks, lokasi, deskripsi, urutan, foto_utama, galeri_foto: galeri, model_penataan, is_publik_form, is_ballroom };
+          const payload = { nama, kapasitas_teks, lokasi, deskripsi, urutan, foto_utama, galeri_foto: galeri, model_penataan, kelengkapan_tersedia, is_publik_form, is_ballroom };
           if (roomId) {
             const { error } = await state.client.from('ruangan').update(payload).eq('id', roomId);
             if (error) throw error;
