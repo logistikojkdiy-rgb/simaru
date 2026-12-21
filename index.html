@@ -469,9 +469,27 @@
               <h3 class="font-heading text-lg font-bold text-ink">Detail waktu dan kegiatan</h3>
               <p class="text-sm text-ink-muted">Semua waktu menggunakan zona Waktu Indonesia Barat (WIB).</p>
             </div>
+            <div id="quickCloneWrap" class="hidden p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="flex items-center gap-2 text-xs font-semibold text-ink shrink-0">
+                <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin cepat pengajuan lalu:</span>
+              </div>
+              <select id="quickCloneSelect" onchange="applyQuickClone(this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs min-h-[36px]">
+                <option value="">-- Pilih riwayat kegiatan untuk isi otomatis --</option>
+              </select>
+            </div>
             <div>
               <label for="fKeterangan" class="block text-sm font-semibold text-ink mb-1.5">Nama / keterangan kegiatan <span class="text-ojk">*</span></label>
               <textarea id="fKeterangan" rows="3" required placeholder="Contoh: Rapat Koordinasi Pengawasan LJK Triwulan I" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-ink-muted inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                Preset jam cepat:
+              </span>
+              <button type="button" onclick="applyTimePreset('08:30','12:00')" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white hover:bg-ojk-soft hover:border-ojk-border text-xs font-semibold text-ink">Pagi (08:30–12:00)</button>
+              <button type="button" onclick="applyTimePreset('13:00','16:30')" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white hover:bg-ojk-soft hover:border-ojk-border text-xs font-semibold text-ink">Siang (13:00–16:30)</button>
+              <button type="button" onclick="applyTimePreset('08:30','16:30')" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white hover:bg-ojk-soft hover:border-ojk-border text-xs font-semibold text-ink">Seharian (08:30–16:30)</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -604,8 +622,13 @@
           <button type="button" data-admin-tab="antrean" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-ojk text-white min-h-[40px]">Antrean & Data</button>
           <button type="button" data-admin-tab="ruang" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Master Ruangan</button>
           <button type="button" data-admin-tab="pengguna" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Pengguna & RBAC</button>
+          <button type="button" data-admin-tab="arsip" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Arsip Batal & Hapus</button>
           <button type="button" data-admin-tab="laporan" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Statistik & Cetak</button>
           <button type="button" data-admin-tab="audit" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]">Catatan Aktivitas</button>
+          <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[40px]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></svg>
+            Tarik dari Spreadsheet
+          </button>
         </div>
       </div>
 
@@ -686,6 +709,30 @@
               </tr>
             </thead>
             <tbody id="adminUsersBody" class="divide-y divide-zinc-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 2C: Arsip Permanen Batal, Hapus, & Penjadwalan Ulang -->
+      <div id="admin-tab-arsip" class="admin-subtab hidden bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-heading font-bold text-base text-ink">Arsip pembatalan, penghapusan & penjadwalan ulang</h3>
+            <p class="text-xs text-ink-muted">Jadwal yang dibatalkan/dihapus sudah bersih dari kalender aktif dan Form SPRR, namun seluruh rekam jejak & alasannya tersimpan permanen di sini.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-50 text-xs uppercase text-ink-muted border-b border-zinc-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Waktu Arsip (WIB)</th>
+                <th class="px-4 py-3 font-semibold">Jenis & Kode</th>
+                <th class="px-4 py-3 font-semibold">Kegiatan & Ruangan</th>
+                <th class="px-4 py-3 font-semibold">PIC & Aktor</th>
+                <th class="px-4 py-3 font-semibold">Alasan Tercatat</th>
+              </tr>
+            </thead>
+            <tbody id="adminArchiveBody" class="divide-y divide-zinc-100"></tbody>
           </table>
         </div>
       </div>
@@ -791,12 +838,20 @@
         </div>
         <div>
           <label for="loginEmailInput" class="block text-sm font-semibold text-ink mb-1.5">Alamat email</label>
-          <input id="loginEmailInput" type="email" placeholder="nama.anda@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+          <input id="loginEmailInput" type="email" autocomplete="username" placeholder="nama.anda@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
         </div>
         <div id="loginPasswordWrap">
-          <label for="loginPasswordInput" class="block text-sm font-semibold text-ink mb-1.5">Kata sandi</label>
-          <input id="loginPasswordInput" type="password" placeholder="Minimal 6 karakter huruf & angka" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-          <p class="text-[11px] text-ink-muted mt-1">Belum pernah mengatur kata sandi? Pilih tab <strong>Kode OTP 8 digit</strong> untuk aktivasi awal.</p>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="loginPasswordInput" class="block text-sm font-semibold text-ink">Kata sandi</label>
+            <button type="button" onclick="openForgotPasswordHint()" class="text-[11px] font-semibold text-ojk hover:underline">Lupa kata sandi?</button>
+          </div>
+          <div class="relative">
+            <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter huruf & angka" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+            <button type="button" onclick="togglePasswordVisibility('loginPasswordInput', this)" aria-label="Lihat kata sandi" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-ink-muted mt-1">Simpan sandi di browser/HP agar masuk otomatis pakai sidik jari. Aktivasi awal? Pilih tab <strong>Kode OTP 8 digit</strong>.</p>
         </div>
         <button type="button" id="btnLoginPrimary" onclick="handleLoginPrimary()" class="w-full py-3 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[46px]">Masuk</button>
         <div id="demoQuickSwitch" class="hidden pt-3 border-t border-zinc-100 space-y-2">
@@ -2155,6 +2210,13 @@
       }
 
       const prioMap = getPriorityMap(state.schedule);
+      const cloneWrap = document.getElementById('quickCloneWrap');
+      const cloneSel = document.getElementById('quickCloneSelect');
+      if (cloneWrap && cloneSel && mine.length) {
+        cloneWrap.classList.remove('hidden');
+        cloneSel.innerHTML = '<option value="">-- Pilih riwayat kegiatan untuk isi otomatis --</option>' +
+          mine.slice(0, 12).map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.keterangan_kegiatan)} (${escapeHtml(b.nama_ruangan)})</option>`).join('');
+      }
       wrap.innerHTML = mine.map((b) => {
         const sm = statusMeta(b.status);
         const prio = prioMap[b.id];
@@ -2171,9 +2233,18 @@
               ${b.keterangan_status ? `<p class="text-xs text-ink-muted italic">Catatan admin: ${escapeHtml(b.keterangan_status)}</p>` : ''}
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[40px]">Cetak PDF</button>
-              <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl border border-sky-200 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 min-h-[40px]">Jadwal ulang</button>
-              <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 min-h-[40px]">Batalkan</button>
+              <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-zinc-300 text-ink hover:bg-zinc-50 inline-flex items-center gap-2 min-h-[42px] text-left">
+                <svg class="w-4 h-4 text-zinc-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span><span class="block text-xs font-semibold leading-tight">Cetak PDF</span><span class="block text-[10px] text-ink-muted leading-tight">Surat resmi &amp; QR</span></span>
+              </button>
+              <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 text-sky-800 bg-sky-50 hover:bg-sky-100 inline-flex items-center gap-2 min-h-[42px] text-left">
+                <svg class="w-4 h-4 text-sky-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4l2 1"/></svg>
+                <span><span class="block text-xs font-semibold leading-tight">Jadwal ulang</span><span class="block text-[10px] text-sky-700/80 leading-tight">Ubah tanggal/jam</span></span>
+              </button>
+              <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 inline-flex items-center gap-2 min-h-[42px] text-left">
+                <svg class="w-4 h-4 text-red-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                <span><span class="block text-xs font-semibold leading-tight">Batalkan</span><span class="block text-[10px] text-red-700/80 leading-tight">Hapus &amp; buka slot</span></span>
+              </button>
             </div>
           </div>`;
       }).join('');
@@ -2295,12 +2366,13 @@
         dibatalkan: 'SURAT KETERANGAN PEMBATALAN PEMINJAMAN RUANG RAPAT',
         menunggu: 'BUKTI PENGAJUAN PEMINJAMAN RUANG RAPAT'
       };
+      const todayStr = formatIdDate(toLocalIso());
       const introMap = {
-        disetujui: 'Berdasarkan hasil verifikasi ketersediaan sarana dan jadwal rapat pada Sistem Informasi Manajemen Ruang Rapat (Simaru) OJK DIY, permohonan peminjaman ruang rapat berikut dinyatakan DISETUJUI:',
-        ditolak: 'Berdasarkan hasil peninjauan ketersediaan sarana dan jadwal rapat pada Simaru OJK DIY, permohonan peminjaman ruang rapat berikut belum dapat disetujui dengan rincian sebagai berikut:',
-        penjadwalan_ulang: 'Sehubungan dengan penyesuaian agenda pada Simaru OJK DIY, bersama ini disampaikan rincian penjadwalan ulang peminjaman ruang rapat sebagai berikut:',
-        dibatalkan: 'Bersama ini diterangkan bahwa permohonan peminjaman ruang rapat berikut telah DIBATALKAN dan jadwal ruangan telah dibuka kembali untuk satuan kerja lain:',
-        menunggu: 'Permohonan peminjaman ruang rapat Anda telah tercatat pada Sistem Informasi Manajemen Ruang Rapat (Simaru) OJK DIY dan sedang menunggu verifikasi Tim Logistik dengan rincian:'
+        disetujui: `Berdasarkan hasil verifikasi ketersediaan sarana dan jadwal rapat pada tanggal ${todayStr} melalui Sistem Informasi Manajemen Ruang Rapat (Simaru) OJK Daerah Istimewa Yogyakarta, permohonan peminjaman ruang rapat berikut dinyatakan <strong>DISETUJUI</strong> dengan rincian:`,
+        ditolak: `Berdasarkan hasil peninjauan ketersediaan sarana dan jadwal rapat pada tanggal ${todayStr} melalui Simaru OJK Daerah Istimewa Yogyakarta, permohonan peminjaman ruang rapat berikut dinyatakan <strong>DITOLAK / BELUM DAPAT DISETUJUI</strong> dengan rincian:`,
+        penjadwalan_ulang: `Sehubungan dengan penyesuaian agenda pada tanggal ${todayStr} melalui Simaru OJK Daerah Istimewa Yogyakarta, permohonan peminjaman ruang rapat berikut berstatus <strong>PENJADWAL ULANG</strong> dengan rincian terbaru:`,
+        dibatalkan: `Bersama ini diterangkan bahwa pada tanggal ${todayStr}, permohonan peminjaman ruang rapat berikut telah dinyatakan <strong>DIBATALKAN</strong> serta dihapus dari jadwal aktif sehingga ruangan kembali tersedia untuk satuan kerja lain:`,
+        menunggu: `Pada tanggal ${todayStr}, permohonan peminjaman ruang rapat Anda telah tercatat pada Sistem Informasi Manajemen Ruang Rapat (Simaru) OJK Daerah Istimewa Yogyakarta dengan status <strong>PENDING (MENUNGGU VERIFIKASI)</strong> oleh Tim Logistik, dengan rincian:`
       };
       const accentMap = { disetujui: '#047857', ditolak: '#B91C1C', dibatalkan: '#B91C1C', penjadwalan_ulang: '#1D4ED8', menunggu: '#8B1E24' };
       const accent = accentMap[b.status] || '#8B1E24';
@@ -2310,16 +2382,10 @@
       const submittedAt = b.waktu_pengajuan ? new Date(b.waktu_pengajuan).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB' : '-';
       document.getElementById('printArea').innerHTML = `
         <div style="font-family:Arial,Helvetica,sans-serif;color:#111827;font-size:9.5pt;line-height:1.45;border-radius:0;">
-          <table style="width:100%;border-collapse:collapse;border-bottom:3px double #111827;margin-bottom:14px;">
+          <table style="width:100%;border-collapse:collapse;border-bottom:3px double #111827;margin-bottom:16px;">
             <tr>
-              <td style="width:68%;vertical-align:middle;padding-bottom:10px;text-align:left;">
-                <div style="font-size:13pt;font-weight:800;letter-spacing:0.4px;color:#111827;">OTORITAS JASA KEUANGAN</div>
-                <div style="font-size:10pt;font-weight:700;color:#8B1E24;margin-top:1px;">KANTOR PROVINSI DAERAH ISTIMEWA YOGYAKARTA</div>
-                <div style="font-size:8pt;color:#3F3F46;margin-top:3px;">Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55233</div>
-                <div style="font-size:7.8pt;color:#52525B;margin-top:1px;">Telp. (0274) 4605790 &nbsp;|&nbsp; Layanan: Senin–Jumat, 08.00–14.00 WIB &nbsp;|&nbsp; Email: logistikojkdiy@gmail.com</div>
-              </td>
-              <td style="width:32%;vertical-align:middle;padding-bottom:10px;text-align:right;">
-                <table style="border-collapse:collapse;margin-left:auto;">
+              <td style="width:30%;vertical-align:middle;padding-bottom:10px;padding-right:10px;text-align:left;">
+                <table style="border-collapse:collapse;">
                   <tr>
                     <td style="vertical-align:middle;padding-right:8px;"><img src="${ojkLogo}" alt="OJK" style="height:34px;width:auto;display:block;"></td>
                     <td style="width:1px;background:#D4D4D8;"></td>
@@ -2327,21 +2393,21 @@
                   </tr>
                 </table>
               </td>
+              <td style="width:70%;vertical-align:middle;padding-bottom:10px;text-align:left;">
+                <div style="font-size:13pt;font-weight:800;letter-spacing:0.4px;color:#111827;">OTORITAS JASA KEUANGAN</div>
+                <div style="font-size:10pt;font-weight:700;color:#8B1E24;margin-top:1px;">KANTOR DAERAH ISTIMEWA YOGYAKARTA</div>
+                <div style="font-size:8pt;color:#3F3F46;margin-top:3px;">Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55233</div>
+                <div style="font-size:7.8pt;color:#52525B;margin-top:1px;">Telp. (0274) 4605790 &nbsp;|&nbsp; Layanan: Senin–Jumat, 08.00–14.00 WIB &nbsp;|&nbsp; Email: logistikojkdiy@gmail.com</div>
+              </td>
             </tr>
           </table>
 
-          <div style="text-align:center;margin-bottom:12px;">
+          <div style="text-align:center;margin-bottom:14px;">
             <div style="font-size:11.5pt;font-weight:800;text-decoration:underline;letter-spacing:0.3px;">${docTitle}</div>
-            <table style="margin:6px auto 0;border-collapse:collapse;font-size:8.5pt;">
-              <tr>
-                <td style="border:1px solid #111827;padding:3px 10px;background:#F4F4F5;">Nomor Referensi: <strong>${escapeHtml(b.kode_booking)}</strong></td>
-                <td style="border:1px solid #111827;padding:3px 10px;background:${accent};color:#FFFFFF;font-weight:700;">STATUS: ${sm.label.toUpperCase()}</td>
-                <td style="border:1px solid #111827;padding:3px 10px;background:#F4F4F5;">Terbit: <strong>${formatIdDate(toLocalIso())}</strong></td>
-              </tr>
-            </table>
+            <div style="font-size:9.2pt;margin-top:4px;color:#3F3F46;">Nomor: <strong style="color:#111827;">${escapeHtml(b.kode_booking)}</strong></div>
           </div>
 
-          <p style="margin:0 0 10px;font-size:9.2pt;text-align:justify;color:#1F2937;">${introText}</p>
+          <p style="margin:0 0 12px;font-size:9.3pt;text-align:justify;color:#1F2937;">${introText}</p>
 
           <table style="width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:12px;">
             <tr><td style="border:1px solid #111827;padding:5.5px 9px;width:32%;background:#F4F4F5;font-weight:700;">Nomor Referensi</td><td style="border:1px solid #111827;padding:5.5px 9px;font-weight:700;color:${accent};">${escapeHtml(b.kode_booking)}</td></tr>
@@ -2372,7 +2438,7 @@
               <td style="width:42%;text-align:right;vertical-align:top;font-size:8.8pt;">
                 <div>Yogyakarta, ${formatIdDate(toLocalIso())}</div>
                 <div style="font-weight:700;margin-top:2px;">Tim Layanan Manajemen Strategis (LMSt) / Logistik</div>
-                <div style="font-size:8pt;color:#52525B;">Kantor OJK Provinsi Daerah Istimewa Yogyakarta</div>
+                <div style="font-size:8pt;color:#52525B;">Kantor OJK Daerah Istimewa Yogyakarta</div>
                 <div style="font-size:8pt;font-weight:700;color:${accent};margin-top:8px;">[ Terverifikasi Elektronik — Sistem Simaru OJK DIY ]</div>
               </td>
             </tr>
@@ -2411,7 +2477,7 @@
           </table>
 
           <div style="border:1px solid #111827;border-top:2px solid #8B1E24;background:#F4F4F5;padding:5px 9px;font-size:7.2pt;color:#3F3F46;text-align:center;">
-            <strong>Kantor OJK Provinsi DIY</strong> • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790 • Kontak OJK 157 • Dokumen Resmi Sistem Simaru
+            <strong>Kantor OJK Daerah Istimewa Yogyakarta</strong> • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790 • Kontak OJK 157 • Dokumen Resmi Sistem Simaru
           </div>
         </div>`;
       window.print();
@@ -2469,11 +2535,26 @@
               </td>
               <td class="px-4 py-3 whitespace-nowrap text-right">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="adminApprove('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 min-h-[36px]">Setujui</button>
-                  <button type="button" onclick="openRejectDialog('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-800 border border-red-200 text-xs font-semibold hover:bg-red-100 min-h-[36px]">Tolak</button>
-                  <button type="button" onclick="openAdminReviseModal('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold hover:bg-sky-100 min-h-[36px]">Revisi</button>
-                  <button type="button" onclick="openAdminDeleteModal('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50 min-h-[36px]">Hapus</button>
-                  <button type="button" onclick="openDetailDialog('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-100 min-h-[36px]">Detail</button>
+                  <button type="button" onclick="adminApprove('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span><span class="block text-[11px] font-bold leading-tight">Setujui</span><span class="block text-[9px] text-emerald-700/80 leading-tight">Terima jadwal</span></span>
+                  </button>
+                  <button type="button" onclick="openRejectDialog('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-800 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    <span><span class="block text-[11px] font-bold leading-tight">Tolak</span><span class="block text-[9px] text-red-700/80 leading-tight">Beri alasan</span></span>
+                  </button>
+                  <button type="button" onclick="openAdminReviseModal('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span><span class="block text-[11px] font-bold leading-tight">Revisi</span><span class="block text-[9px] text-sky-700/80 leading-tight">Ubah data</span></span>
+                  </button>
+                  <button type="button" onclick="openAdminDeleteModal('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                    <span><span class="block text-[11px] font-bold leading-tight">Hapus</span><span class="block text-[9px] text-red-600/80 leading-tight">Arsip &amp; hapus</span></span>
+                  </button>
+                  <button type="button" onclick="openDetailDialog('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg border border-zinc-300 text-ink hover:bg-zinc-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    <span><span class="block text-[11px] font-bold leading-tight">Detail</span><span class="block text-[9px] text-ink-muted leading-tight">Rincian</span></span>
+                  </button>
                 </div>
               </td>
             </tr>`;
@@ -2805,6 +2886,87 @@
       }, 'Hak akses diperbarui', 'Peran pengguna berhasil diperbarui.');
     }
 
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) {
+        btn.innerHTML = show
+          ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+          : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      }
+    }
+
+    function openForgotPasswordHint() {
+      setLoginMode('otp');
+      showStatusPopup('warning', 'Atur ulang via kode OTP 8 digit', 'Masukkan email Anda pada tab Kode OTP 8 digit untuk masuk, lalu buat kata sandi baru di menu Profil.');
+    }
+
+    function applyTimePreset(startHm, endHm) {
+      document.getElementById('fJamMulai').value = startHm;
+      document.getElementById('fJamSelesai').value = endHm;
+      checkSimultaneousSchedule();
+    }
+
+    function applyQuickClone(bookingId) {
+      if (!bookingId) return;
+      const b = state.adminBookings.find((x) => x.id === bookingId);
+      if (!b) return;
+      document.getElementById('fKeterangan').value = b.keterangan_kegiatan || '';
+      document.getElementById('fJamMulai').value = shortTime(b.jam_mulai) || '09:00';
+      document.getElementById('fJamSelesai').value = shortTime(b.jam_selesai) || '11:30';
+      if (b.ruangan_id) {
+        const sel = document.getElementById('fRuangan');
+        if (sel) { sel.value = b.ruangan_id; handleRoomSelectionChange(); }
+      }
+      if (b.catatan_kegiatan) document.getElementById('fCatatan').value = b.catatan_kegiatan;
+      showStatusPopup('success', 'Data disalin cepat', 'Rincian kegiatan, jam, dan ruangan sudah diisi otomatis. Tinggal pilih tanggal baru.');
+    }
+
+    async function loadAdminArchive() {
+      const tbody = document.getElementById('adminArchiveBody');
+      if (!tbody) return;
+      if (!state.liveConnected) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-ink-muted">Belum ada data arsip.</td></tr>';
+        return;
+      }
+      const { data } = await state.client.from('arsip_peminjaman').select('*').order('waktu_arsip', { ascending: false }).limit(120);
+      const rows = data || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-ink-muted">Belum ada catatan pembatalan, penghapusan, atau penjadwalan ulang.</td></tr>';
+        return;
+      }
+      const badgeMap = {
+        dibatalkan: 'bg-red-50 text-red-800 border-red-200',
+        dihapus: 'bg-zinc-100 text-zinc-800 border-zinc-300',
+        penjadwalan_ulang: 'bg-sky-50 text-sky-800 border-sky-200'
+      };
+      tbody.innerHTML = rows.map((a) => `
+        <tr class="hover:bg-zinc-50/70">
+          <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">${new Date(a.waktu_arsip).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase ${badgeMap[a.jenis_arsip] || 'bg-zinc-100'}">${escapeHtml(String(a.jenis_arsip || '').replace('_', ' '))}</span>
+            <p class="text-xs font-mono font-semibold text-ink mt-1">${escapeHtml(a.kode_booking)}</p>
+          </td>
+          <td class="px-4 py-3 text-xs"><p class="font-semibold text-ink">${escapeHtml(a.keterangan_kegiatan || '-')}</p><p class="text-ojk">${escapeHtml(a.nama_ruangan || '-')} • ${a.tanggal_mulai ? formatIdDate(a.tanggal_mulai) : '-'}</p></td>
+          <td class="px-4 py-3 text-xs"><p class="font-medium text-ink">${escapeHtml(a.nama_pic || '-')}</p><p class="text-ink-muted">Aktor: ${escapeHtml(a.aktor_nama || a.aktor_email || '-')}</p></td>
+          <td class="px-4 py-3 text-xs text-ink-muted max-w-xs">${escapeHtml(a.alasan || '-')}</td>
+        </tr>`).join('');
+    }
+
+    async function pullFromSpreadsheetSprr() {
+      if (!CFG.WEBHOOK_URL || !CFG.WEBHOOK_URL.trim()) {
+        showStatusPopup('warning', 'Sinkronisasi belum aktif', 'Alamat jembatan Spreadsheet belum terpasang.');
+        return;
+      }
+      await runWithMorphPopup('Menarik data Spreadsheet', 'Memeriksa pengajuan baru dari Form SPRR lama...', async () => {
+        await fetch(CFG.WEBHOOK_URL.trim() + '?action=sync_sprr', { method: 'GET', mode: 'no-cors' });
+        await new Promise((r) => setTimeout(r, 1800));
+        await refreshAllData(false);
+      }, 'Sinkronisasi selesai', 'Data terbaru dari Spreadsheet Form SPRR telah diperbarui ke Simaru.');
+    }
+
     async function checkUrlVerification() {
       const code = new URLSearchParams(location.search).get('verifikasi');
       if (!code || !state.liveConnected) return;
@@ -2824,15 +2986,15 @@
         const jamText = data.jam_mulai ? `${shortTime(data.jam_mulai)} – ${shortTime(data.jam_selesai)} WIB` : '-';
         document.getElementById('actionModalBody').innerHTML = `
           <div class="border border-zinc-900 bg-white text-xs" style="border-radius:0;">
-            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b-2 border-zinc-900 bg-zinc-50">
-              <div>
-                <p class="font-bold text-zinc-900 text-[11px] tracking-wide">OTORITAS JASA KEUANGAN PROVINSI DIY</p>
-                <p class="text-[10px] text-zinc-600">Sistem Informasi Manajemen Ruang Rapat (Simaru)</p>
-              </div>
+            <div class="flex items-center gap-3 px-3.5 py-2.5 border-b-2 border-zinc-900 bg-zinc-50">
               <div class="flex items-center gap-2 shrink-0">
                 <img src="${ojkLogo}" alt="OJK" class="h-7 w-auto">
                 <span class="w-px h-6 bg-zinc-300"></span>
                 <img src="${simaruLogo}" alt="Simaru" class="h-7 w-7">
+              </div>
+              <div>
+                <p class="font-bold text-zinc-900 text-[11px] tracking-wide">OTORITAS JASA KEUANGAN DAERAH ISTIMEWA YOGYAKARTA</p>
+                <p class="text-[10px] text-zinc-600">Sistem Informasi Manajemen Ruang Rapat (Simaru)</p>
               </div>
             </div>
 
@@ -2869,7 +3031,7 @@
             </div>
 
             <div class="px-3 py-2 bg-zinc-100 border-t-2 border-ojk text-[10px] text-zinc-600 text-center">
-              <strong>Kantor OJK Provinsi DIY</strong> • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790
+              <strong>Kantor OJK Daerah Istimewa Yogyakarta</strong> • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790
             </div>
           </div>`;
       } else {
@@ -2880,7 +3042,7 @@
               <p class="text-zinc-700 mt-1">Kode referensi <strong>${escapeHtml(code)}</strong> tidak tercatat pada basis data Simaru OJK DIY.</p>
             </div>
             <div class="px-3 py-2 bg-zinc-100 text-[10px] text-zinc-600 text-center">
-              Kantor OJK Provinsi DIY • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790
+              Kantor OJK Daerah Istimewa Yogyakarta • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790
             </div>
           </div>`;
       }
@@ -3054,6 +3216,7 @@
               : 'admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-zinc-300 text-ink min-h-[40px]';
           });
           if (target === 'pengguna') loadAdminUsers();
+          if (target === 'arsip') loadAdminArchive();
           if (target === 'laporan') setTimeout(renderAdminCharts, 60);
           if (target === 'audit') loadAuditLogs();
         });
