@@ -1,10 +1,11 @@
-const CACHE_VERSION = '4.2.0';
+const CACHE_VERSION = '4.2.1';
 const CACHE_NAME = 'simaru-ojk-diy-v' + CACHE_VERSION;
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './simaru-config.js',
+  './assets/favicon.png',
   './assets/simaru-header.png',
   './assets/simaru-standalone-email.png',
   './assets/simaru-icon-192.png',
