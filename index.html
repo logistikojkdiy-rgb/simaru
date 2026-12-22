@@ -294,7 +294,11 @@
       </button>
       <button type="button" data-nav="riwayat" class="nav-desktop w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[42px]">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Pengajuan &amp; Profil</span>
+        <span>Pengajuan &amp; Arsip</span>
+      </button>
+      <button type="button" data-nav="profil" class="nav-desktop w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-ink hover:bg-zinc-100 transition min-h-[42px]">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profil Saya</span>
       </button>
       <button type="button" onclick="openTvLobbyMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-ojk hover:bg-ojk-soft transition min-h-[42px]">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -410,18 +414,31 @@
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
               </button>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <select id="calRoomFilter" onchange="renderCalendar()" class="flex-1 sm:w-52 px-3 py-2 rounded-lg border border-zinc-300 text-sm bg-white min-h-[40px]">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <select id="calRoomFilter" onchange="renderCalendar()" class="flex-1 sm:w-44 px-3 py-2 rounded-lg border border-zinc-300 text-xs sm:text-sm bg-white min-h-[38px]">
                 <option value="all">Semua ruangan</option>
               </select>
-              <button type="button" onclick="goToday()" class="px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold hover:bg-zinc-50 min-h-[40px]">Hari ini</button>
+              <select id="calStatusFilter" onchange="renderCalendar()" class="px-2.5 py-2 rounded-lg border border-zinc-300 text-xs sm:text-sm bg-white min-h-[38px]">
+                <option value="all">Semua status</option>
+                <option value="disetujui">Disetujui</option>
+                <option value="menunggu">Menunggu</option>
+                <option value="penjadwalan_ulang">Jadwal ulang</option>
+              </select>
+              <button type="button" onclick="goToday()" class="px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold hover:bg-zinc-50 min-h-[38px]">Hari ini</button>
+              <div class="inline-flex rounded-lg border border-zinc-300 bg-zinc-100 p-0.5 text-xs font-semibold">
+                <button type="button" id="calModeMonthBtn" onclick="setCalendarMode('month')" class="px-2.5 py-1 rounded-md bg-white text-ink shadow-sm">Bulanan</button>
+                <button type="button" id="calModeListBtn" onclick="setCalendarMode('list')" class="px-2.5 py-1 rounded-md text-ink-muted">Mendatang</button>
+              </div>
             </div>
           </div>
 
-          <div class="cal-grid text-center text-xs font-semibold text-ink-muted mb-1.5">
-            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+          <div id="calMonthWrap">
+            <div class="cal-grid text-center text-xs font-semibold text-ink-muted mb-1.5">
+              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+            </div>
+            <div id="calGrid" class="cal-grid"></div>
           </div>
-          <div id="calGrid" class="cal-grid"></div>
+          <div id="calUpcomingList" class="hidden space-y-2 max-h-[420px] overflow-y-auto"></div>
 
           <div class="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Disetujui</span>
@@ -577,17 +594,19 @@
             <!-- Panel Hasil Pemeriksaan Jadwal Bersamaan -->
             <div id="availabilityBox" class="hidden rounded-xl p-4 border text-sm"></div>
 
-            <!-- Opsi Khusus Ballroom Indraprasta -->
+            <!-- Opsi Penataan & Kelengkapan Dinamis per Ruangan -->
             <div id="ballroomOptions" class="hidden space-y-4 p-4 rounded-xl bg-zinc-50 border border-zinc-200">
-              <div>
-                <h4 class="font-heading font-bold text-sm text-ojk">Model penataan Ballroom Indraprasta</h4>
-                <p class="text-xs text-ink-muted mt-0.5">Pilih bentuk penataan kursi sesuai perkiraan jumlah peserta.</p>
+              <div id="roomLayoutSection" class="space-y-3">
+                <div>
+                  <h4 id="roomLayoutHeading" class="font-heading font-bold text-sm text-ojk">Model penataan ruang</h4>
+                  <p class="text-xs text-ink-muted mt-0.5">Pilih bentuk penataan kursi sesuai perkiraan jumlah peserta.</p>
+                </div>
+                <div id="ballroomLayoutCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
               </div>
-              <div id="ballroomLayoutCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
               <input type="hidden" id="fPenataan" value="Standar">
 
-              <div>
-                <p class="text-sm font-semibold text-ink mb-2">Kelengkapan penunjang</p>
+              <div id="roomEquipSection">
+                <p id="roomEquipHeading" class="text-sm font-semibold text-ink mb-2">Kelengkapan penunjang</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="equipmentCheckboxes"></div>
               </div>
             </div>
@@ -621,20 +640,36 @@
       </div>
     </section>
 
-    <!-- VIEW 4: PENGAJUAN SAYA (DENGAN FILTER RENTANG TANGGAL & STATUS) -->
+    <!-- VIEW 4: PENGAJUAN SAYA & ARSIP RIWAYAT PENGGUNA -->
     <section id="view-riwayat" class="app-view hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Pengajuan saya</h2>
-          <p class="text-sm text-ink-muted mt-0.5">Lihat riwayat peminjaman berdasarkan rentang waktu, status persetujuan, dan unduh surat.</p>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Pengajuan &amp; arsip saya</h2>
+          <p class="text-sm text-ink-muted mt-0.5">Pantau pengajuan aktif, riwayat terarsip per bulan, unduh surat PDF, atau ekspor riwayat pribadi.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="openProfileMenu()" class="px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-ink text-sm font-semibold hover:bg-zinc-50 min-h-[44px] inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-            Ubah profil
+          <button type="button" onclick="exportMyBookingsExcel()" class="px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-semibold hover:bg-emerald-100 min-h-[42px] inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8"/></svg>
+            Unduh Riwayat (.xlsx)
           </button>
-          <button type="button" onclick="navigateTo('ajukan')" class="px-4 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px] self-start sm:self-auto">+ Ajukan baru</button>
+          <button type="button" onclick="navigateTo('profil')" class="px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-ink text-xs sm:text-sm font-semibold hover:bg-zinc-50 min-h-[42px] inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            Profil saya
+          </button>
+          <button type="button" onclick="navigateTo('ajukan')" class="px-4 py-2.5 rounded-xl bg-ojk text-white text-xs sm:text-sm font-semibold hover:bg-ojk-dark min-h-[42px]">+ Ajukan baru</button>
         </div>
+      </div>
+
+      <!-- Sub-tab Aktif vs Arsip -->
+      <div class="inline-flex rounded-xl border border-zinc-200 bg-zinc-100 p-1 text-xs font-semibold">
+        <button type="button" id="myTabActiveBtn" onclick="setMyHistoryTab('active')" class="px-4 py-2 rounded-lg bg-white text-ink shadow-sm inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Aktif &amp; Mendatang
+        </button>
+        <button type="button" id="myTabArchiveBtn" onclick="setMyHistoryTab('archive')" class="px-4 py-2 rounded-lg text-ink-muted inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          Arsip Riwayat Saya
+        </button>
       </div>
 
       <div class="bg-white border border-zinc-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 items-end">
@@ -660,7 +695,12 @@
         <button type="button" onclick="resetMyFilters()" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[42px]">Reset filter</button>
       </div>
 
-      <div id="myBookingsContainer" class="space-y-3"></div>
+      <div id="myBookingsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW 4B: HALAMAN PROFIL PEGAWAI FULL-PAGE ALA MOBILE APP -->
+    <section id="view-profil" class="app-view hidden max-w-3xl mx-auto space-y-5">
+      <div id="profilePageContent"></div>
     </section>
 
     <!-- VIEW 5: PANEL ADMIN LOGISTIK -->
@@ -854,22 +894,33 @@
 
       <!-- Admin Sub-Tab 2B: Pengguna & Hak Akses RBAC -->
       <div id="admin-tab-pengguna" class="admin-subtab hidden bg-white border border-zinc-300 rounded-md overflow-hidden">
-        <div class="p-4 border-b border-zinc-300 bg-zinc-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-4 border-b border-zinc-300 bg-zinc-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h3 class="font-heading font-bold text-base text-ink">Manajemen pengguna &amp; hak akses (RBAC)</h3>
-            <p class="text-xs text-ink-muted">Tunjuk Admin Logistik tambahan, aktifkan pendaftar eksternal, atau atur peran pengguna.</p>
+            <div class="flex items-center gap-2">
+              <h3 class="font-heading font-bold text-base text-ink">Manajemen pegawai &amp; persetujuan akses (RBAC)</h3>
+              <span id="rbacPendingBadge" class="hidden px-2 py-0.5 rounded-sm bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold">0 menunggu</span>
+            </div>
+            <p class="text-xs text-ink-muted mt-0.5">Setujui pendaftar baru, edit nama/divisi/WA pegawai, atau atur peran Admin/Pemantau.</p>
           </div>
-          <input id="rbacSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari nama atau email..." class="sm:w-64 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-sm min-h-[38px]">
+          <div class="flex flex-wrap gap-2">
+            <select id="rbacFilter" onchange="renderAdminUsers()" class="px-3 py-2 rounded-md border border-zinc-300 bg-white text-xs font-semibold min-h-[38px]">
+              <option value="all">Semua akun</option>
+              <option value="pending">Menunggu / Nonaktif</option>
+              <option value="active">Aktif</option>
+              <option value="admin">Admin saja</option>
+            </select>
+            <input id="rbacSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari nama, divisi, atau email..." class="sm:w-56 px-3 py-2 rounded-md border border-zinc-300 bg-white text-xs min-h-[38px]">
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm border-collapse">
             <thead class="bg-zinc-100 text-xs uppercase text-zinc-700 border-b-2 border-zinc-300">
               <tr>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">Nama &amp; Email</th>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">Divisi</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Pegawai &amp; Email</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Divisi &amp; WhatsApp</th>
                 <th class="px-4 py-3 font-bold border-r border-zinc-200">Peran</th>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">Status</th>
-                <th class="px-4 py-3 font-bold text-right">Akses</th>
+                <th class="px-4 py-3 font-bold border-r border-zinc-200">Status Akses</th>
+                <th class="px-4 py-3 font-bold text-right">Tindakan</th>
               </tr>
             </thead>
             <tbody id="adminUsersBody" class="divide-y divide-zinc-200"></tbody>
@@ -901,13 +952,21 @@
         </div>
       </div>
 
-      <!-- Admin Sub-Tab 3: Statistik & Cetak Laporan A4 -->
+      <!-- Admin Sub-Tab 3: Statistik & Cetak Laporan A4 / Excel 3-Sheet -->
       <div id="admin-tab-laporan" class="admin-subtab hidden space-y-5">
-        <div class="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+        <!-- Ringkasan Eksekutif Laporan -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="reportExecSummary">
+          <div class="bg-white border border-zinc-300 border-t-2 border-t-ojk rounded-md p-3.5"><p class="text-[11px] font-semibold text-ink-muted">Total Jam Pemakaian</p><p id="repStatHours" class="font-heading text-xl font-bold text-ink mt-1 tabular-nums">0 Jam</p></div>
+          <div class="bg-white border border-zinc-300 border-t-2 border-t-emerald-700 rounded-md p-3.5"><p class="text-[11px] font-semibold text-ink-muted">Tingkat Persetujuan</p><p id="repStatRate" class="font-heading text-xl font-bold text-emerald-700 mt-1 tabular-nums">0%</p></div>
+          <div class="bg-white border border-zinc-300 border-t-2 border-t-sky-700 rounded-md p-3.5"><p class="text-[11px] font-semibold text-ink-muted">Ruangan Terpadat</p><p id="repStatTopRoom" class="font-heading text-sm font-bold text-ink mt-1.5 truncate">-</p></div>
+          <div class="bg-white border border-zinc-300 border-t-2 border-t-amber-600 rounded-md p-3.5"><p class="text-[11px] font-semibold text-ink-muted">Unit Kerja Teraktif</p><p id="repStatTopUnit" class="font-heading text-sm font-bold text-ink mt-1.5 truncate">-</p></div>
+        </div>
+
+        <div class="bg-white border border-zinc-300 rounded-md p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
               <label for="repType" class="block text-xs font-semibold text-ink-muted mb-1">Jenis laporan</label>
-              <select id="repType" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm bg-white min-h-[42px]">
+              <select id="repType" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs sm:text-sm bg-white min-h-[40px]">
                 <option value="umum">Rekapitulasi menyeluruh</option>
                 <option value="ruangan">Analisis per ruangan</option>
                 <option value="unit">Analisis per unit kerja</option>
@@ -915,19 +974,32 @@
             </div>
             <div>
               <label for="repStart" class="block text-xs font-semibold text-ink-muted mb-1">Dari tanggal</label>
-              <input id="repStart" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+              <input id="repStart" type="date" onchange="updateReportExecSummary()" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs sm:text-sm min-h-[40px]">
             </div>
             <div>
               <label for="repEnd" class="block text-xs font-semibold text-ink-muted mb-1">Sampai tanggal</label>
-              <input id="repEnd" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+              <input id="repEnd" type="date" onchange="updateReportExecSummary()" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs sm:text-sm min-h-[40px]">
+            </div>
+            <div>
+              <label for="repRoom" class="block text-xs font-semibold text-ink-muted mb-1">Filter ruangan</label>
+              <select id="repRoom" onchange="updateReportExecSummary()" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs sm:text-sm bg-white min-h-[40px]"><option value="all">Semua ruangan</option></select>
+            </div>
+            <div>
+              <label for="repStatus" class="block text-xs font-semibold text-ink-muted mb-1">Filter status</label>
+              <select id="repStatus" onchange="updateReportExecSummary()" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs sm:text-sm bg-white min-h-[40px]">
+                <option value="all">Semua status</option>
+                <option value="disetujui">Disetujui saja</option>
+                <option value="menunggu">Menunggu saja</option>
+                <option value="ditolak">Ditolak saja</option>
+              </select>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2 shrink-0">
-            <button type="button" onclick="exportOfficialExcel()" class="px-4 py-2.5 rounded-md bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[42px]">
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-zinc-200">
+            <button type="button" onclick="exportOfficialExcel()" class="px-4 py-2 rounded-md bg-emerald-700 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[40px]">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8M10 9H8"/></svg>
-              Ekspor Excel (.xlsx)
+              Ekspor Excel 3-Sheet (.xlsx)
             </button>
-            <button type="button" onclick="printOfficialReport()" class="px-4 py-2.5 rounded-md bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark inline-flex items-center gap-1.5 min-h-[42px]">
+            <button type="button" onclick="printOfficialReport()" class="px-4 py-2 rounded-md bg-ojk text-white text-xs sm:text-sm font-semibold hover:bg-ojk-dark inline-flex items-center gap-1.5 min-h-[40px]">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
               Cetak laporan A4
             </button>
@@ -1524,6 +1596,7 @@
 
       if (view === 'ajukan') syncBookingAuthState();
       if (view === 'riwayat') renderMyBookings();
+      if (view === 'profil') renderProfilePage();
       if (view === 'admin') renderAdminPanel();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1565,16 +1638,60 @@
       renderCalendar();
     }
 
+    state.calMode = 'month';
+    function setCalendarMode(mode) {
+      state.calMode = mode;
+      const mBtn = document.getElementById('calModeMonthBtn');
+      const lBtn = document.getElementById('calModeListBtn');
+      const mWrap = document.getElementById('calMonthWrap');
+      const lWrap = document.getElementById('calUpcomingList');
+      if (mBtn && lBtn) {
+        mBtn.className = mode === 'month' ? 'px-2.5 py-1 rounded-md bg-white text-ink shadow-sm' : 'px-2.5 py-1 rounded-md text-ink-muted';
+        lBtn.className = mode === 'list' ? 'px-2.5 py-1 rounded-md bg-white text-ink shadow-sm' : 'px-2.5 py-1 rounded-md text-ink-muted';
+      }
+      if (mWrap) mWrap.classList.toggle('hidden', mode !== 'month');
+      if (lWrap) lWrap.classList.toggle('hidden', mode !== 'list');
+      renderCalendar();
+    }
+
     function renderCalendar() {
       const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       document.getElementById('calTitle').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
 
       const roomFilter = document.getElementById('calRoomFilter').value || 'all';
-      const filtered = state.schedule.filter((e) => roomFilter === 'all' || e.ruangan_id === roomFilter);
+      const statusFilter = document.getElementById('calStatusFilter')?.value || 'all';
+      const filtered = state.schedule.filter((e) =>
+        (roomFilter === 'all' || e.ruangan_id === roomFilter) &&
+        (statusFilter === 'all' || e.status === statusFilter)
+      );
       const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
       const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
       const todayIso = toLocalIso();
       if (!state.selectedDate) state.selectedDate = todayIso;
+
+      if (state.calMode === 'list') {
+        const upBox = document.getElementById('calUpcomingList');
+        const up = filtered
+          .filter((e) => e.tanggal_selesai >= todayIso)
+          .sort((a, b) => `${a.tanggal_mulai} ${a.jam_mulai}`.localeCompare(`${b.tanggal_mulai} ${b.jam_mulai}`))
+          .slice(0, 30);
+        if (upBox) {
+          upBox.innerHTML = up.length
+            ? up.map((e) => {
+                const sm = statusMeta(e.status);
+                return `
+                  <button type="button" onclick="state.selectedDate='${escapeHtml(e.tanggal_mulai)}';renderSelectedDayAgenda(state.schedule);" class="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-ojk-border bg-zinc-50/60 transition flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-ojk tabular-nums">${formatIdDate(e.tanggal_mulai)} • ${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB</p>
+                      <p class="text-sm font-semibold text-ink truncate mt-0.5">${escapeHtml(e.keterangan_kegiatan)}</p>
+                      <p class="text-xs text-ink-muted">${escapeHtml(e.nama_ruangan)} • ${escapeHtml(e.nama_unit || '-')}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${sm.cls}">${sm.label}</span>
+                  </button>`;
+              }).join('')
+            : '<div class="py-10 text-center text-xs text-ink-muted border border-dashed border-zinc-200 rounded-xl">Belum ada agenda mendatang pada filter ini.</div>';
+        }
+      }
 
       const grid = document.getElementById('calGrid');
       grid.innerHTML = '';
@@ -1660,31 +1777,83 @@
       grid.innerHTML = publikRooms.map((r) => {
         const fallback = roomPlaceholderDataUri(r.nama);
         const img = r.foto_utama ? optimizeImageUrl(r.foto_utama, 720) : fallback;
-        const upcomingCount = state.schedule.filter((e) => e.ruangan_id === r.id && e.tanggal_selesai >= toLocalIso() && e.status === 'disetujui').length;
+        const upcomingCount = state.schedule.filter((e) => e.ruangan_id === r.id && e.tanggal_selesai >= toLocalIso() && (e.status === 'disetujui' || e.status === 'menunggu')).length;
+        const equipPreview = Array.isArray(r.kelengkapan_tersedia) ? r.kelengkapan_tersedia.slice(0, 3) : [];
         return `
-          <article class="bg-white border border-zinc-200 rounded-2xl overflow-hidden flex flex-col hover:border-zinc-300 transition">
-            <div class="relative aspect-[16/10] bg-zinc-100 overflow-hidden">
+          <article class="bg-white border border-zinc-200 rounded-2xl overflow-hidden flex flex-col hover:border-ojk-border hover:shadow-md transition">
+            <div onclick="openRoomDetail('${escapeHtml(r.id)}')" class="relative aspect-[16/10] bg-zinc-100 overflow-hidden cursor-pointer">
               <img src="${escapeHtml(img)}" alt="${escapeHtml(r.nama)}" data-fallback="${escapeHtml(fallback)}" onerror="if(this.dataset.rawTried!=='1' && this.dataset.raw){this.dataset.rawTried='1';this.src=this.dataset.raw;}else{this.onerror=null;this.src=this.dataset.fallback;}" data-raw="${escapeHtml(r.foto_utama || '')}" class="w-full h-full object-cover">
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-xs font-semibold text-ink border border-zinc-200 shadow-sm">${escapeHtml(r.kapasitas_teks)}</span>
+              <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-zinc-900/80 text-white text-[11px] font-semibold">${upcomingCount} agenda mendatang</span>
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
+              <div onclick="openRoomDetail('${escapeHtml(r.id)}')" class="cursor-pointer">
                 <h3 class="font-heading font-bold text-base text-ink">${escapeHtml(r.nama)}</h3>
-                <p class="text-xs text-ink-muted mt-1 inline-flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                  ${upcomingCount} kegiatan mendatang terjadwal
-                </p>
+                <p class="text-xs text-ink-muted mt-0.5">${escapeHtml(r.lokasi || 'Gedung OJK DIY')}${r.deskripsi ? ' • ' + escapeHtml(r.deskripsi) : ''}</p>
+                ${equipPreview.length ? `<div class="flex flex-wrap gap-1 mt-2">${equipPreview.map((eq) => `<span class="px-2 py-0.5 rounded-md bg-zinc-100 text-[10px] font-semibold text-zinc-700">${escapeHtml(eq)}</span>`).join('')}${r.kelengkapan_tersedia.length > 3 ? `<span class="px-2 py-0.5 rounded-md bg-zinc-100 text-[10px] font-semibold text-zinc-500">+${r.kelengkapan_tersedia.length - 3}</span>` : ''}</div>` : ''}
               </div>
               <div class="flex gap-2">
-                <button type="button" onclick="openRoomGallery('${escapeHtml(r.id)}')" class="flex-1 py-2.5 px-3 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[42px] inline-flex items-center justify-center gap-1.5">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-                  Foto
+                <button type="button" onclick="openRoomDetail('${escapeHtml(r.id)}')" class="flex-1 py-2.5 px-3 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[42px] inline-flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  Detail &amp; Jadwal
                 </button>
                 <button type="button" onclick="bookSpecificRoom('${escapeHtml(r.id)}')" class="flex-1 py-2.5 px-3 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[42px]">Ajukan ruang</button>
               </div>
             </div>
           </article>`;
       }).join('');
+    }
+
+    function openRoomDetail(roomId) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+      const todayIso = toLocalIso();
+      const rawImgs = (room.galeri_foto && room.galeri_foto.length) ? room.galeri_foto : (room.foto_utama ? [room.foto_utama] : []);
+      const imgs = rawImgs.length ? rawImgs.map((u) => optimizeImageUrl(u, 960)) : [roomPlaceholderDataUri(room.nama)];
+      const equips = Array.isArray(room.kelengkapan_tersedia) ? room.kelengkapan_tersedia : [];
+      const layouts = Array.isArray(room.model_penataan) ? room.model_penataan : [];
+      const upcoming = state.schedule
+        .filter((e) => e.ruangan_id === room.id && e.tanggal_selesai >= todayIso && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
+        .sort((a, b) => `${a.tanggal_mulai} ${a.jam_mulai}`.localeCompare(`${b.tanggal_mulai} ${b.jam_mulai}`))
+        .slice(0, 10);
+
+      document.getElementById('actionModalTitle').textContent = room.nama;
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <img id="roomDetailMainImg" src="${escapeHtml(imgs[0])}" alt="${escapeHtml(room.nama)}" class="w-full h-44 sm:h-56 object-cover rounded-xl border border-zinc-200 bg-zinc-100">
+            ${imgs.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${imgs.map((u, idx) => `<button type="button" onclick="document.getElementById('roomDetailMainImg').src='${escapeHtml(u)}'" class="shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-ojk' : 'border-zinc-200'}"><img src="${escapeHtml(u)}" class="w-full h-full object-cover"></button>`).join('')}</div>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200"><span class="text-ink-muted block">Kapasitas</span><strong class="text-ink">${escapeHtml(room.kapasitas_teks)}</strong></div>
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200"><span class="text-ink-muted block">Lokasi</span><strong class="text-ink">${escapeHtml(room.lokasi || 'Gedung OJK DIY')}</strong></div>
+          </div>
+          ${room.deskripsi ? `<p class="text-xs text-ink-muted leading-relaxed">${escapeHtml(room.deskripsi)}</p>` : ''}
+          ${equips.length ? `<div><p class="text-xs font-bold text-ink mb-1.5">Fasilitas &amp; kelengkapan tersedia</p><div class="flex flex-wrap gap-1.5">${equips.map((eq) => `<span class="px-2.5 py-1 rounded-md bg-ojk-soft border border-ojk-border text-[11px] font-semibold text-ojk">${escapeHtml(eq)}</span>`).join('')}</div></div>` : ''}
+          ${layouts.length ? `<div><p class="text-xs font-bold text-ink mb-1.5">Pilihan tata letak ruang</p><div class="flex flex-wrap gap-1.5">${layouts.map((l) => `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-ink">${escapeHtml(l.nama)}${l.kapasitas ? ' (' + escapeHtml(l.kapasitas) + ')' : ''}</span>`).join('')}</div></div>` : ''}
+          <div class="pt-2 border-t border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-ink">Kegiatan mendatang (${upcoming.length})</p>
+              <span class="text-[11px] text-ink-muted">10 agenda terdekat</span>
+            </div>
+            ${upcoming.length ? `<div class="space-y-2 max-h-60 overflow-y-auto pr-0.5">${upcoming.map((e) => {
+              const sm = statusMeta(e.status);
+              return `
+                <div class="p-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-ojk tabular-nums">${formatIdDate(e.tanggal_mulai)} • ${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${sm.cls}">${sm.label}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-ink">${escapeHtml(e.keterangan_kegiatan)}</p>
+                  <p class="text-[11px] text-ink-muted">PIC: ${escapeHtml(e.nama_pic || '-')} • ${escapeHtml(e.nama_unit || '-')}</p>
+                </div>`;
+            }).join('')}</div>` : '<div class="p-4 rounded-xl border border-dashed border-zinc-200 text-center text-xs text-ink-muted">Belum ada agenda mendatang — ruangan ini siap dipesan.</div>'}
+          </div>
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[40px]">Tutup</button>
+        <button type="button" onclick="closeModal('actionModal');bookSpecificRoom('${escapeHtml(room.id)}')" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[40px]">Ajukan ruangan ini</button>`;
+      openModal('actionModal');
     }
 
     function openRoomGallery(roomId) {
@@ -2007,6 +2176,16 @@
     }
 
     function openProfileMenu() {
+      navigateTo('profil');
+    }
+
+    function renderProfilePage() {
+      const box = document.getElementById('profilePageContent');
+      if (!box) return;
+      if (!state.user) {
+        box.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center space-y-3"><p class="font-heading font-bold text-lg text-ink">Masuk untuk mengelola profil Anda</p><p class="text-sm text-ink-muted">Lengkapi data divisi, WhatsApp, email alternatif, dan kata sandi agar peminjaman ruangan lebih cepat.</p><button type="button" onclick="openLoginModal()" class="px-6 py-3 rounded-xl bg-ojk text-white text-sm font-semibold min-h-[44px]">Masuk sekarang</button></div>`;
+        return;
+      }
       const activeUnits = state.units.filter((u) => u.is_aktif !== false);
       const unitOptions = activeUnits.map((u) =>
         `<option value="${escapeHtml(u.id)}" ${u.id === state.user.unit_kerja_id ? 'selected' : ''}>${escapeHtml(u.nama)}</option>`
@@ -2018,83 +2197,104 @@
       const myList = state.adminBookings.filter((b) => String(b.email_peminjam || '').toLowerCase() === myEmail || b.pengguna_id === state.user.id);
       const myApproved = myList.filter((b) => b.status === 'disetujui').length;
       const myPending = myList.filter((b) => b.status === 'menunggu' || b.status === 'penjadwalan_ulang').length;
+      const curUnit = state.units.find((u) => u.id === state.user.unit_kerja_id)?.nama || state.user.unit_teks_cadangan || 'Belum memilih divisi';
 
-      document.getElementById('actionModalTitle').textContent = 'Profil pegawai & pengaturan akun';
-      document.getElementById('actionModalBody').innerHTML = `
-        <div class="space-y-4">
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-ojk-soft to-white border border-ojk-border space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-ojk text-white font-heading font-bold text-base flex items-center justify-center shrink-0 shadow-sm">${escapeHtml(initials)}</div>
+      box.innerHTML = `
+        <div class="space-y-5">
+          <!-- Kartu Header Profil Ala Mobile App -->
+          <div class="rounded-2xl bg-gradient-to-br from-[#8B1E24] via-[#7C1A20] to-[#561116] text-white p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-white text-ojk font-heading font-extrabold text-xl flex items-center justify-center shrink-0 shadow">${escapeHtml(initials)}</div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <p class="text-sm font-bold text-ink truncate">${escapeHtml(state.user.nama_lengkap || '-')}</p>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-ojk border border-ojk-border uppercase">${escapeHtml(state.user.peran)}</span>
+                  <h2 class="font-heading text-lg sm:text-xl font-bold truncate">${escapeHtml(state.user.nama_lengkap || '-')}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/30 uppercase">${escapeHtml(state.user.peran)}</span>
                 </div>
-                <p class="text-xs text-ink-muted truncate">${escapeHtml(state.user.email_utama)}</p>
+                <p class="text-xs sm:text-sm text-red-100 truncate mt-0.5">${escapeHtml(curUnit)}</p>
+                <p class="text-xs text-red-200 truncate">${escapeHtml(state.user.email_utama)}</p>
               </div>
             </div>
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-[11px] font-semibold">
-                <span class="text-ink-muted">Kelengkapan data profil</span>
-                <span class="text-ojk tabular-nums">${pct}%</span>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-red-100">Kelengkapan profil peminjam</span>
+                <span class="tabular-nums">${pct}%</span>
               </div>
-              <div class="h-1.5 w-full rounded-full bg-white border border-ojk-border/60 overflow-hidden">
-                <div class="h-full bg-ojk rounded-full" style="width:${pct}%"></div>
+              <div class="h-2 w-full rounded-full bg-white/20 overflow-hidden">
+                <div class="h-full bg-white rounded-full" style="width:${pct}%"></div>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-              <div class="p-2 rounded-xl bg-white border border-zinc-200"><p class="text-[10px] text-ink-muted">Total</p><p class="font-heading font-bold text-sm text-ink tabular-nums">${myList.length}</p></div>
-              <div class="p-2 rounded-xl bg-white border border-emerald-200"><p class="text-[10px] text-emerald-700">Disetujui</p><p class="font-heading font-bold text-sm text-emerald-700 tabular-nums">${myApproved}</p></div>
-              <div class="p-2 rounded-xl bg-white border border-amber-200"><p class="text-[10px] text-amber-700">Menunggu</p><p class="font-heading font-bold text-sm text-amber-700 tabular-nums">${myPending}</p></div>
+            <div class="grid grid-cols-3 gap-2.5 pt-1 text-center">
+              <div class="p-2.5 rounded-xl bg-white/10 border border-white/15"><p class="text-[11px] text-red-100">Total Pengajuan</p><p class="font-heading font-extrabold text-lg tabular-nums">${myList.length}</p></div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-white/15"><p class="text-[11px] text-emerald-200">Disetujui</p><p class="font-heading font-extrabold text-lg tabular-nums">${myApproved}</p></div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-white/15"><p class="text-[11px] text-amber-200">Menunggu</p><p class="font-heading font-extrabold text-lg tabular-nums">${myPending}</p></div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap PIC</label>
-              <input id="profNama" type="text" value="${escapeHtml(state.user.nama_lengkap || '')}" class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+          <!-- Kartu 1: Data Diri & Kontak -->
+          <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+              <h3 class="font-heading font-bold text-sm text-ink">Data diri, divisi &amp; kontak</h3>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-ink-muted mb-1">Divisi / unit kerja</label>
-              <select id="profUnit" class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]">${unitOptions}</select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap PIC</label>
+                <input id="profNama" type="text" value="${escapeHtml(state.user.nama_lengkap || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-muted mb-1">Divisi / unit kerja</label>
+                <select id="profUnit" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]">${unitOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-muted mb-1">Nomor WhatsApp (notifikasi otomatis)</label>
+                <input id="profPhone" type="tel" value="${escapeHtml(state.user.no_telepon || '')}" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-muted mb-1">Email OJK</label>
+                <input id="profEmailOjk" type="email" value="${escapeHtml(state.user.email_ojk || (String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (alternatif)</label>
+                <input id="profEmailPribadi" type="email" value="${escapeHtml(state.user.email_pribadi || (!String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-ink-muted mb-1">Catatan umum peminjaman (otomatis terisi di formulir)</label>
+                <textarea id="profCatatan" rows="2" placeholder="Contoh: Biasanya memerlukan monitor bahan tayang dan 2 mikrofon" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm">${escapeHtml(state.user.catatan_umum_peminjaman || '')}</textarea>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-ink-muted mb-1">Nomor WhatsApp (untuk notif WA)</label>
-              <input id="profPhone" type="tel" value="${escapeHtml(state.user.no_telepon || '')}" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-ink-muted mb-1">Email OJK</label>
-              <input id="profEmailOjk" type="email" value="${escapeHtml(state.user.email_ojk || (String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@ojk.go.id" class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (alternatif)</label>
-              <input id="profEmailPribadi" type="email" value="${escapeHtml(state.user.email_pribadi || (!String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@gmail.com" class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-ink-muted mb-1">Catatan umum peminjaman (otomatis terisi di form)</label>
-              <textarea id="profCatatan" rows="2" placeholder="Contoh: Biasanya memerlukan monitor bahan tayang dan 2 mikrofon" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm">${escapeHtml(state.user.catatan_umum_peminjaman || '')}</textarea>
+            <div class="flex justify-end pt-1">
+              <button type="button" onclick="saveProfileUpdates()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Simpan perubahan profil</button>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-zinc-200 space-y-2">
-            <p class="text-xs font-bold text-ink">Atur / ubah kata sandi (masuk cepat tanpa OTP)</p>
-            <div class="flex flex-col sm:flex-row gap-2">
+          <!-- Kartu 2: Keamanan & Kata Sandi -->
+          <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <h3 class="font-heading font-bold text-sm text-ink">Keamanan &amp; kata sandi</h3>
+            </div>
+            <p class="text-xs text-ink-muted">Atur kata sandi alfanumerik minimal 6 karakter agar masuk lebih cepat tanpa menunggu kode OTP.</p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
               <div class="relative flex-1">
-                <input id="profNewPassword" type="password" autocomplete="new-password" oninput="validatePasswordLive()" placeholder="Minimal 6 karakter (huruf + angka)" class="w-full pl-3 pr-10 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+                <input id="profNewPassword" type="password" autocomplete="new-password" oninput="validatePasswordLive()" placeholder="Minimal 6 karakter (huruf + angka)" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
                 <button type="button" onclick="togglePasswordVisibility('profNewPassword', this)" aria-label="Lihat sandi" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
-              <button type="button" onclick="saveNewPassword()" class="px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 min-h-[44px] shrink-0">Simpan sandi</button>
+              <button type="button" onclick="saveNewPassword()" class="px-5 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-800 min-h-[44px] shrink-0">Simpan sandi</button>
             </div>
-            <p id="profPwHint" class="text-[11px] text-ink-muted">Kombinasi minimal 6 karakter huruf dan angka (alfanumerik).</p>
+            <p id="profPwHint" class="text-xs text-ink-muted">Kombinasi minimal 6 karakter huruf dan angka (alfanumerik).</p>
+          </div>
+
+          <!-- Kartu 3: Keluar Akun -->
+          <div class="bg-white border border-red-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-ink">Sesi akun aktif</p>
+              <p class="text-xs text-ink-muted">Keluar dari perangkat ini bila menggunakan komputer bersama.</p>
+            </div>
+            <button type="button" onclick="logoutUser()" class="px-5 py-2.5 rounded-xl border border-red-300 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 min-h-[44px] shrink-0">Keluar akun</button>
           </div>
         </div>`;
-      document.getElementById('actionModalFooter').innerHTML = `
-        <button type="button" onclick="logoutUser()" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50 min-h-[42px] mr-auto">Keluar akun</button>
-        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[42px]">Tutup</button>
-        <button type="button" onclick="saveProfileUpdates()" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[42px]">Simpan profil</button>`;
-      openModal('actionModal');
     }
 
     function validatePasswordLive() {
@@ -2275,16 +2475,26 @@
           </label>`).join('');
       }
 
-      if (room && (room.is_ballroom || layouts.length || equips.length)) {
+      const layoutSec = document.getElementById('roomLayoutSection');
+      const layoutHead = document.getElementById('roomLayoutHeading');
+      const equipSec = document.getElementById('roomEquipSection');
+      const equipHead = document.getElementById('roomEquipHeading');
+
+      if (room && (layouts.length || equips.length)) {
         box.classList.remove('hidden');
         if (layouts.length) {
+          if (layoutSec) layoutSec.classList.remove('hidden');
+          if (layoutHead) layoutHead.textContent = `Model penataan — ${room.nama}`;
           document.getElementById('fPenataan').value = layouts[0]?.nama || 'Standar';
           renderBallroomLayouts(layouts);
         } else {
+          if (layoutSec) layoutSec.classList.add('hidden');
           document.getElementById('fPenataan').value = 'Standar';
           const lc = document.getElementById('ballroomLayoutCards');
           if (lc) lc.innerHTML = '';
         }
+        if (equipSec) equipSec.classList.toggle('hidden', !equips.length);
+        if (equipHead) equipHead.textContent = `Kelengkapan penunjang — ${room.nama}`;
       } else {
         box.classList.add('hidden');
         document.getElementById('fPenataan').value = 'Standar';
@@ -2445,6 +2655,37 @@
     }
 
     // Pengajuan Saya (dengan filter rentang waktu & status)
+    state.myHistoryTab = 'active';
+    state.myArchiveRows = [];
+    async function setMyHistoryTab(tab) {
+      state.myHistoryTab = tab;
+      const aBtn = document.getElementById('myTabActiveBtn');
+      const rBtn = document.getElementById('myTabArchiveBtn');
+      if (aBtn && rBtn) {
+        aBtn.className = tab === 'active' ? 'px-4 py-2 rounded-lg bg-white text-ink shadow-sm inline-flex items-center gap-1.5' : 'px-4 py-2 rounded-lg text-ink-muted inline-flex items-center gap-1.5';
+        rBtn.className = tab === 'archive' ? 'px-4 py-2 rounded-lg bg-white text-ink shadow-sm inline-flex items-center gap-1.5' : 'px-4 py-2 rounded-lg text-ink-muted inline-flex items-center gap-1.5';
+      }
+      if (tab === 'archive' && state.liveConnected && state.user) {
+        const { data } = await state.client.from('arsip_peminjaman').select('*').order('waktu_arsip', { ascending: false }).limit(80);
+        state.myArchiveRows = data || [];
+      }
+      renderMyBookings();
+    }
+
+    function exportMyBookingsExcel() {
+      if (!state.user || typeof XLSX === 'undefined') return;
+      const myEmails = new Set([state.user.email_utama, state.user.email_ojk, state.user.email_pribadi].filter(Boolean).map((e) => String(e).toLowerCase()));
+      const mine = state.adminBookings.filter((b) => b.pengguna_id === state.user.id || myEmails.has(String(b.email_peminjam || '').toLowerCase()));
+      if (!mine.length) { showStatusPopup('warning', 'Belum ada riwayat', 'Belum ada data pengajuan untuk diekspor.'); return; }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mine.map((b, i) => ({
+        'No': i + 1, 'Kode': b.kode_booking, 'Tanggal': b.tanggal_mulai, 'Jam (WIB)': `${shortTime(b.jam_mulai)}-${shortTime(b.jam_selesai)}`,
+        'Ruangan': b.nama_ruangan, 'Kegiatan': b.keterangan_kegiatan, 'Status': statusMeta(b.status).label, 'Keterangan': b.keterangan_status || '-'
+      }))), 'Riwayat Saya');
+      XLSX.writeFile(wb, `Riwayat Peminjaman ${state.user.nama_lengkap || 'Pegawai'} ${toLocalIso()}.xlsx`);
+      showStatusPopup('success', 'Riwayat diunduh', `${mine.length} data riwayat pribadi diekspor ke Excel.`);
+    }
+
     function renderMyBookings() {
       const wrap = document.getElementById('myBookingsContainer');
       if (!state.user) {
@@ -2455,11 +2696,12 @@
       const fStart = document.getElementById('myFilterStart')?.value || '';
       const fEnd = document.getElementById('myFilterEnd')?.value || '';
       const fSt = document.getElementById('myFilterStatus')?.value || 'all';
+      const todayIso = toLocalIso();
       const myEmails = new Set([
         state.user.email_utama, state.user.email_ojk, state.user.email_pribadi
       ].filter(Boolean).map((e) => String(e).toLowerCase()));
 
-      const mine = state.adminBookings.filter((b) => {
+      const allMine = state.adminBookings.filter((b) => {
         const own = b.pengguna_id === state.user.id || myEmails.has(String(b.email_peminjam || '').toLowerCase());
         if (!own) return false;
         if (fSt !== 'all' && b.status !== fSt) return false;
@@ -2468,50 +2710,95 @@
         return true;
       });
 
-      if (!mine.length) {
-        wrap.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center"><p class="font-semibold text-ink">Tidak ada pengajuan pada rentang ini</p><p class="text-sm text-ink-muted mt-1">Ubah filter tanggal atau ajukan peminjaman ruang rapat baru.</p></div>`;
-        return;
-      }
+      const mine = state.myHistoryTab === 'archive'
+        ? allMine.filter((b) => b.tanggal_selesai < todayIso || b.status === 'ditolak' || b.status === 'dibatalkan')
+        : allMine.filter((b) => b.tanggal_selesai >= todayIso && b.status !== 'ditolak' && b.status !== 'dibatalkan');
 
       const prioMap = getPriorityMap(state.schedule);
       const cloneWrap = document.getElementById('quickCloneWrap');
       const cloneSel = document.getElementById('quickCloneSelect');
-      if (cloneWrap && cloneSel && mine.length) {
+      if (cloneWrap && cloneSel && allMine.length) {
         cloneWrap.classList.remove('hidden');
         cloneSel.innerHTML = '<option value="">-- Pilih riwayat kegiatan untuk isi otomatis --</option>' +
-          mine.slice(0, 12).map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.keterangan_kegiatan)} (${escapeHtml(b.nama_ruangan)})</option>`).join('');
+          allMine.slice(0, 12).map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.keterangan_kegiatan)} (${escapeHtml(b.nama_ruangan)})</option>`).join('');
       }
-      wrap.innerHTML = mine.map((b) => {
-        const sm = statusMeta(b.status);
-        const prio = prioMap[b.id];
+
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const groups = {};
+      mine.sort((a, b) => String(b.tanggal_mulai).localeCompare(String(a.tanggal_mulai))).forEach((b) => {
+        const ym = String(b.tanggal_mulai || '').slice(0, 7) || 'Lainnya';
+        if (!groups[ym]) groups[ym] = [];
+        groups[ym].push(b);
+      });
+
+      let htmlOut = Object.entries(groups).map(([ym, items]) => {
+        const parts = ym.split('-');
+        const label = parts.length === 2 ? `${monthNames[Number(parts[1]) - 1] || ym} ${parts[0]}` : ym;
         return `
-          <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-mono text-ink-subtle">${escapeHtml(b.kode_booking)}</span>
-                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${sm.cls}">${sm.label}</span>
-                ${prio ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${prio.rank === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Urutan #${prio.rank} dari ${prio.total} (${prio.ts})</span>` : ''}
-              </div>
-              <h3 class="font-heading font-bold text-base text-ink">${escapeHtml(b.keterangan_kegiatan)}</h3>
-              <p class="text-xs text-ink-muted">${escapeHtml(b.nama_ruangan)} • ${formatIdDate(b.tanggal_mulai)} (${shortTime(b.jam_mulai)} - ${shortTime(b.jam_selesai)} WIB)</p>
-              ${b.keterangan_status ? `<p class="text-xs text-ink-muted italic">Catatan admin: ${escapeHtml(b.keterangan_status)}</p>` : ''}
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="font-heading text-xs font-bold uppercase tracking-wider text-ink-muted">${label}</h3>
+              <span class="text-xs font-semibold text-ink-subtle">${items.length} kegiatan</span>
             </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-zinc-300 text-ink hover:bg-zinc-50 inline-flex items-center gap-2 min-h-[42px] text-left">
-                <svg class="w-4 h-4 text-zinc-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span><span class="block text-xs font-semibold leading-tight">Cetak PDF</span><span class="block text-[10px] text-ink-muted leading-tight">Surat resmi &amp; QR</span></span>
-              </button>
-              <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 text-sky-800 bg-sky-50 hover:bg-sky-100 inline-flex items-center gap-2 min-h-[42px] text-left">
-                <svg class="w-4 h-4 text-sky-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4l2 1"/></svg>
-                <span><span class="block text-xs font-semibold leading-tight">Jadwal ulang</span><span class="block text-[10px] text-sky-700/80 leading-tight">Ubah tanggal/jam</span></span>
-              </button>
-              <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 inline-flex items-center gap-2 min-h-[42px] text-left">
-                <svg class="w-4 h-4 text-red-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
-                <span><span class="block text-xs font-semibold leading-tight">Batalkan</span><span class="block text-[10px] text-red-700/80 leading-tight">Hapus &amp; buka slot</span></span>
-              </button>
-            </div>
+            ${items.map((b) => {
+              const sm = statusMeta(b.status);
+              const prio = prioMap[b.id];
+              return `
+                <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-mono text-ink-subtle">${escapeHtml(b.kode_booking)}</span>
+                      <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${sm.cls}">${sm.label}</span>
+                      ${prio ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${prio.rank === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Urutan #${prio.rank} dari ${prio.total} (${prio.ts})</span>` : ''}
+                    </div>
+                    <h3 class="font-heading font-bold text-base text-ink">${escapeHtml(b.keterangan_kegiatan)}</h3>
+                    <p class="text-xs text-ink-muted">${escapeHtml(b.nama_ruangan)} • ${formatIdDate(b.tanggal_mulai)} (${shortTime(b.jam_mulai)} - ${shortTime(b.jam_selesai)} WIB)</p>
+                    ${b.keterangan_status ? `<p class="text-xs text-ink-muted italic">Catatan: ${escapeHtml(b.keterangan_status)}</p>` : ''}
+                  </div>
+                  <div class="flex flex-wrap gap-2 shrink-0">
+                    <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-zinc-300 text-ink hover:bg-zinc-50 inline-flex items-center gap-2 min-h-[42px] text-left">
+                      <svg class="w-4 h-4 text-zinc-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                      <span><span class="block text-xs font-semibold leading-tight">Cetak PDF</span><span class="block text-[10px] text-ink-muted leading-tight">Surat resmi &amp; QR</span></span>
+                    </button>
+                    ${state.myHistoryTab === 'active' ? `
+                    <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-sky-200 text-sky-800 bg-sky-50 hover:bg-sky-100 inline-flex items-center gap-2 min-h-[42px] text-left">
+                      <svg class="w-4 h-4 text-sky-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4l2 1"/></svg>
+                      <span><span class="block text-xs font-semibold leading-tight">Jadwal ulang</span><span class="block text-[10px] text-sky-700/80 leading-tight">Ubah tanggal/jam</span></span>
+                    </button>
+                    <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 inline-flex items-center gap-2 min-h-[42px] text-left">
+                      <svg class="w-4 h-4 text-red-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                      <span><span class="block text-xs font-semibold leading-tight">Batalkan</span><span class="block text-[10px] text-red-700/80 leading-tight">Hapus &amp; buka slot</span></span>
+                    </button>` : ''}
+                  </div>
+                </div>`;
+            }).join('')}
           </div>`;
       }).join('');
+
+      if (state.myHistoryTab === 'archive' && state.myArchiveRows.length) {
+        const myArs = state.myArchiveRows.filter((a) => myEmails.has(String(a.aktor_email || '').toLowerCase()) || String(a.nama_pic || '').toLowerCase() === String(state.user.nama_lengkap || '').toLowerCase());
+        if (myArs.length) {
+          htmlOut += `
+            <div class="pt-2 space-y-2.5">
+              <h3 class="font-heading text-xs font-bold uppercase tracking-wider text-ojk px-1">Catatan Arsip Pembatalan &amp; Penjadwalan Ulang (${myArs.length})</h3>
+              <div class="bg-white border border-zinc-300 rounded-md overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead class="bg-zinc-100 border-b border-zinc-300 text-zinc-700 uppercase">
+                    <tr><th class="px-3 py-2 border-r border-zinc-200">Kode &amp; Jenis</th><th class="px-3 py-2 border-r border-zinc-200">Kegiatan &amp; Ruangan</th><th class="px-3 py-2">Alasan Tercatat</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-zinc-200">${myArs.map((a) => `
+                    <tr>
+                      <td class="px-3 py-2 border-r border-zinc-200 whitespace-nowrap"><span class="font-mono font-bold text-ink">${escapeHtml(a.kode_booking)}</span><span class="block text-[10px] uppercase text-ojk font-semibold">${escapeHtml(String(a.jenis_arsip || '').replace('_', ' '))}</span></td>
+                      <td class="px-3 py-2 border-r border-zinc-200"><strong>${escapeHtml(a.keterangan_kegiatan || '-')}</strong><span class="block text-ink-muted">${escapeHtml(a.nama_ruangan || '-')} • ${a.tanggal_mulai ? formatIdDate(a.tanggal_mulai) : '-'}</span></td>
+                      <td class="px-3 py-2 text-ink-muted">${escapeHtml(a.alasan || '-')}</td>
+                    </tr>`).join('')}</tbody>
+                </table>
+              </div>
+            </div>`;
+        }
+      }
+
+      wrap.innerHTML = htmlOut || `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center"><p class="font-semibold text-ink">${state.myHistoryTab === 'archive' ? 'Belum ada arsip riwayat pada rentang ini' : 'Tidak ada pengajuan aktif pada rentang ini'}</p><p class="text-sm text-ink-muted mt-1">Ubah filter tanggal atau ajukan peminjaman ruang rapat baru.</p></div>`;
     }
 
     function openUserCancelModal(id) {
@@ -3337,16 +3624,62 @@
       }, 'Permintaan rekap dikirim', 'Bila ada jadwal untuk besok, pengumuman WA langsung dikirim. Bila kosong, tidak ada WA yang dikirim.');
     }
 
+    function getFilteredReportRows() {
+      const start = document.getElementById('repStart')?.value || '';
+      const end = document.getElementById('repEnd')?.value || '';
+      const room = document.getElementById('repRoom')?.value || 'all';
+      const st = document.getElementById('repStatus')?.value || 'all';
+      return state.adminBookings.filter((b) =>
+        (!start || b.tanggal_mulai >= start) &&
+        (!end || b.tanggal_mulai <= end) &&
+        (room === 'all' || b.ruangan_id === room) &&
+        (st === 'all' || b.status === st)
+      );
+    }
+
+    function calcDurationHours(jm, js) {
+      const [h1, m1] = shortTime(jm).split(':').map(Number);
+      const [h2, m2] = shortTime(js).split(':').map(Number);
+      if (isNaN(h1) || isNaN(h2)) return 0;
+      return Math.max(0, ((h2 * 60 + (m2 || 0)) - (h1 * 60 + (m1 || 0))) / 60);
+    }
+
+    function updateReportExecSummary() {
+      const repRoomSel = document.getElementById('repRoom');
+      if (repRoomSel && repRoomSel.options.length <= 1 && state.rooms.length) {
+        repRoomSel.innerHTML = '<option value="all">Semua ruangan</option>' +
+          state.rooms.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nama)}</option>`).join('');
+      }
+      const rows = getFilteredReportRows();
+      const totalHrs = rows.filter((b) => b.status === 'disetujui').reduce((s, b) => s + calcDurationHours(b.jam_mulai, b.jam_selesai), 0);
+      const approved = rows.filter((b) => b.status === 'disetujui').length;
+      const rate = rows.length ? Math.round((approved / rows.length) * 100) : 0;
+      const byR = {}, byU = {};
+      rows.forEach((b) => {
+        byR[b.nama_ruangan] = (byR[b.nama_ruangan] || 0) + 1;
+        const u = b.nama_unit || b.departemen_asli || '-';
+        byU[u] = (byU[u] || 0) + 1;
+      });
+      const topR = Object.entries(byR).sort((a, b) => b[1] - a[1])[0];
+      const topU = Object.entries(byU).sort((a, b) => b[1] - a[1])[0];
+      const elH = document.getElementById('repStatHours');
+      const elR = document.getElementById('repStatRate');
+      const elTR = document.getElementById('repStatTopRoom');
+      const elTU = document.getElementById('repStatTopUnit');
+      if (elH) elH.textContent = `${totalHrs.toFixed(1)} Jam`;
+      if (elR) elR.textContent = `${rate}%`;
+      if (elTR) elTR.textContent = topR ? `${topR[0]} (${topR[1]}x)` : '-';
+      if (elTU) elTU.textContent = topU ? `${topU[0]} (${topU[1]}x)` : '-';
+    }
+
     function exportOfficialExcel() {
       if (typeof XLSX === 'undefined') {
         showStatusPopup('warning', 'Modul Excel belum siap', 'Periksa koneksi internet lalu coba kembali.');
         return;
       }
-      const start = document.getElementById('repStart').value;
-      const end = document.getElementById('repEnd').value;
-      const rows = state.adminBookings.filter((b) => (!start || b.tanggal_mulai >= start) && (!end || b.tanggal_mulai <= end));
+      const rows = getFilteredReportRows();
       if (!rows.length) {
-        showStatusPopup('warning', 'Tidak ada data', 'Tidak ditemukan data peminjaman pada rentang tanggal tersebut.');
+        showStatusPopup('warning', 'Tidak ada data', 'Tidak ditemukan data peminjaman pada filter tersebut.');
         return;
       }
       const detailSheet = rows.map((b, i) => ({
@@ -3356,27 +3689,42 @@
         'Tanggal Selesai': b.tanggal_selesai,
         'Jam Mulai (WIB)': shortTime(b.jam_mulai),
         'Jam Selesai (WIB)': shortTime(b.jam_selesai),
+        'Durasi (Jam)': Number(calcDurationHours(b.jam_mulai, b.jam_selesai).toFixed(2)),
         'Ruangan': b.nama_ruangan,
         'Penataan': b.model_penataan || 'Standar',
+        'Kelengkapan': Array.isArray(b.kelengkapan_penunjang) ? b.kelengkapan_penunjang.join(', ') : '-',
         'Nama Kegiatan': b.keterangan_kegiatan,
         'PIC': b.nama_pic,
         'Unit Kerja': b.nama_unit || b.departemen_asli || '-',
         'Status': statusMeta(b.status).label,
         'Keterangan': b.keterangan_status || b.catatan_kegiatan || '-'
       }));
-      const byRoom = {};
-      rows.forEach((b) => { byRoom[b.nama_ruangan] = (byRoom[b.nama_ruangan] || 0) + 1; });
-      const summarySheet = Object.entries(byRoom).sort((a, b) => b[1] - a[1]).map(([ruang, jml], idx) => ({
-        'Peringkat': idx + 1,
-        'Nama Ruangan': ruang,
-        'Jumlah Pemakaian': jml
+      const byRoom = {}, byUnit = {};
+      rows.forEach((b) => {
+        const hrs = calcDurationHours(b.jam_mulai, b.jam_selesai);
+        if (!byRoom[b.nama_ruangan]) byRoom[b.nama_ruangan] = { count: 0, hrs: 0 };
+        byRoom[b.nama_ruangan].count += 1;
+        byRoom[b.nama_ruangan].hrs += hrs;
+        const u = b.nama_unit || b.departemen_asli || '-';
+        if (!byUnit[u]) byUnit[u] = { count: 0, hrs: 0 };
+        byUnit[u].count += 1;
+        byUnit[u].hrs += hrs;
+      });
+      const roomSheet = Object.entries(byRoom).sort((a, b) => b[1].count - a[1].count).map(([ruang, v], idx) => ({
+        'Peringkat': idx + 1, 'Nama Ruangan': ruang, 'Jumlah Pemakaian': v.count, 'Total Durasi (Jam)': Number(v.hrs.toFixed(1))
+      }));
+      const unitSheet = Object.entries(byUnit).sort((a, b) => b[1].count - a[1].count).map(([unit, v], idx) => ({
+        'Peringkat': idx + 1, 'Unit Kerja / Divisi': unit, 'Jumlah Peminjaman': v.count, 'Total Durasi (Jam)': Number(v.hrs.toFixed(1))
       }));
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summarySheet), 'Ringkasan Ruangan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(roomSheet), 'Ringkasan Ruangan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(unitSheet), 'Ringkasan Unit Kerja');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailSheet), 'Rincian Peminjaman');
+      const start = document.getElementById('repStart')?.value || '';
+      const end = document.getElementById('repEnd')?.value || '';
       const label = (start || end) ? `${start || 'awal'}_sd_${end || 'akhir'}` : toLocalIso();
       XLSX.writeFile(wb, `Rekap Peminjaman Ruang OJK DIY ${label}.xlsx`);
-      showStatusPopup('success', 'Excel berhasil diunduh', `${rows.length} data peminjaman telah diekspor ke file .xlsx.`);
+      showStatusPopup('success', 'Excel 3-Sheet diunduh', `${rows.length} data peminjaman berhasil diekspor.`);
     }
 
     let tvClockTimer = null;
@@ -3577,19 +3925,117 @@
       const tbody = document.getElementById('adminUsersBody');
       if (!tbody) return;
       const q = (document.getElementById('rbacSearch')?.value || '').toLowerCase();
-      const rows = state.adminUsers.filter((u) => !q || `${u.nama_lengkap} ${u.email_utama}`.toLowerCase().includes(q));
+      const flt = document.getElementById('rbacFilter')?.value || 'all';
+      const pendingUsers = state.adminUsers.filter((u) => !u.is_aktif).length;
+      const pBadge = document.getElementById('rbacPendingBadge');
+      if (pBadge) {
+        pBadge.textContent = `${pendingUsers} menunggu`;
+        pBadge.classList.toggle('hidden', pendingUsers <= 0);
+      }
+      const rows = state.adminUsers.filter((u) => {
+        if (flt === 'pending' && u.is_aktif) return false;
+        if (flt === 'active' && !u.is_aktif) return false;
+        if (flt === 'admin' && u.peran !== 'admin') return false;
+        return !q || `${u.nama_lengkap} ${u.email_utama} ${u.unit_kerja?.nama || ''} ${u.no_telepon || ''}`.toLowerCase().includes(q);
+      });
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-ink-muted">Belum ada data pengguna.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-ink-muted">Tidak ada data pegawai pada filter ini.</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map((u) => `
         <tr class="hover:bg-zinc-50/70">
-          <td class="px-4 py-3"><p class="font-semibold text-ink">${escapeHtml(u.nama_lengkap)}</p><p class="text-xs text-ink-muted">${escapeHtml(u.email_utama)}</p></td>
-          <td class="px-4 py-3 text-xs text-ink-muted">${escapeHtml(u.unit_kerja?.nama || u.unit_teks_cadangan || '-')}</td>
-          <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded-full font-semibold ${u.peran==='admin'?'bg-ojk-soft text-ojk border border-ojk-border':'bg-zinc-100 text-ink'} uppercase">${escapeHtml(u.peran)}</span></td>
-          <td class="px-4 py-3 text-xs"><span class="font-semibold ${u.is_aktif?'text-emerald-700':'text-amber-700'}">${u.is_aktif?'Aktif':'Menunggu / Nonaktif'}</span></td>
-          <td class="px-4 py-3 text-right"><button type="button" onclick="openRbacModal('${escapeHtml(u.id)}')" class="px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-100 min-h-[36px]">Atur RBAC</button></td>
+          <td class="px-4 py-3 border-r border-zinc-200">
+            <p class="font-semibold text-ink">${escapeHtml(u.nama_lengkap)}</p>
+            <p class="text-xs text-ink-muted">${escapeHtml(u.email_utama)}</p>
+            ${u.email_pribadi && u.email_pribadi !== u.email_utama ? `<p class="text-[11px] text-ink-subtle">Alt: ${escapeHtml(u.email_pribadi)}</p>` : ''}
+          </td>
+          <td class="px-4 py-3 border-r border-zinc-200 text-xs">
+            <p class="font-medium text-ink">${escapeHtml(u.unit_kerja?.nama || u.unit_teks_cadangan || '-')}</p>
+            <p class="text-ink-muted mt-0.5">${escapeHtml(u.no_telepon || 'Belum isi WA')}</p>
+          </td>
+          <td class="px-4 py-3 border-r border-zinc-200 text-xs"><span class="px-2 py-0.5 rounded-sm font-bold ${u.peran==='admin'?'bg-ojk-soft text-ojk border border-ojk-border':'bg-zinc-100 text-ink border border-zinc-200'} uppercase">${escapeHtml(u.peran)}</span></td>
+          <td class="px-4 py-3 border-r border-zinc-200 text-xs"><span class="inline-flex items-center gap-1.5 font-semibold ${u.is_aktif?'text-emerald-700':'text-amber-700'}"><span class="w-2 h-2 rounded-full ${u.is_aktif?'bg-emerald-600':'bg-amber-500'}"></span>${u.is_aktif?'Aktif':'Menunggu / Nonaktif'}</span></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              ${!u.is_aktif ? `
+              <button type="button" onclick="quickToggleUserActive('${escapeHtml(u.id)}', true)" class="px-2 py-1.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                <span><span class="block text-[11px] font-bold leading-tight">Setujui</span><span class="block text-[9px] text-emerald-700/80 leading-tight">Aktifkan akun</span></span>
+              </button>` : `
+              <button type="button" onclick="quickToggleUserActive('${escapeHtml(u.id)}', false)" class="px-2 py-1.5 rounded-md border border-red-200 text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+                <span><span class="block text-[11px] font-bold leading-tight">Nonaktif</span><span class="block text-[9px] text-red-600/80 leading-tight">Cabut akses</span></span>
+              </button>`}
+              <button type="button" onclick="openAdminEditUserModal('${escapeHtml(u.id)}')" class="px-2 py-1.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span><span class="block text-[11px] font-bold leading-tight">Edit &amp; Peran</span><span class="block text-[9px] text-sky-700/80 leading-tight">Profil &amp; RBAC</span></span>
+              </button>
+            </div>
+          </td>
         </tr>`).join('');
+    }
+
+    async function quickToggleUserActive(userId, nextActive) {
+      const u = state.adminUsers.find((x) => x.id === userId);
+      if (!u) return;
+      await runWithMorphPopup(nextActive ? 'Menyetujui akses akun' : 'Menonaktifkan akun', `Memperbarui status ${u.nama_lengkap}...`, async () => {
+        const { data, error } = await state.client.rpc('admin_ubah_akses_pengguna', {
+          p_pengguna_id: userId,
+          p_peran: u.peran || 'pegawai',
+          p_is_aktif: nextActive,
+          p_alasan: nextActive ? 'Disetujui Admin via panel Pegawai & RBAC' : 'Dinonaktifkan Admin via panel Pegawai & RBAC'
+        });
+        if (error) throw error;
+        if (!data?.sukses) throw new Error(data?.pesan || 'Gagal memperbarui status akun');
+        await loadAdminUsers();
+      }, nextActive ? 'Akses disetujui' : 'Akun dinonaktifkan', nextActive ? `${u.nama_lengkap} kini dapat masuk ke Simaru.` : `Akses ${u.nama_lengkap} telah dicabut.`);
+    }
+
+    function openAdminEditUserModal(userId) {
+      const u = state.adminUsers.find((x) => x.id === userId);
+      if (!u) return;
+      const uOpts = state.units.map((unit) => `<option value="${escapeHtml(unit.id)}" ${unit.id === u.unit_kerja_id ? 'selected' : ''}>${escapeHtml(unit.nama)}</option>`).join('');
+      document.getElementById('actionModalTitle').textContent = `Edit Pegawai & Akses: ${u.nama_lengkap}`;
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap</label><input id="euNama" type="text" value="${escapeHtml(u.nama_lengkap || '')}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Divisi / unit kerja</label><select id="euUnit" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm bg-white min-h-[40px]">${uOpts}</select></div>
+          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Nomor WhatsApp</label><input id="euPhone" type="tel" value="${escapeHtml(u.no_telepon || '')}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Email OJK</label><input id="euEmailOjk" type="email" value="${escapeHtml(u.email_ojk || '')}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi</label><input id="euEmailPrib" type="email" value="${escapeHtml(u.email_pribadi || '')}" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm min-h-[40px]"></div>
+          <div><label class="block text-xs font-semibold text-ink-muted mb-1">Peran RBAC</label>
+            <select id="euPeran" class="w-full px-3 py-2 rounded-md border border-zinc-300 text-sm bg-white min-h-[40px]">
+              <option value="pegawai" ${u.peran==='pegawai'?'selected':''}>Pegawai</option>
+              <option value="admin" ${u.peran==='admin'?'selected':''}>Admin Logistik</option>
+              <option value="pemantau" ${u.peran==='pemantau'?'selected':''}>Pemantau (Pimpinan)</option>
+              <option value="unit_shared" ${u.peran==='unit_shared'?'selected':''}>Unit Shared</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-2"><label class="flex items-center gap-2 text-xs font-semibold"><input id="euAktif" type="checkbox" ${u.is_aktif?'checked':''} class="w-4 h-4 accent-[#8B1E24]"> Akun aktif (izinkan masuk)</label></div>
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-md border border-zinc-300 text-xs font-semibold min-h-[40px]">Batal</button>
+        <button type="button" onclick="saveAdminEditUser('${escapeHtml(userId)}')" class="px-4 py-2 rounded-md bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[40px]">Simpan perubahan</button>`;
+      openModal('actionModal');
+    }
+
+    async function saveAdminEditUser(userId) {
+      closeModal('actionModal');
+      await runWithMorphPopup('Menyimpan data pegawai', 'Memperbarui profil, divisi, dan hak akses...', async () => {
+        const { data, error } = await state.client.rpc('admin_edit_pengguna', {
+          p_user_id: userId,
+          p_nama_lengkap: document.getElementById('euNama').value.trim(),
+          p_unit_kerja_id: document.getElementById('euUnit').value || null,
+          p_no_telepon: document.getElementById('euPhone').value.trim(),
+          p_email_ojk: document.getElementById('euEmailOjk').value.trim() || null,
+          p_email_pribadi: document.getElementById('euEmailPrib').value.trim() || null,
+          p_peran: document.getElementById('euPeran').value,
+          p_is_aktif: document.getElementById('euAktif').checked
+        });
+        if (error) throw error;
+        if (!data?.sukses) throw new Error(data?.pesan || 'Gagal memperbarui pegawai');
+        await loadAdminUsers();
+      }, 'Data pegawai diperbarui', 'Perubahan profil dan hak akses berhasil disimpan.');
     }
 
     function openRbacModal(userId) {
@@ -3962,7 +4408,7 @@
           if (target === 'pengguna') loadAdminUsers();
           if (target === 'notifikasi') loadNotifSettings();
           if (target === 'arsip') loadAdminArchive();
-          if (target === 'laporan') setTimeout(renderAdminCharts, 60);
+          if (target === 'laporan') { updateReportExecSummary(); setTimeout(renderAdminCharts, 60); }
           if (target === 'audit') loadAuditLogs();
         });
       });
