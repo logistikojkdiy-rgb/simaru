@@ -2597,15 +2597,18 @@
               ${!isLast ? '<span class="w-px flex-1 bg-zinc-200 my-1"></span>' : ''}
             </div>
             <div class="flex-1 min-w-0 pb-1">
-              <div class="p-3.5 rounded-2xl border border-zinc-200/85 bg-zinc-50/50 hover:bg-white hover:border-zinc-300 transition-colors space-y-1.5">
+              <button type="button" onclick="openPublicAgendaDetail('${escapeHtml(e.id)}')" class="w-full text-left p-3.5 rounded-2xl border border-zinc-200/85 bg-zinc-50/50 hover:bg-white hover:border-ojk/40 hover:shadow-sm active:scale-[0.99] transition-all space-y-1.5 cursor-pointer group">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-semibold text-ojk truncate">${escapeHtml(e.nama_ruangan)}</span>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${sm.cls}">${sm.label}</span>
                 </div>
-                <p class="font-semibold text-sm text-ink leading-snug">${escapeHtml(e.keterangan_kegiatan)}</p>
-                <p class="text-xs text-ink-muted truncate">${escapeHtml(e.nama_pic)}${e.nama_unit ? ' • ' + escapeHtml(e.nama_unit) : ''}</p>
-                ${e.ada_antrean_bersamaan ? '<p class="text-[11px] font-semibold text-amber-700 pt-0.5">Terdapat pengajuan lain di jam bersamaan</p>' : ''}
-              </div>
+                <p class="font-semibold text-sm text-ink leading-snug group-hover:text-ojk transition-colors">${escapeHtml(e.keterangan_kegiatan)}</p>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs text-ink-muted truncate">${escapeHtml(e.nama_pic)}${e.nama_unit ? ' • ' + escapeHtml(e.nama_unit) : ''}</p>
+                  <span class="text-[11px] font-semibold text-ink-subtle group-hover:text-ojk shrink-0 inline-flex items-center gap-0.5">Detail<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></span>
+                </div>
+                ${e.ada_antrean_bersamaan ? '<p class="text-[11px] font-semibold text-amber-700 pt-0.5">Ada pengajuan lain di jam bersamaan</p>' : ''}
+              </button>
             </div>
           </div>`;
       }).join('');
@@ -2914,14 +2917,17 @@
             ${upcoming.length ? `<div class="space-y-2 max-h-56 overflow-y-auto pr-0.5">${upcoming.map((e) => {
               const sm = statusMeta(e.status);
               return `
-                <div class="p-3 rounded-2xl border border-stone-200/80 bg-stone-50/70 space-y-1">
+                <button type="button" onclick="openPublicAgendaDetail('${escapeHtml(e.id)}')" class="w-full text-left p-3 rounded-2xl border border-stone-200/80 bg-stone-50/70 hover:bg-white hover:border-ojk/40 transition-colors space-y-1 cursor-pointer">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-bold text-ojk tabular-nums">${formatIdDate(e.tanggal_mulai)} · ${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${sm.cls}">${sm.label}</span>
                   </div>
                   <p class="text-xs font-semibold text-ink">${escapeHtml(e.keterangan_kegiatan)}</p>
-                  <p class="text-[11px] text-ink-muted">${escapeHtml(e.nama_pic || '-')} · ${escapeHtml(e.nama_unit || '-')}</p>
-                </div>`;
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11px] text-ink-muted truncate">${escapeHtml(e.nama_pic || '-')} · ${escapeHtml(e.nama_unit || '-')}</p>
+                    <span class="text-[10px] font-semibold text-ojk shrink-0">Detail ›</span>
+                  </div>
+                </button>`;
             }).join('')}</div>` : '<div class="p-4 rounded-2xl border border-dashed border-stone-200 text-center text-xs text-ink-muted">Belum ada agenda mendatang — ruangan ini siap dipesan.</div>'}
           </div>
         </div>`;
@@ -4122,10 +4128,96 @@
       }, 'Jadwal ulang diajukan', 'Admin Logistik akan meninjau perubahan jadwal Anda.');
     }
 
-    function printBookingSlip(id) {
-      const b = state.adminBookings.find((x) => x.id === id);
+    function findBookingRecordById(id) {
+      const adm = state.adminBookings.find((x) => x.id === id);
+      const pub = state.schedule.find((x) => x.id === id);
+      if (adm && pub) return { ...pub, ...adm };
+      return adm || pub || null;
+    }
+
+    function openPublicAgendaDetail(id) {
+      const b = findBookingRecordById(id);
       if (!b) return;
       const sm = statusMeta(b.status);
+      const room = state.rooms.find((r) => r.id === b.ruangan_id || r.nama === b.nama_ruangan);
+      const equips = Array.isArray(b.kelengkapan_penunjang) ? b.kelengkapan_penunjang.filter(Boolean) : [];
+      const dateRange = b.tanggal_mulai === b.tanggal_selesai
+        ? formatIdDate(b.tanggal_mulai)
+        : `${formatIdDate(b.tanggal_mulai)} – ${formatIdDate(b.tanggal_selesai)}`;
+      const letterLabel = b.status === 'disetujui' ? 'Pratinjau Surat Persetujuan' : (b.status === 'penjadwalan_ulang' ? 'Pratinjau Surat Jadwal Ulang' : 'Pratinjau Bukti Pengajuan');
+
+      document.getElementById('actionModalTitle').textContent = 'Rincian Penggunaan Ruangan';
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${sm.cls}">${sm.label}</span>
+            <span class="text-xs font-bold text-ink-muted tabular-nums">${escapeHtml(b.kode_booking || '-')}</span>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-base sm:text-lg text-ink leading-snug">${escapeHtml(b.keterangan_kegiatan)}</h4>
+            <p class="text-xs text-ink-muted mt-1">${escapeHtml(b.nama_pic || '-')}${b.nama_unit || b.departemen_asli ? ' · ' + escapeHtml(b.nama_unit || b.departemen_asli) : ''}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80">
+              <span class="text-ink-muted block">Ruangan</span>
+              <strong class="text-ink">${escapeHtml(b.nama_ruangan)}</strong>
+              ${room?.lokasi ? `<span class="text-[11px] text-ink-muted block mt-0.5">${escapeHtml(room.lokasi)}</span>` : ''}
+            </div>
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80">
+              <span class="text-ink-muted block">Tata Letak</span>
+              <strong class="text-ink">${escapeHtml(b.model_penataan || 'Standar')}</strong>
+            </div>
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80">
+              <span class="text-ink-muted block">Tanggal</span>
+              <strong class="text-ink">${escapeHtml(dateRange)}</strong>
+            </div>
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80">
+              <span class="text-ink-muted block">Waktu</span>
+              <strong class="text-ink tabular-nums">${shortTime(b.jam_mulai)} – ${shortTime(b.jam_selesai)} WIB</strong>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-ink">Permintaan Perlengkapan</p>
+            ${equips.length
+              ? `<div class="flex flex-wrap gap-1.5">${equips.map((eq) => `<span class="px-2.5 py-1 rounded-full bg-ojk-soft border border-ojk-border text-[11px] font-semibold text-ojk">${escapeHtml(eq)}</span>`).join('')}</div>`
+              : '<p class="text-xs text-ink-muted">Perlengkapan standar ruangan.</p>'}
+          </div>
+
+          ${b.catatan_kegiatan ? `<div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950"><span class="font-bold block mb-0.5">Catatan Permintaan Pegawai</span>${escapeHtml(b.catatan_kegiatan)}</div>` : ''}
+          ${b.keterangan_status ? `<div class="p-3 rounded-2xl bg-stone-100 text-xs text-ink"><span class="font-bold block mb-0.5">Keterangan Status</span>${escapeHtml(b.keterangan_status)}</div>` : ''}
+        </div>`;
+
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="openPublicLetterPreview('${escapeHtml(b.id)}')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-ojk transition-colors inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>${letterLabel}</span>
+        </button>
+        ${b.surat_pdf_url ? `<a href="${escapeHtml(b.surat_pdf_url)}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full bg-ojk text-white text-xs font-semibold inline-flex items-center justify-center min-h-[42px]">Buka PDF</a>` : ''}
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2.5 rounded-full border border-stone-300 text-xs font-semibold text-ink hover:bg-stone-50 min-h-[42px] cursor-pointer">Tutup</button>`;
+      openModal('actionModal');
+    }
+
+    function openPublicLetterPreview(id) {
+      const b = findBookingRecordById(id);
+      if (!b) return;
+      const html = buildBookingLetterHtml(b);
+      document.getElementById('actionModalTitle').textContent = `Pratinjau Surat · ${b.kode_booking || ''}`;
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="rounded-2xl border border-stone-300 bg-white p-3.5 sm:p-5 overflow-x-auto shadow-inner">
+          <div class="min-w-[520px] sm:min-w-0">${html}</div>
+        </div>
+        <p class="text-[11px] text-ink-muted text-center mt-2">Geser ke samping di HP untuk melihat seluruh surat.</p>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="openPublicAgendaDetail('${escapeHtml(b.id)}')" class="px-4 py-2.5 rounded-full border border-stone-300 text-xs font-semibold text-ink hover:bg-stone-50 min-h-[42px] cursor-pointer">Kembali</button>
+        <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Cetak / Simpan PDF</span>
+        </button>`;
+      openModal('actionModal');
+    }
+
+    function buildBookingLetterHtml(b) {
       const room = state.rooms.find((r) => r.id === b.ruangan_id || r.nama === b.nama_ruangan);
       const appUrl = 'https://logistikojkdiy-rgb.github.io/simaru/';
       const verifyUrl = `${appUrl}?verifikasi=${encodeURIComponent(b.kode_booking)}`;
@@ -4154,7 +4246,7 @@
       const introText = introMap[b.status] || introMap.menunggu;
       const equipText = Array.isArray(b.kelengkapan_penunjang) && b.kelengkapan_penunjang.length ? b.kelengkapan_penunjang.join(', ') : 'Tidak ada kelengkapan tambahan';
       const submittedAt = b.waktu_pengajuan ? new Date(b.waktu_pengajuan).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB' : '-';
-      document.getElementById('printArea').innerHTML = `
+      return `
         <div style="font-family:Arial,Helvetica,sans-serif;color:#111827;font-size:9.5pt;line-height:1.45;border-radius:0;">
           <table style="width:100%;border-collapse:collapse;border-bottom:3px double #111827;margin-bottom:16px;">
             <tr>
@@ -4254,6 +4346,12 @@
             <strong>Kantor OJK Daerah Istimewa Yogyakarta</strong> • Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233 • Telp. (0274) 4605790 • Kontak OJK 157 • Dokumen Resmi Sistem Simaru
           </div>
         </div>`;
+    }
+
+    function printBookingSlip(id) {
+      const b = findBookingRecordById(id);
+      if (!b) return;
+      document.getElementById('printArea').innerHTML = buildBookingLetterHtml(b);
       window.print();
     }
 
