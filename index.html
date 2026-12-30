@@ -478,38 +478,61 @@
     }
 
     /* ========================================================================
-       LAYAR INFORMASI TV LOBI v9.0 (Deep Charcoal-Maroon Glassmorphism)
+       LAYAR INFORMASI TV LOBI v9.5 (100% Frameless · Hitam-Putih-Merah OJK · Plus Jakarta Sans)
        ======================================================================== */
+    #tvKioskOverlay, #tvKioskOverlay * {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+    }
     .tv-canvas {
-      background-color: #100D0E;
+      background-color: #09090B;
       background-image:
-        radial-gradient(85% 65% at 10% 0%, rgba(139, 30, 36, 0.34) 0%, transparent 62%),
-        radial-gradient(70% 58% at 95% 100%, rgba(120, 26, 32, 0.28) 0%, transparent 58%),
-        linear-gradient(155deg, #100D0E 0%, #171113 52%, #1D1215 100%);
+        radial-gradient(60% 45% at 0% 0%, rgba(185, 28, 28, 0.14) 0%, transparent 65%),
+        linear-gradient(180deg, #09090B 0%, #111114 100%);
     }
     .tv-glass-panel {
-      background: rgba(255, 255, 255, 0.055);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 20px 48px -24px rgba(0, 0, 0, 0.65);
-    }
-    .tv-glass-card {
-      background: rgba(255, 255, 255, 0.065);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.045);
+      backdrop-filter: blur(22px) saturate(120%);
+      -webkit-backdrop-filter: blur(22px) saturate(120%);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
+    .tv-glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
     .tv-glass-card-live {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
-      border: 1px solid rgba(52, 211, 153, 0.42);
+      background: linear-gradient(90deg, rgba(185, 28, 28, 0.22) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(220, 38, 38, 0.55);
+    }
+    .tv-float-glass {
+      background: rgba(12, 12, 14, 0.62);
+      backdrop-filter: blur(24px) saturate(130%);
+      -webkit-backdrop-filter: blur(24px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.72);
+    }
+    .tv-hud-controls {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .tv-hud-controls.hud-idle {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
     }
     @keyframes tvSlideIn {
-      from { opacity: 0; transform: translateX(18px); }
+      from { opacity: 0; transform: translateX(14px); }
       to { opacity: 1; transform: translateX(0); }
     }
     .tv-slide-enter {
-      animation: tvSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: tvSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes tvDockSwap {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tv-dock-enter {
+      animation: tvDockSwap 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Aturan cetak laporan resmi A4 anti terpotong */
@@ -1767,101 +1790,88 @@
     </div>
   </div>
 
-  <!-- Overlay Mode Layar TV / Lobi v9.0 (Deep Charcoal-Maroon Glassmorphism + Cuaca Jogja 3 Hari + Rotasi 8 Video Edukasi) -->
-  <div id="tvKioskOverlay" class="no-print hidden fixed inset-0 z-[80] tv-canvas text-white flex flex-col overflow-hidden">
-    <!-- Top Glass Bar: Identitas | Cuaca Yogyakarta 3 Hari | Jam WIB & Kontrol -->
-    <header class="px-5 lg:px-7 py-3.5 tv-glass-panel border-b border-white/10 flex flex-wrap items-center justify-between gap-4 shrink-0">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <div class="flex items-center gap-2 bg-white/95 px-2.5 py-1.5 rounded-xl shadow-sm shrink-0">
-          <img src="https://ik.imagekit.io/logojkdiy/ojk-indonesia-seeklogo.png?updatedAt=1754402028771" alt="OJK" class="h-7 w-auto object-contain">
-          <span class="w-px h-6 bg-stone-200"></span>
-          <img src="./assets/simaru-standalone-email.png" alt="Simaru" class="h-7 w-7 object-contain">
-        </div>
-        <div class="min-w-0">
-          <h2 id="tvHeaderTitle" class="font-heading text-base lg:text-xl font-bold tracking-tight text-white leading-tight truncate">Informasi Penggunaan Ruang Rapat</h2>
-          <p class="text-[11px] lg:text-xs text-stone-300/85 truncate">Kantor Otoritas Jasa Keuangan Daerah Istimewa Yogyakarta</p>
-        </div>
-      </div>
+  <!-- Overlay Mode Layar TV / Lobi v9.5 (100% Frameless · Hitam-Putih-Merah OJK · Plus Jakarta Sans) -->
+  <div id="tvKioskOverlay" class="no-print hidden fixed inset-0 z-[80] tv-canvas text-white overflow-hidden select-none">
+    <!-- Kontrol Melayang Auto-Hide di Pojok Kanan Atas (Muncul saat mouse bergerak / layar disentuh) -->
+    <div id="tvHudControls" class="tv-hud-controls fixed top-4 right-5 z-[95] flex items-center gap-1.5">
+      <button type="button" id="tvSoundFsBtn" onclick="toggleTvSoundAndFullscreen()" class="px-3.5 py-2 rounded-full tv-float-glass hover:bg-white/15 text-[11px] font-semibold text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="tvSoundFsLabel">Suara &amp; Layar Penuh</span>
+      </button>
+      <button type="button" onclick="skipTvNextPhase()" title="Pindah tayangan berikutnya" class="w-9 h-9 rounded-full tv-float-glass hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+      </button>
+      <button type="button" onclick="closeTvLobbyMode()" title="Keluar mode TV" class="px-3.5 py-2 rounded-full tv-float-glass hover:bg-[#B91C1C] text-[11px] font-semibold text-white transition-colors cursor-pointer">Keluar</button>
+    </div>
 
-      <!-- Widget Prakiraan Cuaca Yogyakarta 3 Hari (Sinkron Otomatis) -->
-      <div id="tvWeatherStrip" class="hidden xl:flex items-center gap-2"></div>
-
-      <!-- Jam WIB Kecil + Tanggal/Hari/Tahun + Kontrol -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="text-right pr-2 border-r border-white/15">
-          <p id="tvClockTime" class="font-heading text-xl lg:text-2xl font-bold tabular-nums text-white leading-none">00:00:00 WIB</p>
-          <p id="tvClockDate" class="text-[11px] lg:text-xs text-stone-300/90 mt-1">-</p>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="tvSoundFsBtn" onclick="toggleTvSoundAndFullscreen()" class="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <span id="tvSoundFsLabel">Suara &amp; Layar Penuh</span>
-          </button>
-          <button type="button" onclick="skipTvNextPhase()" title="Pindah tayangan berikutnya" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors cursor-pointer">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-          </button>
-          <button type="button" onclick="closeTvLobbyMode()" title="Keluar mode TV" class="px-3 py-2 rounded-full bg-white/10 hover:bg-ojk border border-white/15 text-[11px] font-semibold text-white transition-colors cursor-pointer">Keluar</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Strip Cuaca Khusus Layar Menengah (< xl) -->
-    <div id="tvWeatherStripCompact" class="xl:hidden px-5 py-2 border-b border-white/10 bg-black/25 flex items-center gap-2 overflow-x-auto shrink-0"></div>
-
-    <!-- Stage 1: Layar Jadwal Penggunaan Ruangan (Glassmorphism + Pergeseran Halus per Halaman) -->
-    <div id="tvScheduleStage" class="flex-1 p-5 lg:p-6 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
-      <!-- Kiri (8 kolom): Agenda Hari Ini & Beberapa Hari ke Depan -->
-      <div class="lg:col-span-8 tv-glass-panel rounded-3xl p-5 flex flex-col min-h-0">
-        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-white/10 shrink-0">
+    <!-- STAGE 1: LAYAR JADWAL RUANGAN (Frameless, 3 Warna Murni: Hitam · Putih · Merah OJK) -->
+    <div id="tvScheduleStage" class="w-full h-full flex flex-col px-6 lg:px-10 pt-6 pb-20 gap-5 overflow-hidden">
+      <!-- Top Bar 1 Baris Rapi (Tanpa Kotak Header Berat) -->
+      <div class="flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl shrink-0">
+            <img src="https://ik.imagekit.io/logojkdiy/ojk-indonesia-seeklogo.png?updatedAt=1754402028771" alt="OJK" class="h-6 w-auto object-contain">
+            <span class="w-px h-5 bg-zinc-200"></span>
+            <img src="./assets/simaru-standalone-email.png" alt="Simaru" class="h-6 w-6 object-contain">
+          </div>
           <div class="min-w-0">
-            <h3 class="font-heading font-bold text-base lg:text-lg text-white">Agenda Hari Ini dan Mendatang</h3>
-            <p id="tvAgendaRangeLabel" class="text-xs text-stone-300/80 mt-0.5">Menampilkan jadwal ruang rapat terjadwal</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="tvAgendaPageBadge" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tabular-nums text-white">Halaman 1 / 1</span>
+            <h2 id="tvHeaderTitle" class="text-lg lg:text-2xl font-bold tracking-tight text-white leading-tight truncate">Informasi Penggunaan Ruang Rapat</h2>
+            <p class="text-xs text-white/60 truncate">Kantor Otoritas Jasa Keuangan Daerah Istimewa Yogyakarta</p>
           </div>
         </div>
-        <div id="tvAgendaList" class="flex-1 mt-4 space-y-3 overflow-y-auto pr-1"></div>
+        <div class="text-right shrink-0">
+          <p id="tvClockTime" class="text-2xl lg:text-3xl font-bold tabular-nums text-white leading-none tracking-tight">00:00:00 WIB</p>
+          <p id="tvClockDate" class="text-xs text-white/65 mt-1">-</p>
+        </div>
       </div>
 
-      <!-- Kanan (4 kolom): Ketersediaan Seluruh Ruangan -->
-      <div class="lg:col-span-4 tv-glass-panel rounded-3xl p-5 flex flex-col min-h-0">
-        <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-white/10 shrink-0">
-          <div>
-            <h3 class="font-heading font-bold text-base lg:text-lg text-white">Status Ruangan</h3>
-            <p id="tvRoomSummaryCount" class="text-xs text-emerald-300 font-medium mt-0.5">Memeriksa ketersediaan...</p>
+      <!-- Konten Utama: Agenda (8 kolom) + Status Ruangan (4 kolom) -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
+        <div class="lg:col-span-8 tv-glass-panel rounded-3xl p-5 lg:p-6 flex flex-col min-h-0">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10 shrink-0">
+            <div class="min-w-0">
+              <h3 class="text-base lg:text-lg font-bold text-white">Agenda Hari Ini dan Mendatang</h3>
+              <p id="tvAgendaRangeLabel" class="text-xs text-white/55 mt-0.5">Jadwal penggunaan ruang rapat terjadwal</p>
+            </div>
+            <span id="tvAgendaPageBadge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold tabular-nums text-white/90 shrink-0">1 / 1</span>
           </div>
-          <span id="tvRoomPageBadge" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tabular-nums text-stone-200">1 / 1</span>
+          <div id="tvAgendaList" class="flex-1 mt-4 space-y-3 overflow-y-auto pr-1"></div>
         </div>
-        <div id="tvRoomsStatusList" class="flex-1 mt-4 space-y-2.5 overflow-y-auto pr-1"></div>
+
+        <div class="lg:col-span-4 tv-glass-panel rounded-3xl p-5 lg:p-6 flex flex-col min-h-0">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-white/10 shrink-0">
+            <div>
+              <h3 class="text-base lg:text-lg font-bold text-white">Status Ruangan</h3>
+              <p id="tvRoomSummaryCount" class="text-xs text-white/60 mt-0.5">Memeriksa ketersediaan...</p>
+            </div>
+            <span id="tvRoomPageBadge" class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-semibold tabular-nums text-white/85">1 / 1</span>
+          </div>
+          <div id="tvRoomsStatusList" class="flex-1 mt-4 space-y-2.5 overflow-y-auto pr-1"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Stage 2: Layar Tayangan Informasi Edukasi (YouTube Player Full-Bleed Glass Frame) -->
-    <div id="tvVideoStage" class="hidden flex-1 p-5 lg:p-6 flex flex-col gap-3 min-h-0">
-      <div class="flex items-center justify-between gap-3 px-1 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="tvVideoBadge" class="px-3 py-1 rounded-full bg-ojk text-white text-xs font-bold shrink-0">Edukasi 1 / 8</span>
-          <h3 id="tvVideoTitle" class="font-heading font-bold text-base lg:text-lg text-white truncate">Tayangan Informasi Edukasi</h3>
-        </div>
-        <button type="button" onclick="returnToTvScheduleNow()" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white cursor-pointer shrink-0">Kembali ke Jadwal</button>
-      </div>
-      <div class="flex-1 tv-glass-panel rounded-3xl overflow-hidden relative bg-black min-h-0">
-        <div id="tvYtPlayerMount" class="w-full h-full"></div>
-        <div id="tvVideoStatusHint" class="hidden absolute inset-0 flex items-center justify-center bg-black/70 text-sm text-stone-200">Memuat tayangan edukasi...</div>
+    <!-- STAGE 2: TAYANGAN VIDEO EDUKASI 100% FRAMELESS FULL-BLEED (Tanpa Header & Footer!) -->
+    <div id="tvVideoStage" class="hidden fixed inset-0 z-[85] bg-black">
+      <div id="tvYtPlayerMount" class="w-full h-full"></div>
+      <div id="tvVideoStatusHint" class="hidden absolute inset-0 flex items-center justify-center bg-black/80 text-sm font-medium text-white/80">Memuat tayangan edukasi...</div>
+    </div>
+
+    <!-- FLOATING MINI GLASS DOCK DI BAWAH (Bergantian Halus di Atas Jadwal & Video Frameless!) -->
+    <div id="tvFloatingBottomDock" class="fixed bottom-4 left-5 right-5 z-[92] flex items-end justify-between gap-3 pointer-events-none">
+      <!-- Panel Kaca Kecil Bergantian (Kiri-Bawah): Cuaca Jogja 3 Hari ↔ Jam & Tanggal ↔ Info Tayangan/Berikutnya -->
+      <div id="tvMiniGlassTicker" class="tv-float-glass rounded-2xl px-4 py-2.5 max-w-[78vw] lg:max-w-[740px] pointer-events-auto"></div>
+      <!-- Panel Kaca Kecil Jam/Status Ringkas (Kanan-Bawah) -->
+      <div id="tvMiniClockPill" class="tv-float-glass rounded-2xl px-4 py-2.5 text-right shrink-0 pointer-events-auto">
+        <p id="tvDockClock" class="text-sm font-bold tabular-nums text-white leading-none">00:00 WIB</p>
+        <p id="tvDockStatus" class="text-[10px] text-white/65 mt-1 tabular-nums">Rotasi otomatis</p>
       </div>
     </div>
 
-    <!-- Footer Bar: Progress Rotasi + Keterangan Pemesanan -->
-    <footer class="px-5 lg:px-7 py-2.5 tv-glass-panel border-t border-white/10 shrink-0 space-y-1.5">
-      <div class="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-        <div id="tvPhaseProgressBar" class="h-full bg-gradient-to-r from-[#C83B43] to-emerald-400 rounded-full transition-[width] duration-500" style="width:0%"></div>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] lg:text-xs text-stone-300/85">
-        <span id="tvNextPhaseLabel">Rotasi otomatis aktif</span>
-        <span id="tvLastSync" class="tabular-nums">Diperbarui: -</span>
-      </div>
-    </footer>
+    <!-- Garis Progress Tipis 2px Merah OJK di Tepi Paling Bawah (Frameless) -->
+    <div class="fixed bottom-0 left-0 right-0 z-[93] h-[2.5px] bg-white/10">
+      <div id="tvPhaseProgressBar" class="h-full bg-[#B91C1C] transition-[width] duration-500" style="width:0%"></div>
+    </div>
   </div>
 
   <!-- Area Cetak Laporan Resmi A4 -->
@@ -5079,12 +5089,12 @@
 
     function weatherMetaFromWmo(code) {
       const c = Number(code);
-      if (c === 0) return { label: 'Cerah', icon: '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' };
-      if (c === 1 || c === 2) return { label: 'Cerah Berawan', icon: '<svg class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41"/><circle cx="12" cy="10" r="3"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.7-1.2A3.5 3.5 0 0 0 7 19z"/></svg>' };
-      if (c === 3 || c === 45 || c === 48) return { label: c === 3 ? 'Berawan' : 'Berkabut', icon: '<svg class="w-4 h-4 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>' };
-      if ((c >= 51 && c <= 65) || (c >= 80 && c <= 82)) return { label: c >= 63 || c === 82 ? 'Hujan Lebat' : (c >= 61 || c === 81 ? 'Hujan Sedang' : 'Hujan Ringan'), icon: '<svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 13V17M8 13V17M12 15V19"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>' };
-      if (c >= 95) return { label: 'Hujan Petir', icon: '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"/><polyline points="13 11 9 17 15 17 11 23"/></svg>' };
-      return { label: 'Berawan', icon: '<svg class="w-4 h-4 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>' };
+      if (c === 0) return { label: 'Cerah', icon: '<svg class="w-4 h-4 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' };
+      if (c === 1 || c === 2) return { label: 'Cerah Berawan', icon: '<svg class="w-4 h-4 text-white/85 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41"/><circle cx="12" cy="10" r="3"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.7-1.2A3.5 3.5 0 0 0 7 19z"/></svg>' };
+      if (c === 3 || c === 45 || c === 48) return { label: c === 3 ? 'Berawan' : 'Berkabut', icon: '<svg class="w-4 h-4 text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>' };
+      if ((c >= 51 && c <= 65) || (c >= 80 && c <= 82)) return { label: c >= 63 || c === 82 ? 'Hujan Lebat' : (c >= 61 || c === 81 ? 'Hujan Sedang' : 'Hujan Ringan'), icon: '<svg class="w-4 h-4 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 13V17M8 13V17M12 15V19"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>' };
+      if (c >= 95) return { label: 'Hujan Petir', icon: '<svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"/><polyline points="13 11 9 17 15 17 11 23"/></svg>' };
+      return { label: 'Berawan', icon: '<svg class="w-4 h-4 text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>' };
     }
 
     async function fetchJogjaWeather3Days(force = false) {
@@ -5124,25 +5134,98 @@
       renderTvWeatherStrip();
     }
 
+    let tvDockTimer = null;
+    let tvDockIdx = 0;
+    let tvHudHideTimer = null;
+    let tvActiveVideoMeta = null;
+
+    function wakeTvHudControls() {
+      const hud = document.getElementById('tvHudControls');
+      if (!hud) return;
+      hud.classList.remove('hud-idle');
+      clearTimeout(tvHudHideTimer);
+      tvHudHideTimer = setTimeout(() => {
+        if (tvOverlayActive) hud.classList.add('hud-idle');
+      }, 4200);
+    }
+
     function renderTvWeatherStrip() {
-      const html = tvCachedWeather?.days?.length
-        ? `<span class="text-[10px] font-bold uppercase tracking-wider text-stone-300/80 pr-1 shrink-0">Cuaca Yogyakarta</span>` + tvCachedWeather.days.map((d) => {
-            const m = weatherMetaFromWmo(d.code);
-            const tempStr = d.nowTemp !== null ? `${d.nowTemp}°C` : `${d.min}–${d.max}°C`;
-            return `
-              <div class="px-3 py-1.5 rounded-2xl bg-white/8 border border-white/12 flex items-center gap-2 shrink-0">
-                ${m.icon}
-                <div class="leading-tight">
-                  <p class="text-[10px] text-stone-300/90 font-semibold">${escapeHtml(d.dayLabel)} · <span class="text-white tabular-nums">${tempStr}</span></p>
-                  <p class="text-[10px] text-stone-300/80">${escapeHtml(m.label)}</p>
-                </div>
-              </div>`;
-          }).join('')
-        : '<span class="text-[11px] text-stone-400">Memuat prakiraan cuaca Yogyakarta...</span>';
-      const elFull = document.getElementById('tvWeatherStrip');
-      const elCompact = document.getElementById('tvWeatherStripCompact');
-      if (elFull) elFull.innerHTML = html;
-      if (elCompact) elCompact.innerHTML = html;
+      renderTvMiniGlassTicker();
+    }
+
+    // Panel Kaca Kecil Bergantian di Bawah Layar (Cuaca 3 Hari ↔ Info Tayangan/Jadwal ↔ Tanggal & Status Ruangan)
+    function renderTvMiniGlassTicker() {
+      const el = document.getElementById('tvMiniGlassTicker');
+      if (!el) return;
+      const slides = [];
+
+      // Slide 0: Prakiraan Cuaca Yogyakarta 3 Hari (Monokrom Bersih)
+      if (tvCachedWeather?.days?.length) {
+        slides.push(`
+          <div class="tv-dock-enter flex items-center gap-3.5 overflow-x-auto">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-white shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B91C1C]"></span>Yogyakarta
+            </span>
+            <div class="flex items-center gap-3.5 divide-x divide-white/15">
+              ${tvCachedWeather.days.map((d, i) => {
+                const m = weatherMetaFromWmo(d.code);
+                const tempStr = d.nowTemp !== null ? `${d.nowTemp}°C` : `${d.min}–${d.max}°C`;
+                return `
+                  <div class="${i > 0 ? 'pl-3.5' : ''} flex items-center gap-2 shrink-0">
+                    ${m.icon}
+                    <div class="leading-tight">
+                      <p class="text-[11px] font-semibold text-white tabular-nums">${escapeHtml(d.dayLabel)} · ${tempStr}</p>
+                      <p class="text-[10px] text-white/60">${escapeHtml(m.label)}</p>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`);
+      }
+
+      // Slide 1: Info Tayangan Aktif / Berikutnya
+      if (tvModePhase === 'video' && tvActiveVideoMeta) {
+        slides.push(`
+          <div class="tv-dock-enter flex items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold shrink-0">Edukasi ${tvActiveVideoMeta.num}/${tvActiveVideoMeta.total}</span>
+            <div class="min-w-0 leading-tight">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(tvActiveVideoMeta.judul)}</p>
+              <p class="text-[10px] text-white/60 truncate">Kantor OJK DIY · Otomatis kembali ke Jadwal Ruangan setelah tayangan selesai</p>
+            </div>
+          </div>`);
+      } else {
+        const activeVideos = getActiveTvVideos();
+        const nextVid = activeVideos.length ? activeVideos[tvVideoCursor % activeVideos.length] : null;
+        slides.push(`
+          <div class="tv-dock-enter flex items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold shrink-0">Simaru OJK DIY</span>
+            <div class="min-w-0 leading-tight">
+              <p class="text-xs font-semibold text-white truncate">${nextVid ? 'Tayangan berikutnya: ' + escapeHtml(nextVid.judul) : 'Layar Informasi Penggunaan Ruang Rapat'}</p>
+              <p class="text-[10px] text-white/60 truncate">Pemesanan ruangan melalui aplikasi Simaru OJK DIY</p>
+            </div>
+          </div>`);
+      }
+
+      // Slide 2 (Khusus saat Video Fullscreen): Ringkasan Tanggal & Ketersediaan Ruangan
+      if (tvModePhase === 'video') {
+        const { events, rooms } = getTvScheduleData();
+        const availCount = rooms.filter((r) => !getRoomLiveStatus(r).isBusyNow).length;
+        const dateStr = new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        slides.push(`
+          <div class="tv-dock-enter flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-white shrink-0"></span>
+            <div class="min-w-0 leading-tight">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(dateStr)}</p>
+              <p class="text-[10px] text-white/65 truncate">${availCount} dari ${rooms.length} ruang tersedia saat ini · ${events.length} agenda mendatang</p>
+            </div>
+          </div>`);
+      }
+
+      if (!slides.length) {
+        el.innerHTML = '<p class="text-xs text-white/70">Kantor OJK Daerah Istimewa Yogyakarta</p>';
+        return;
+      }
+      el.innerHTML = slides[tvDockIdx % slides.length];
     }
 
     function ensureYoutubeIframeApi() {
@@ -5225,8 +5308,8 @@
       if (!aPage.length) {
         agendaWrap.innerHTML = `
           <div class="tv-slide-enter tv-glass-card rounded-2xl p-10 text-center space-y-2 my-auto">
-            <p class="font-heading text-xl font-bold text-white">Belum ada agenda rapat terjadwal</p>
-            <p class="text-sm text-stone-300">Seluruh ruang rapat publik OJK DIY tersedia untuk pemesanan melalui aplikasi Simaru.</p>
+            <p class="text-lg font-bold text-white">Belum ada agenda rapat terjadwal</p>
+            <p class="text-sm text-white/60">Seluruh ruang rapat publik OJK DIY tersedia untuk digunakan.</p>
           </div>`;
       } else {
         agendaWrap.innerHTML = `<div class="tv-slide-enter space-y-3">${aPage.map((e) => {
@@ -5236,22 +5319,22 @@
           const isDone = isToday && js <= nowHm;
           const dateLabel = isToday ? 'Hari Ini' : (e.tanggal_mulai === tomorrowIso ? 'Besok' : formatIdDate(e.tanggal_mulai));
           const statusBadge = isLive
-            ? '<span class="px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-xs font-semibold">Sedang Berlangsung</span>'
-            : (isDone ? '<span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-stone-300 text-xs font-semibold">Selesai</span>'
-              : (e.status === 'menunggu' ? '<span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Menunggu Persetujuan</span>'
-                : (e.status === 'penjadwalan_ulang' ? '<span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">Penjadwalan Ulang</span>'
-                  : '<span class="px-3 py-1 rounded-full bg-white/12 border border-white/20 text-white text-xs font-semibold">Terjadwal</span>')));
+            ? '<span class="px-3 py-1 rounded-full bg-[#B91C1C] text-white text-xs font-semibold inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Berlangsung</span>'
+            : (isDone ? '<span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white/45 text-xs font-semibold">Selesai</span>'
+              : (e.status === 'menunggu' ? '<span class="px-3 py-1 rounded-full bg-white/8 border border-white/25 text-white/85 text-xs font-semibold">Menunggu</span>'
+                : (e.status === 'penjadwalan_ulang' ? '<span class="px-3 py-1 rounded-full bg-white/8 border border-white/25 text-white/85 text-xs font-semibold">Jadwal Ulang</span>'
+                  : '<span class="px-3 py-1 rounded-full bg-white text-[#09090B] text-xs font-bold">Terjadwal</span>')));
           return `
-            <div class="${isLive ? 'tv-glass-card-live' : 'tv-glass-card'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="${isLive ? 'tv-glass-card-live' : 'tv-glass-card'} rounded-2xl p-4 lg:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full ${isToday ? 'bg-ojk text-white' : 'bg-white/12 text-stone-200'} text-[11px] font-semibold">${escapeHtml(dateLabel)}</span>
-                  <span class="font-heading text-sm lg:text-base font-bold text-amber-300 tabular-nums">${jm} – ${js} WIB</span>
-                  <span class="text-white/30">•</span>
-                  <span class="text-xs lg:text-sm font-semibold text-white">${escapeHtml(e.nama_ruangan)}${e.model_penataan && e.model_penataan !== 'Standar' ? ' (' + escapeHtml(e.model_penataan) + ')' : ''}</span>
+                  <span class="px-2.5 py-0.5 rounded-full ${isToday ? 'bg-[#B91C1C] text-white' : 'bg-white/10 text-white/80'} text-[11px] font-semibold">${escapeHtml(dateLabel)}</span>
+                  <span class="text-sm lg:text-base font-bold text-white tabular-nums">${jm} – ${js} WIB</span>
+                  <span class="text-white/25">·</span>
+                  <span class="text-xs lg:text-sm font-semibold text-white/85">${escapeHtml(e.nama_ruangan)}${e.model_penataan && e.model_penataan !== 'Standar' ? ' (' + escapeHtml(e.model_penataan) + ')' : ''}</span>
                 </div>
-                <p class="font-heading text-base lg:text-lg font-bold text-white leading-snug">${escapeHtml(e.keterangan_kegiatan)}</p>
-                <p class="text-xs text-stone-300/90">PIC: <span class="text-white font-medium">${escapeHtml(e.nama_pic || '-')}</span>${e.nama_unit ? ' · ' + escapeHtml(e.nama_unit) : ''}</p>
+                <p class="text-base lg:text-lg font-bold text-white leading-snug">${escapeHtml(e.keterangan_kegiatan)}</p>
+                <p class="text-xs text-white/60">PIC: <span class="text-white/90 font-medium">${escapeHtml(e.nama_pic || '-')}</span>${e.nama_unit ? ' · ' + escapeHtml(e.nama_unit) : ''}</p>
               </div>
               <div class="shrink-0">${statusBadge}</div>
             </div>`;
@@ -5263,15 +5346,12 @@
         return `
           <div class="tv-glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <p class="font-heading font-bold text-sm text-white truncate">${escapeHtml(r.nama)}</p>
-              <p class="text-[11px] text-stone-300/85 truncate mt-0.5">${escapeHtml(r.kapasitas_teks)} · ${escapeHtml(live.summaryText)}</p>
+              <p class="font-bold text-sm text-white truncate">${escapeHtml(r.nama)}</p>
+              <p class="text-[11px] text-white/60 truncate mt-0.5">${escapeHtml(r.kapasitas_teks)} · ${escapeHtml(live.summaryText)}</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${live.isBusyNow ? 'bg-ojk/40 border border-ojk/70 text-red-100' : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-200'}">${live.isBusyNow ? 'Dipakai' : 'Tersedia'}</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${live.isBusyNow ? 'bg-[#B91C1C] text-white' : 'bg-white/10 border border-white/15 text-white'}">${live.isBusyNow ? 'Dipakai' : 'Tersedia'}</span>
           </div>`;
       }).join('')}</div>`;
-
-      const syncEl = document.getElementById('tvLastSync');
-      if (syncEl) syncEl.textContent = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }) + ' WIB';
     }
 
     function startTvSchedulePhase() {
@@ -5292,7 +5372,9 @@
       tvScheduleTotalSec = Math.max(minSec, totalPages * pageSec);
       tvScheduleElapsed = 0;
       tvCurrentPageIdx = 0;
+      tvActiveVideoMeta = null;
       renderTvSchedulePage(0);
+      renderTvMiniGlassTicker();
 
       clearInterval(tvPhaseTickTimer);
       tvPhaseTickTimer = setInterval(() => {
@@ -5310,14 +5392,9 @@
 
         const activeVideos = getActiveTvVideos();
         const rem = Math.max(0, tvScheduleTotalSec - tvScheduleElapsed);
-        const nextLbl = document.getElementById('tvNextPhaseLabel');
-        if (nextLbl) {
-          if (activeVideos.length) {
-            const nextVid = activeVideos[tvVideoCursor % activeVideos.length];
-            nextLbl.textContent = `Berikutnya: ${nextVid.judul} (${rem} detik)`;
-          } else {
-            nextLbl.textContent = `Pembaruan halaman otomatis (${rem} detik)`;
-          }
+        const dockSt = document.getElementById('tvDockStatus');
+        if (dockSt) {
+          dockSt.textContent = activeVideos.length ? `Edukasi dalam ${rem} dtk` : `Halaman dalam ${rem} dtk`;
         }
 
         if (tvScheduleElapsed >= tvScheduleTotalSec) {
@@ -5337,20 +5414,17 @@
       if (!activeVideos.length) { startTvSchedulePhase(); return; }
       const item = activeVideos[videoIdx % activeVideos.length];
       tvModePhase = 'video';
+      tvActiveVideoMeta = { num: (videoIdx % activeVideos.length) + 1, total: activeVideos.length, judul: item.judul };
       clearInterval(tvPhaseTickTimer);
 
       document.getElementById('tvScheduleStage')?.classList.add('hidden');
       document.getElementById('tvVideoStage')?.classList.remove('hidden');
-      const hTitle = document.getElementById('tvHeaderTitle');
-      if (hTitle) hTitle.textContent = 'Tayangan Informasi Edukasi OJK DIY';
-      const vBadge = document.getElementById('tvVideoBadge');
-      if (vBadge) vBadge.textContent = `Edukasi ${(videoIdx % activeVideos.length) + 1} / ${activeVideos.length}`;
-      const vTitle = document.getElementById('tvVideoTitle');
-      if (vTitle) vTitle.textContent = item.judul;
-      const nextLbl = document.getElementById('tvNextPhaseLabel');
-      if (nextLbl) nextLbl.textContent = 'Setelah tayangan selesai, layar otomatis kembali ke Jadwal Ruang Rapat';
+      const dockSt = document.getElementById('tvDockStatus');
+      if (dockSt) dockSt.textContent = `Edukasi ${tvActiveVideoMeta.num}/${tvActiveVideoMeta.total}`;
       const bar = document.getElementById('tvPhaseProgressBar');
       if (bar) bar.style.width = '100%';
+      tvDockIdx = 1;
+      renderTvMiniGlassTicker();
 
       const hint = document.getElementById('tvVideoStatusHint');
       if (hint) hint.classList.remove('hidden');
@@ -5453,16 +5527,31 @@
 
       const tick = () => {
         const now = new Date();
+        const fullTime = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }).replace(/\./g, ':') + ' WIB';
+        const shortClock = fullTime.slice(0, 5) + ' WIB';
+        const dateStr = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         const tEl = document.getElementById('tvClockTime');
         const dEl = document.getElementById('tvClockDate');
-        if (tEl) tEl.textContent = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }) + ' WIB';
-        if (dEl) dEl.textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const dcEl = document.getElementById('tvDockClock');
+        if (tEl) tEl.textContent = fullTime;
+        if (dEl) dEl.textContent = dateStr;
+        if (dcEl) dcEl.textContent = shortClock;
       };
       tick();
+      wakeTvHudControls();
+      ov.onmousemove = wakeTvHudControls;
+      ov.ontouchstart = wakeTvHudControls;
+
       clearInterval(tvClockTimer);
       clearInterval(tvRefreshTimer);
       clearInterval(tvWeatherTimer);
+      clearInterval(tvDockTimer);
       tvClockTimer = setInterval(tick, 1000);
+      tvDockTimer = setInterval(() => {
+        if (!tvOverlayActive) return;
+        tvDockIdx += 1;
+        renderTvMiniGlassTicker();
+      }, 8000);
       tvRefreshTimer = setInterval(async () => {
         if (!tvOverlayActive) return;
         await refreshAllData(false);
@@ -5477,12 +5566,14 @@
     function closeTvLobbyMode() {
       tvOverlayActive = false;
       const ov = document.getElementById('tvKioskOverlay');
-      if (ov) ov.classList.add('hidden');
+      if (ov) { ov.classList.add('hidden'); ov.onmousemove = null; ov.ontouchstart = null; }
       document.body.style.overflow = '';
       clearInterval(tvClockTimer);
       clearInterval(tvRefreshTimer);
       clearInterval(tvWeatherTimer);
       clearInterval(tvPhaseTickTimer);
+      clearInterval(tvDockTimer);
+      clearTimeout(tvHudHideTimer);
       if (tvYtPlayer && tvYtPlayer.stopVideo) {
         try { tvYtPlayer.stopVideo(); } catch (_) {}
       }
