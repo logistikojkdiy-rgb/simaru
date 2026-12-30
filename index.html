@@ -331,25 +331,28 @@
       transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
     .room-filter-chip.active {
-      background-color: #1E1918;
-      color: #FFFFFF;
-      border-color: #1E1918;
+      background-color: #1E1918 !important;
+      color: #FFFFFF !important;
+      border-color: #1E1918 !important;
+    }
+    .room-filter-chip.active:hover {
+      color: #FFFFFF !important;
     }
     .layout-pill-btn {
       transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
     .layout-pill-btn.active {
-      background-color: #1E1918;
-      color: #FFFFFF;
-      border-color: #1E1918;
+      background-color: #1E1918 !important;
+      color: #FFFFFF !important;
+      border-color: #1E1918 !important;
     }
     .week-day-pill {
       transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
     .week-day-pill.active {
-      background-color: #1E1918;
-      color: #FFFFFF;
-      border-color: #1E1918;
+      background-color: #1E1918 !important;
+      color: #FFFFFF !important;
+      border-color: #1E1918 !important;
       box-shadow: 0 8px 18px -8px rgba(30, 25, 24, 0.48);
     }
 
@@ -859,171 +862,185 @@
     </section>
 
     <!-- VIEW 3: FORMULIR PENGAJUAN 4 LANGKAH -->
-    <section id="view-ajukan" class="app-view hidden">
-      <div id="bookingAuthGate" class="hidden max-w-lg mx-auto bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-ojk-soft text-ojk mx-auto flex items-center justify-center mb-4">
+    <!-- VIEW 3: FORMULIR PENGAJUAN 4 LANGKAH (Warm Ivory App-Native v8.5) -->
+    <section id="view-ajukan" class="app-view hidden space-y-5">
+      <div id="bookingAuthGate" class="hidden max-w-lg mx-auto editorial-card rounded-3xl p-7 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-ojk-soft text-ojk mx-auto flex items-center justify-center mb-4">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
         <h2 class="font-heading text-xl font-bold text-ink">Masuk terlebih dahulu untuk mengajukan</h2>
-        <p class="text-sm text-ink-muted mt-2">Gunakan email kantor <strong>@ojk.go.id</strong> atau email terdaftar Anda. Tidak perlu kata sandi, kode verifikasi dikirim langsung ke email.</p>
-        <button type="button" onclick="openLoginModal()" class="mt-5 w-full sm:w-auto px-6 py-3 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[46px]">Masuk dengan email</button>
+        <p class="text-sm text-ink-muted mt-2 leading-relaxed">Gunakan email kantor <strong>@ojk.go.id</strong> atau email terdaftar Anda untuk mengajukan peminjaman ruangan.</p>
+        <button type="button" onclick="openLoginModal()" class="mt-5 w-full sm:w-auto px-6 py-3 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[46px] cursor-pointer">Masuk dengan email</button>
       </div>
 
-      <div id="bookingWizardWrap" class="max-w-4xl mx-auto bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-        <!-- Stepper -->
-        <div class="px-5 py-4 bg-zinc-50 border-b border-zinc-200">
-          <div class="grid grid-cols-4 gap-2 text-center sm:text-left">
-            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="1">
-              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-ojk text-white shrink-0">1</span>
-              <span class="text-xs font-semibold text-ink">Data PIC</span>
-            </div>
-            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="2">
-              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0">2</span>
-              <span class="text-xs font-medium text-ink-muted">Waktu</span>
-            </div>
-            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="3">
-              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0">3</span>
-              <span class="text-xs font-medium text-ink-muted">Ruangan</span>
-            </div>
-            <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="4">
-              <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0">4</span>
-              <span class="text-xs font-medium text-ink-muted">Konfirmasi</span>
-            </div>
+      <div id="bookingWizardWrap" class="max-w-4xl mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pt-1">
+          <div>
+            <p class="text-xs font-semibold text-ojk">Formulir peminjaman</p>
+            <h2 class="font-heading text-2xl sm:text-[28px] font-extrabold text-ink tracking-tight leading-tight">Ajukan ruang rapat</h2>
           </div>
+          <p class="text-xs text-ink-muted">4 langkah ringkas • Pemeriksaan jadwal otomatis</p>
         </div>
 
-        <form id="bookingForm" class="p-5 sm:p-7 space-y-6" novalidate>
-          <!-- Step 1 -->
-          <div class="wizard-step space-y-4" data-step="1">
-            <div>
-              <h3 class="font-heading text-lg font-bold text-ink">Informasi penanggung jawab</h3>
-              <p class="text-sm text-ink-muted">Pastikan nomor WhatsApp aktif untuk menerima status persetujuan.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="fNamaPic" class="block text-sm font-semibold text-ink mb-1.5">Nama PIC acara <span class="text-ojk">*</span></label>
-                <input id="fNamaPic" type="text" required placeholder="Nama lengkap penanggung jawab" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+        <div class="editorial-card rounded-3xl overflow-hidden">
+          <!-- Stepper Modern + Progress Rail -->
+          <div class="px-5 py-4 bg-stone-50/80 border-b border-stone-200/70 space-y-3">
+            <div class="grid grid-cols-4 gap-2 text-center sm:text-left">
+              <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="1">
+                <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[#1E1918] text-white shrink-0">1</span>
+                <span class="text-xs font-semibold text-ink">Data PIC</span>
               </div>
-              <div>
-                <label for="fUnit" class="block text-sm font-semibold text-ink mb-1.5">Unit kerja / departemen <span class="text-ojk">*</span></label>
-                <select id="fUnit" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]"></select>
+              <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="2">
+                <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-stone-200 text-ink-muted shrink-0">2</span>
+                <span class="text-xs font-medium text-ink-muted">Waktu</span>
               </div>
-              <div>
-                <label for="fEmail" class="block text-sm font-semibold text-ink mb-1.5">Email peminjam <span class="text-ojk">*</span></label>
-                <input id="fEmail" type="email" required placeholder="nama@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px] bg-zinc-50">
+              <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="3">
+                <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-stone-200 text-ink-muted shrink-0">3</span>
+                <span class="text-xs font-medium text-ink-muted">Ruangan</span>
               </div>
-              <div>
-                <label for="fTelepon" class="block text-sm font-semibold text-ink mb-1.5">Nomor WhatsApp <span class="text-ojk">*</span></label>
-                <input id="fTelepon" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
+              <div class="step-pill flex flex-col sm:flex-row items-center gap-2" data-step="4">
+                <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-stone-200 text-ink-muted shrink-0">4</span>
+                <span class="text-xs font-medium text-ink-muted">Konfirmasi</span>
               </div>
             </div>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="wizard-step hidden space-y-4" data-step="2">
-            <div>
-              <h3 class="font-heading text-lg font-bold text-ink">Detail waktu dan kegiatan</h3>
-              <p class="text-sm text-ink-muted">Semua waktu menggunakan zona Waktu Indonesia Barat (WIB).</p>
-            </div>
-            <div id="quickCloneWrap" class="hidden p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col sm:flex-row sm:items-center gap-2">
-              <div class="flex items-center gap-2 text-xs font-semibold text-ink shrink-0">
-                <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <span>Salin cepat pengajuan lalu:</span>
-              </div>
-              <select id="quickCloneSelect" onchange="applyQuickClone(this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs min-h-[36px]">
-                <option value="">-- Pilih riwayat kegiatan untuk isi otomatis --</option>
-              </select>
-            </div>
-            <div>
-              <label for="fKeterangan" class="block text-sm font-semibold text-ink mb-1.5">Nama / keterangan kegiatan <span class="text-ojk">*</span></label>
-              <textarea id="fKeterangan" rows="3" required placeholder="Contoh: Rapat Koordinasi Pengawasan LJK Triwulan I" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold text-ink-muted inline-flex items-center gap-1">
-                <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                Preset jam cepat:
-              </span>
-              <button type="button" onclick="applyTimePreset('08:30','12:00')" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white hover:bg-ojk-soft hover:border-ojk-border text-xs font-semibold text-ink">Pagi (08:30–12:00)</button>
-              <button type="button" onclick="applyTimePreset('13:00','16:30')" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white hover:bg-ojk-soft hover:border-ojk-border text-xs font-semibold text-ink">Siang (13:00–16:30)</button>
-              <button type="button" onclick="applyTimePreset('08:30','16:30')" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white hover:bg-ojk-soft hover:border-ojk-border text-xs font-semibold text-ink">Seharian (08:30–16:30)</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="fTglMulai" class="block text-sm font-semibold text-ink mb-1.5">Tanggal mulai <span class="text-ojk">*</span></label>
-                <input id="fTglMulai" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div>
-                <label for="fTglSelesai" class="block text-sm font-semibold text-ink mb-1.5">Tanggal selesai <span class="text-ojk">*</span></label>
-                <input id="fTglSelesai" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div>
-                <label for="fJamMulai" class="block text-sm font-semibold text-ink mb-1.5">Jam mulai (WIB) <span class="text-ojk">*</span></label>
-                <input id="fJamMulai" type="time" required value="09:00" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div>
-                <label for="fJamSelesai" class="block text-sm font-semibold text-ink mb-1.5">Jam selesai (WIB) <span class="text-ojk">*</span></label>
-                <input id="fJamSelesai" type="time" required value="11:30" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
+            <div class="h-1.5 w-full rounded-full bg-stone-200/80 overflow-hidden">
+              <div id="wizardProgressBar" class="h-full bg-[#1E1918] rounded-full transition-[width] duration-300" style="width:25%"></div>
             </div>
           </div>
 
-          <!-- Step 3 -->
-          <div class="wizard-step hidden space-y-4" data-step="3">
-            <div>
-              <h3 class="font-heading text-lg font-bold text-ink">Pilih ruangan dan kelengkapan</h3>
-              <p class="text-sm text-ink-muted">Sistem memeriksa otomatis apakah ada jadwal bersamaan pada waktu yang dipilih.</p>
-            </div>
-            <div>
-              <label for="fRuangan" class="block text-sm font-semibold text-ink mb-1.5">Ruangan <span class="text-ojk">*</span></label>
-              <select id="fRuangan" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]"></select>
-            </div>
-
-            <!-- Panel Hasil Pemeriksaan Jadwal Bersamaan -->
-            <div id="availabilityBox" class="hidden rounded-xl p-4 border text-sm"></div>
-
-            <!-- Opsi Penataan & Kelengkapan Dinamis per Ruangan -->
-            <div id="ballroomOptions" class="hidden space-y-4 p-4 rounded-xl bg-zinc-50 border border-zinc-200">
-              <div id="roomLayoutSection" class="space-y-3">
+          <form id="bookingForm" class="p-5 sm:p-7 space-y-6" novalidate>
+            <!-- Step 1 -->
+            <div class="wizard-step space-y-4" data-step="1">
+              <div>
+                <h3 class="font-heading text-lg font-bold text-ink">Informasi penanggung jawab</h3>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Pastikan nomor WhatsApp aktif untuk menerima notifikasi persetujuan otomatis.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <h4 id="roomLayoutHeading" class="font-heading font-bold text-sm text-ojk">Model penataan ruang</h4>
-                  <p class="text-xs text-ink-muted mt-0.5">Pilih bentuk penataan kursi sesuai perkiraan jumlah peserta.</p>
+                  <label for="fNamaPic" class="block text-xs font-semibold text-ink-muted mb-1.5">Nama PIC acara <span class="text-ojk">*</span></label>
+                  <input id="fNamaPic" type="text" required placeholder="Nama lengkap penanggung jawab" class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[46px] shadow-sm">
                 </div>
-                <div id="ballroomLayoutCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                <div>
+                  <label for="fUnit" class="block text-xs font-semibold text-ink-muted mb-1.5">Unit kerja / departemen <span class="text-ojk">*</span></label>
+                  <select id="fUnit" required class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm bg-white min-h-[46px] shadow-sm"></select>
+                </div>
+                <div>
+                  <label for="fEmail" class="block text-xs font-semibold text-ink-muted mb-1.5">Email peminjam <span class="text-ojk">*</span></label>
+                  <input id="fEmail" type="email" required placeholder="nama@ojk.go.id" class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm min-h-[46px] bg-stone-50/90">
+                </div>
+                <div>
+                  <label for="fTelepon" class="block text-xs font-semibold text-ink-muted mb-1.5">Nomor WhatsApp <span class="text-ojk">*</span></label>
+                  <input id="fTelepon" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[46px] shadow-sm">
+                </div>
               </div>
-              <input type="hidden" id="fPenataan" value="Standar">
+            </div>
 
-              <div id="roomEquipSection">
-                <p id="roomEquipHeading" class="text-sm font-semibold text-ink mb-2">Kelengkapan penunjang</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="equipmentCheckboxes"></div>
+            <!-- Step 2 -->
+            <div class="wizard-step hidden space-y-4" data-step="2">
+              <div>
+                <h3 class="font-heading text-lg font-bold text-ink">Detail waktu dan kegiatan</h3>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Semua waktu menggunakan zona Waktu Indonesia Barat (WIB).</p>
+              </div>
+              <div id="quickCloneWrap" class="hidden p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div class="flex items-center gap-2 text-xs font-semibold text-ink shrink-0">
+                  <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Salin cepat pengajuan lalu:</span>
+                </div>
+                <select id="quickCloneSelect" onchange="applyQuickClone(this.value)" class="flex-1 px-3.5 py-2 rounded-full border border-stone-200 bg-white text-xs min-h-[38px]">
+                  <option value="">-- Pilih riwayat kegiatan untuk isi otomatis --</option>
+                </select>
+              </div>
+              <div>
+                <label for="fKeterangan" class="block text-xs font-semibold text-ink-muted mb-1.5">Nama / keterangan kegiatan <span class="text-ojk">*</span></label>
+                <textarea id="fKeterangan" rows="3" required placeholder="Contoh: Rapat Koordinasi Pengawasan LJK Triwulan I" class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-white text-sm shadow-sm"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-ink-muted inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  Preset jam:
+                </span>
+                <button type="button" onclick="applyTimePreset('08:30','12:00')" class="px-3.5 py-1.5 rounded-full border border-stone-200 bg-white hover:bg-[#1E1918] hover:text-white transition-colors text-xs font-semibold text-ink cursor-pointer">Pagi (08:30–12:00)</button>
+                <button type="button" onclick="applyTimePreset('13:00','16:30')" class="px-3.5 py-1.5 rounded-full border border-stone-200 bg-white hover:bg-[#1E1918] hover:text-white transition-colors text-xs font-semibold text-ink cursor-pointer">Siang (13:00–16:30)</button>
+                <button type="button" onclick="applyTimePreset('08:30','16:30')" class="px-3.5 py-1.5 rounded-full border border-stone-200 bg-white hover:bg-[#1E1918] hover:text-white transition-colors text-xs font-semibold text-ink cursor-pointer">Seharian (08:30–16:30)</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="fTglMulai" class="block text-xs font-semibold text-ink-muted mb-1.5">Tanggal mulai <span class="text-ojk">*</span></label>
+                  <input id="fTglMulai" type="date" required class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[46px] shadow-sm">
+                </div>
+                <div>
+                  <label for="fTglSelesai" class="block text-xs font-semibold text-ink-muted mb-1.5">Tanggal selesai <span class="text-ojk">*</span></label>
+                  <input id="fTglSelesai" type="date" required class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[46px] shadow-sm">
+                </div>
+                <div>
+                  <label for="fJamMulai" class="block text-xs font-semibold text-ink-muted mb-1.5">Jam mulai (WIB) <span class="text-ojk">*</span></label>
+                  <input id="fJamMulai" type="time" required value="09:00" class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[46px] shadow-sm">
+                </div>
+                <div>
+                  <label for="fJamSelesai" class="block text-xs font-semibold text-ink-muted mb-1.5">Jam selesai (WIB) <span class="text-ojk">*</span></label>
+                  <input id="fJamSelesai" type="time" required value="11:30" class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[46px] shadow-sm">
+                </div>
               </div>
             </div>
 
-            <div>
-              <label for="fCatatan" class="block text-sm font-semibold text-ink mb-1.5">Catatan tambahan (opsional)</label>
-              <textarea id="fCatatan" rows="2" placeholder="Contoh: Butuh 2 mikrofon tambahan atau monitor bahan tayang" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>
-            </div>
-          </div>
+            <!-- Step 3 -->
+            <div class="wizard-step hidden space-y-4" data-step="3">
+              <div>
+                <h3 class="font-heading text-lg font-bold text-ink">Pilih ruangan dan kelengkapan</h3>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Sistem memeriksa otomatis apakah ada jadwal bersamaan pada waktu yang dipilih.</p>
+              </div>
+              <div>
+                <label for="fRuangan" class="block text-xs font-semibold text-ink-muted mb-1.5">Ruangan <span class="text-ojk">*</span></label>
+                <select id="fRuangan" required class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 text-sm bg-white min-h-[46px] shadow-sm"></select>
+              </div>
 
-          <!-- Step 4 -->
-          <div class="wizard-step hidden space-y-4" data-step="4">
-            <div>
-              <h3 class="font-heading text-lg font-bold text-ink">Konfirmasi pengajuan</h3>
-              <p class="text-sm text-ink-muted">Periksa kembali seluruh rincian sebelum mengirimkan permohonan ke Tim Logistik.</p>
-            </div>
-            <div id="summaryCard" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer">
-              <input id="fAgreement" type="checkbox" class="mt-0.5 w-5 h-5 accent-[#8B1E24] rounded">
-              <span class="text-sm text-ink">Saya menyatakan seluruh data kegiatan yang diisi sudah benar dan siap mematuhi tata tertib penggunaan ruang rapat OJK DIY.</span>
-            </label>
-          </div>
+              <!-- Panel Hasil Pemeriksaan Jadwal Bersamaan -->
+              <div id="availabilityBox" class="hidden rounded-2xl p-4 border text-sm"></div>
 
-          <!-- Navigasi Wizard -->
-          <div class="pt-4 border-t border-zinc-200 flex items-center justify-between gap-3">
-            <button type="button" id="btnWizPrev" onclick="stepWizard(-1)" class="hidden px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-semibold text-ink hover:bg-zinc-50 min-h-[44px]">Kembali</button>
-            <button type="button" id="btnWizNext" onclick="stepWizard(1)" class="ml-auto px-5 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Berikutnya</button>
-            <button type="submit" id="btnWizSubmit" class="hidden ml-auto px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:opacity-50 min-h-[44px]">Kirim pengajuan</button>
-          </div>
-        </form>
+              <!-- Opsi Penataan & Kelengkapan Dinamis per Ruangan -->
+              <div id="ballroomOptions" class="hidden space-y-4 p-4 rounded-2xl bg-stone-50/90 border border-stone-200/80">
+                <div id="roomLayoutSection" class="space-y-3">
+                  <div>
+                    <h4 id="roomLayoutHeading" class="font-heading font-bold text-sm text-ojk">Model penataan ruang</h4>
+                    <p class="text-xs text-ink-muted mt-0.5">Pilih bentuk penataan kursi sesuai perkiraan jumlah peserta.</p>
+                  </div>
+                  <div id="ballroomLayoutCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                </div>
+                <input type="hidden" id="fPenataan" value="Standar">
+
+                <div id="roomEquipSection">
+                  <p id="roomEquipHeading" class="text-sm font-semibold text-ink mb-2">Kelengkapan penunjang</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="equipmentCheckboxes"></div>
+                </div>
+              </div>
+
+              <div>
+                <label for="fCatatan" class="block text-xs font-semibold text-ink-muted mb-1.5">Catatan tambahan (opsional)</label>
+                <textarea id="fCatatan" rows="2" placeholder="Contoh: Butuh 2 mikrofon tambahan atau monitor bahan tayang" class="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-white text-sm shadow-sm"></textarea>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="wizard-step hidden space-y-4" data-step="4">
+              <div>
+                <h3 class="font-heading text-lg font-bold text-ink">Konfirmasi pengajuan</h3>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Periksa kembali seluruh rincian sebelum mengirimkan permohonan ke Tim Logistik.</p>
+              </div>
+              <div id="summaryCard" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+              <label class="flex items-start gap-3 p-4 rounded-2xl border border-stone-200 bg-stone-50/80 cursor-pointer">
+                <input id="fAgreement" type="checkbox" class="mt-0.5 w-5 h-5 accent-[#8B1E24] rounded">
+                <span class="text-xs sm:text-sm text-ink leading-relaxed">Saya menyatakan seluruh data kegiatan yang diisi sudah benar dan siap mematuhi tata tertib penggunaan ruang rapat OJK DIY.</span>
+              </label>
+            </div>
+
+            <!-- Navigasi Wizard -->
+            <div class="pt-4 border-t border-stone-200/70 flex items-center justify-between gap-3">
+              <button type="button" id="btnWizPrev" onclick="stepWizard(-1)" class="hidden px-5 py-2.5 rounded-full border border-stone-300 bg-white text-sm font-semibold text-ink hover:bg-stone-50 min-h-[46px] cursor-pointer">Kembali</button>
+              <button type="button" id="btnWizNext" onclick="stepWizard(1)" class="ml-auto px-6 py-2.5 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[46px] cursor-pointer shadow-sm">Berikutnya</button>
+              <button type="submit" id="btnWizSubmit" class="hidden ml-auto px-6 py-2.5 rounded-full bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark disabled:opacity-50 min-h-[46px] cursor-pointer shadow-md">Kirim pengajuan</button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -1091,79 +1108,81 @@
     </section>
 
     <!-- VIEW 5: PANEL ADMIN LOGISTIK -->
+    <!-- VIEW 5: PANEL ADMIN LOGISTIK (Selaras Tema Warm Ivory v8.5 + Tabel Tegas) -->
     <section id="view-admin" class="app-view hidden space-y-5">
-      <div class="bg-white border border-zinc-300 rounded-md p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-3.5">
+      <div class="editorial-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-200/70">
           <div>
-            <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Panel Admin Logistik</h2>
-            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Kelola antrean persetujuan, kustomisasi ruangan, divisi, pengaturan WA/Email, laporan resmi, dan arsip.</p>
+            <p class="text-xs font-semibold text-ojk">Administrasi Logistik</p>
+            <h2 class="font-heading text-2xl font-extrabold text-ink tracking-tight mt-0.5">Panel Admin Logistik</h2>
+            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Tinjau, rapikan data sebelum persetujuan, kelola ruangan, divisi, pengguna, dan laporan.</p>
           </div>
-          <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-3.5 py-2 rounded-md text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[38px] shrink-0 self-start sm:self-auto">
+          <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[40px] shrink-0 self-start sm:self-auto shadow-sm cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></svg>
             Tarik dari Spreadsheet
           </button>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-admin-tab="antrean" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-ojk text-white inline-flex items-center gap-1.5 min-h-[38px]">
+        <div class="snap-carousel -mx-2 px-2 pb-1 sm:flex-wrap sm:overflow-visible">
+          <button type="button" data-admin-tab="antrean" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#1E1918] text-white inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap shadow-sm cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             Antrean &amp; Data
           </button>
-          <button type="button" data-admin-tab="ruang" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="ruang" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
             Master Ruangan
           </button>
-          <button type="button" data-admin-tab="divisi" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="divisi" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             Master Divisi
           </button>
-          <button type="button" data-admin-tab="pengguna" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="pengguna" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Pengguna &amp; RBAC
           </button>
-          <button type="button" data-admin-tab="notifikasi" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="notifikasi" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            Pengaturan WA &amp; Email
+            WA &amp; Email
           </button>
-          <button type="button" data-admin-tab="arsip" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="arsip" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
             Arsip Batal &amp; Hapus
           </button>
-          <button type="button" data-admin-tab="laporan" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="laporan" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
             Statistik &amp; Cetak
           </button>
-          <button type="button" data-admin-tab="audit" class="admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]">
+          <button type="button" data-admin-tab="audit" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             Catatan Aktivitas
           </button>
         </div>
       </div>
 
-      <!-- Admin KPI (Garis tegas rapi + ikon SVG) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white border border-zinc-300 border-t-2 border-t-zinc-800 rounded-md p-4">
-          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Total pengajuan</p><svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-          <p class="font-heading text-2xl font-bold tabular-nums mt-1.5" id="admKpiTotal">0</p>
+      <!-- Admin KPI (Selaras kartu warm ivory v8.5) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="editorial-card rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted"><span class="w-2 h-2 rounded-full bg-[#1E1918]"></span>Total pengajuan</span><svg class="w-4 h-4 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <p class="font-heading text-2xl font-bold tabular-nums mt-1.5 text-ink" id="admKpiTotal">0</p>
         </div>
-        <div class="bg-white border border-zinc-300 border-t-2 border-t-amber-600 rounded-md p-4">
-          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Menunggu</p><svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div class="editorial-card rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Menunggu</span><svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
           <p class="font-heading text-2xl font-bold text-amber-700 tabular-nums mt-1.5" id="admKpiPending">0</p>
         </div>
-        <div class="bg-white border border-zinc-300 border-t-2 border-t-emerald-700 rounded-md p-4">
-          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Disetujui</p><svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="editorial-card rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Disetujui</span><svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
           <p class="font-heading text-2xl font-bold text-emerald-700 tabular-nums mt-1.5" id="admKpiApproved">0</p>
         </div>
-        <div class="bg-white border border-zinc-300 border-t-2 border-t-red-700 rounded-md p-4">
-          <div class="flex items-center justify-between"><p class="text-xs font-semibold text-ink-muted">Ditolak / dibatalkan</p><svg class="w-4 h-4 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+        <div class="editorial-card rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted"><span class="w-2 h-2 rounded-full bg-ojk"></span>Ditolak / batal</span><svg class="w-4 h-4 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
           <p class="font-heading text-2xl font-bold text-red-700 tabular-nums mt-1.5" id="admKpiRejected">0</p>
         </div>
       </div>
 
-      <!-- Admin Sub-Tab 1: Antrean & Daftar Pengajuan (Tabel Tegas) -->
-      <div id="admin-tab-antrean" class="admin-subtab bg-white border border-zinc-300 rounded-md overflow-hidden">
-        <div class="p-3.5 border-b border-zinc-300 bg-zinc-50 flex flex-col sm:flex-row gap-2.5">
-          <input id="admSearch" type="search" placeholder="Cari PIC, kegiatan, kode, atau ruangan..." class="flex-1 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-sm min-h-[40px]">
-          <select id="admStatusFilter" class="px-3.5 py-2 rounded-md border border-zinc-300 text-sm bg-white min-h-[40px]">
+      <!-- Admin Sub-Tab 1: Antrean & Daftar Pengajuan (Tabel Tegas di dalam Kartu Hangat v8.5) -->
+      <div id="admin-tab-antrean" class="admin-subtab editorial-card rounded-3xl overflow-hidden">
+        <div class="p-4 border-b border-stone-200/80 bg-stone-50/70 flex flex-col sm:flex-row gap-2.5">
+          <input id="admSearch" type="search" placeholder="Cari PIC, kegiatan, kode, atau ruangan..." class="flex-1 px-4 py-2 rounded-full border border-stone-200 bg-white text-sm min-h-[42px]">
+          <select id="admStatusFilter" class="px-4 py-2 rounded-full border border-stone-200 text-sm bg-white min-h-[42px]">
             <option value="all">Semua status</option>
             <option value="menunggu">Menunggu persetujuan</option>
             <option value="disetujui">Disetujui</option>
@@ -1173,24 +1192,24 @@
           </select>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead class="bg-zinc-100 text-xs uppercase text-zinc-700 border-b-2 border-zinc-300">
+          <table class="w-full text-left text-sm border-collapse bg-white">
+            <thead class="bg-stone-100/90 text-xs uppercase text-stone-700 border-b-2 border-stone-300">
               <tr>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">Jadwal (WIB)</th>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">Kegiatan &amp; Ruangan</th>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">PIC &amp; Unit</th>
-                <th class="px-4 py-3 font-bold border-r border-zinc-200">Status</th>
+                <th class="px-4 py-3 font-bold border-r border-stone-200">Jadwal (WIB)</th>
+                <th class="px-4 py-3 font-bold border-r border-stone-200">Kegiatan &amp; Ruangan</th>
+                <th class="px-4 py-3 font-bold border-r border-stone-200">PIC &amp; Unit</th>
+                <th class="px-4 py-3 font-bold border-r border-stone-200">Status</th>
                 <th class="px-4 py-3 font-bold text-right">Tindakan</th>
               </tr>
             </thead>
-            <tbody id="admTableBody" class="divide-y divide-zinc-200"></tbody>
+            <tbody id="admTableBody" class="divide-y divide-stone-200"></tbody>
           </table>
         </div>
-        <div class="px-4 py-3 border-t border-zinc-300 bg-zinc-50 flex items-center justify-between text-xs text-ink-muted">
+        <div class="px-4 py-3 border-t border-stone-200 bg-stone-50/70 flex items-center justify-between text-xs text-ink-muted">
           <span id="admPageInfo">Menampilkan 0 data</span>
           <div class="flex gap-2">
-            <button type="button" id="admPrevBtn" onclick="changeAdminPage(-1)" class="px-3 py-1.5 rounded-md border border-zinc-300 bg-white font-semibold disabled:opacity-40 min-h-[34px]">Sebelumnya</button>
-            <button type="button" id="admNextBtn" onclick="changeAdminPage(1)" class="px-3 py-1.5 rounded-md bg-ink text-white font-semibold disabled:opacity-40 min-h-[34px]">Berikutnya</button>
+            <button type="button" id="admPrevBtn" onclick="changeAdminPage(-1)" class="px-3.5 py-1.5 rounded-full border border-stone-300 bg-white font-semibold disabled:opacity-40 min-h-[34px] cursor-pointer">Sebelumnya</button>
+            <button type="button" id="admNextBtn" onclick="changeAdminPage(1)" class="px-3.5 py-1.5 rounded-full bg-[#1E1918] text-white font-semibold disabled:opacity-40 min-h-[34px] cursor-pointer">Berikutnya</button>
           </div>
         </div>
       </div>
@@ -2279,23 +2298,54 @@
       navigateTo('ajukan');
     }
 
-    // Helper Status Live Ruangan & Filter Katalog v7.0
+    // Helper Status Live Ruangan & Filter Katalog v8.5 (Status akurat — tidak salah tulis "Kosong sepanjang hari ini" bila ada kegiatan!)
     state.roomCatalogFilter = 'all';
     function getRoomLiveStatus(room) {
       const todayIso = toLocalIso();
       const nowTime = new Date().toTimeString().slice(0, 5);
-      const todayApproved = state.schedule
-        .filter((e) => e.ruangan_id === room.id && e.tanggal_mulai <= todayIso && e.tanggal_selesai >= todayIso && e.status === 'disetujui')
+      const todayAll = state.schedule
+        .filter((e) => e.ruangan_id === room.id && e.tanggal_mulai <= todayIso && e.tanggal_selesai >= todayIso && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
         .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
+      const todayApproved = todayAll.filter((e) => e.status === 'disetujui');
+      const todayPending = todayAll.filter((e) => e.status === 'menunggu' || e.status === 'penjadwalan_ulang');
       const currentEvent = todayApproved.find((e) => shortTime(e.jam_mulai) <= nowTime && shortTime(e.jam_selesai) > nowTime);
       const nextToday = todayApproved.find((e) => shortTime(e.jam_mulai) > nowTime);
-      const upcomingCount = state.schedule.filter((e) => e.ruangan_id === room.id && e.tanggal_selesai >= todayIso && (e.status === 'disetujui' || e.status === 'menunggu')).length;
+      const pastToday = todayApproved.filter((e) => shortTime(e.jam_selesai) <= nowTime);
+      const futureUpcoming = state.schedule
+        .filter((e) => e.ruangan_id === room.id && e.tanggal_selesai >= todayIso && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
+        .sort((a, b) => `${a.tanggal_mulai} ${a.jam_mulai}`.localeCompare(`${b.tanggal_mulai} ${b.jam_mulai}`));
+      const nextFutureDay = futureUpcoming.find((e) => e.tanggal_mulai > todayIso);
+      const upcomingCount = futureUpcoming.length;
       const capMatches = String(room.kapasitas_teks || '').match(/\d+/g);
       const capacityNum = capMatches ? Math.max(...capMatches.map(Number)) : 0;
+
+      let summaryText = 'Siap dipakai • Belum ada jadwal hari ini';
+      let summaryTone = 'emerald';
+      if (currentEvent) {
+        summaryText = `Sedang digunakan s.d. ${shortTime(currentEvent.jam_selesai)} WIB`;
+        summaryTone = 'ojk';
+      } else if (nextToday) {
+        const extra = todayApproved.length > 1 ? ` (${todayApproved.length} agenda hari ini)` : '';
+        summaryText = `Agenda hari ini • ${shortTime(nextToday.jam_mulai)}–${shortTime(nextToday.jam_selesai)} WIB${extra}`;
+        summaryTone = 'amber';
+      } else if (todayPending.length) {
+        summaryText = `${todayPending.length} pengajuan menunggu hari ini (${shortTime(todayPending[0].jam_mulai)} WIB)`;
+        summaryTone = 'amber';
+      } else if (pastToday.length) {
+        summaryText = `Tersedia sekarang • ${pastToday.length} agenda hari ini telah selesai`;
+        summaryTone = 'stone';
+      } else if (nextFutureDay) {
+        summaryText = `Tersedia hari ini • Berikutnya ${formatIdDate(nextFutureDay.tanggal_mulai)}`;
+        summaryTone = 'emerald';
+      }
+
       return {
         isBusyNow: Boolean(currentEvent),
         busyUntil: currentEvent ? shortTime(currentEvent.jam_selesai) : null,
         nextToday: nextToday ? `${shortTime(nextToday.jam_mulai)}–${shortTime(nextToday.jam_selesai)} WIB` : null,
+        todayCount: todayAll.length,
+        summaryText,
+        summaryTone,
         upcomingCount,
         capacityNum
       };
@@ -2306,6 +2356,7 @@
       document.querySelectorAll('[data-room-filter]').forEach((btn) => {
         const active = btn.dataset.roomFilter === filterKey;
         btn.classList.toggle('active', active);
+        btn.classList.toggle('text-white', active);
         btn.classList.toggle('text-ink-muted', !active);
       });
       renderRoomsCatalog();
@@ -2330,9 +2381,7 @@
         const statusBadge = live.isBusyNow
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-ojk shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-ojk"></span>Dipakai s.d. ${live.busyUntil}</span>`
           : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-emerald-700 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia</span>`;
-        const subline = live.isBusyNow
-          ? `Dipakai hingga ${live.busyUntil} WIB`
-          : (live.nextToday ? `Agenda berikutnya ${live.nextToday}` : 'Kosong sepanjang hari ini');
+        const subline = live.summaryText;
 
         return `
           <div class="snap-item room-editorial-card w-[78vw] sm:w-[292px] ${cardCls} rounded-[26px] p-3.5 flex flex-col justify-between gap-3">
@@ -2405,11 +2454,14 @@
           const statusPill = live.isBusyNow
             ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-semibold text-ojk shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-ojk"></span>Dipakai s.d. ${live.busyUntil}</span>`
             : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-semibold text-emerald-700 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia sekarang</span>`;
-          const dayStrip = live.isBusyNow
-            ? `<div class="px-3 py-2 rounded-xl bg-ojk-soft/80 border border-ojk-border/60 text-xs text-ojk font-medium flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-ojk shrink-0"></span><span>Sedang dipakai hingga ${live.busyUntil} WIB</span></div>`
-            : (live.nextToday
-              ? `<div class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200/80 text-xs text-ink-muted font-medium flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span>Agenda berikutnya • <strong class="text-ink tabular-nums">${live.nextToday}</strong></span></div>`
-              : `<div class="px-3 py-2 rounded-xl bg-emerald-50/75 border border-emerald-200/70 text-xs text-emerald-800 font-medium flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>Kosong sepanjang hari ini</span></div>`);
+          const toneStyleMap = {
+            ojk: { box: 'bg-ojk-soft/80 border-ojk-border/60 text-ojk', dot: 'bg-ojk' },
+            amber: { box: 'bg-amber-50/85 border-amber-200/80 text-amber-900', dot: 'bg-amber-500' },
+            stone: { box: 'bg-stone-100/90 border-stone-200/90 text-stone-700', dot: 'bg-stone-500' },
+            emerald: { box: 'bg-emerald-50/75 border-emerald-200/70 text-emerald-800', dot: 'bg-emerald-500' }
+          };
+          const ts = toneStyleMap[live.summaryTone] || toneStyleMap.emerald;
+          const dayStrip = `<div class="px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-2 ${ts.box}"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${ts.dot}"></span><span class="truncate">${escapeHtml(live.summaryText)}</span></div>`;
 
           return `
             <article class="room-editorial-card editorial-card rounded-[22px] md:rounded-[26px] overflow-hidden hover:border-stone-300 transition-colors">
@@ -2422,7 +2474,7 @@
                 <div onclick="openRoomDetail('${escapeHtml(r.id)}')" class="flex-1 min-w-0 space-y-0.5 cursor-pointer">
                   <h3 class="font-heading font-bold text-[15px] text-ink leading-snug truncate">${escapeHtml(r.nama)}</h3>
                   <p class="text-xs font-semibold ${mobileStatusCls} truncate">${mobileStatusText} <span class="text-stone-400 font-normal">•</span> <span class="text-ink-muted font-medium">${escapeHtml(r.kapasitas_teks)}</span></p>
-                  <p class="text-[11px] text-ink-subtle truncate">${equipPreview.length ? escapeHtml(equipPreview.slice(0, 2).join(' · ')) : escapeHtml(r.lokasi || 'Gedung OJK DIY')} · ${live.upcomingCount} agenda</p>
+                  <p class="text-[11px] text-ink-muted truncate">${escapeHtml(live.summaryText)}</p>
                 </div>
                 <button type="button" onclick="bookSpecificRoom('${escapeHtml(r.id)}')" aria-label="Pinjam ${escapeHtml(r.nama)}" class="w-10 h-10 rounded-full bg-[#1E1918] hover:bg-ojk text-white flex items-center justify-center shrink-0 active:scale-95 transition-[background-color,transform] shadow-sm cursor-pointer">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -2884,11 +2936,25 @@
       navigateTo('profil');
     }
 
+    function toggleProfileEditPanel(focusFieldId = '') {
+      const panel = document.getElementById('profileEditDrawer');
+      if (!panel) return;
+      const shouldOpen = focusFieldId ? true : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (focusFieldId) {
+          setTimeout(() => document.getElementById(focusFieldId)?.focus(), 220);
+        }
+      }
+    }
+
+    // Halaman Profil Redesign v8.5 (Ala Profile UX/UI Redesign + Daftar Riwayat Penggunaan Ruangan per User)
     function renderProfilePage() {
       const box = document.getElementById('profilePageContent');
       if (!box) return;
       if (!state.user) {
-        box.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center space-y-3"><p class="font-heading font-bold text-lg text-ink">Masuk untuk mengelola profil Anda</p><p class="text-sm text-ink-muted">Lengkapi data divisi, WhatsApp, email alternatif, dan kata sandi agar peminjaman ruangan lebih cepat.</p><button type="button" onclick="openLoginModal()" class="px-6 py-3 rounded-xl bg-ojk text-white text-sm font-semibold min-h-[44px]">Masuk sekarang</button></div>`;
+        box.innerHTML = `<div class="editorial-card rounded-3xl p-8 text-center space-y-3"><div class="w-16 h-16 rounded-full bg-ojk-soft text-ojk mx-auto flex items-center justify-center"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><p class="font-heading font-bold text-lg text-ink">Masuk untuk mengelola profil Anda</p><p class="text-sm text-ink-muted">Lengkapi data divisi, WhatsApp, email alternatif, kata sandi, dan lihat riwayat peminjaman ruangan Anda.</p><button type="button" onclick="openLoginModal()" class="px-6 py-3 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[44px] cursor-pointer">Masuk sekarang</button></div>`;
         return;
       }
       const activeUnits = state.units.filter((u) => u.is_aktif !== false);
@@ -2896,108 +2962,205 @@
         `<option value="${escapeHtml(u.id)}" ${u.id === state.user.unit_kerja_id ? 'selected' : ''}>${escapeHtml(u.nama)}</option>`
       ).join('');
       const initials = String(state.user.nama_lengkap || 'SM').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'SM';
-      const checks = [state.user.nama_lengkap, state.user.unit_kerja_id, state.user.no_telepon, state.user.email_ojk || state.user.email_utama, state.user.catatan_umum_peminjaman];
-      const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
-      const myEmail = String(state.user.email_utama || '').toLowerCase();
-      const myList = state.adminBookings.filter((b) => String(b.email_peminjam || '').toLowerCase() === myEmail || b.pengguna_id === state.user.id);
+      const myEmails = new Set([state.user.email_utama, state.user.email_ojk, state.user.email_pribadi].filter(Boolean).map((e) => String(e).toLowerCase()));
+      const myList = state.adminBookings
+        .filter((b) => b.pengguna_id === state.user.id || myEmails.has(String(b.email_peminjam || '').toLowerCase()))
+        .sort((a, b) => String(b.tanggal_mulai || '').localeCompare(String(a.tanggal_mulai || '')));
       const myApproved = myList.filter((b) => b.status === 'disetujui').length;
       const myPending = myList.filter((b) => b.status === 'menunggu' || b.status === 'penjadwalan_ulang').length;
       const curUnit = state.units.find((u) => u.id === state.user.unit_kerja_id)?.nama || state.user.unit_teks_cadangan || 'Belum memilih divisi';
+      const primaryEmail = state.user.email_ojk || state.user.email_utama || '-';
+      const altEmail = state.user.email_pribadi && state.user.email_pribadi !== primaryEmail ? state.user.email_pribadi : '';
+      const recentUsage = myList.slice(0, 8);
 
       box.innerHTML = `
-        <div class="space-y-5">
-          <!-- Kartu Header Profil Ala Mobile App -->
-          <div class="rounded-2xl bg-gradient-to-br from-[#8B1E24] via-[#7C1A20] to-[#561116] text-white p-5 sm:p-6 shadow-md space-y-4">
-            <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-white text-ojk font-heading font-extrabold text-xl flex items-center justify-center shrink-0 shadow">${escapeHtml(initials)}</div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h2 class="font-heading text-lg sm:text-xl font-bold truncate">${escapeHtml(state.user.nama_lengkap || '-')}</h2>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/30 uppercase">${escapeHtml(state.user.peran)}</span>
-                </div>
-                <p class="text-xs sm:text-sm text-red-100 truncate mt-0.5">${escapeHtml(curUnit)}</p>
-                <p class="text-xs text-red-200 truncate">${escapeHtml(state.user.email_utama)}</p>
-              </div>
-            </div>
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs font-semibold">
-                <span class="text-red-100">Kelengkapan profil peminjam</span>
-                <span class="tabular-nums">${pct}%</span>
-              </div>
-              <div class="h-2 w-full rounded-full bg-white/20 overflow-hidden">
-                <div class="h-full bg-white rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2.5 pt-1 text-center">
-              <div class="p-2.5 rounded-xl bg-white/10 border border-white/15"><p class="text-[11px] text-red-100">Total Pengajuan</p><p class="font-heading font-extrabold text-lg tabular-nums">${myList.length}</p></div>
-              <div class="p-2.5 rounded-xl bg-white/10 border border-white/15"><p class="text-[11px] text-emerald-200">Disetujui</p><p class="font-heading font-extrabold text-lg tabular-nums">${myApproved}</p></div>
-              <div class="p-2.5 rounded-xl bg-white/10 border border-white/15"><p class="text-[11px] text-amber-200">Menunggu</p><p class="font-heading font-extrabold text-lg tabular-nums">${myPending}</p></div>
-            </div>
+        <div class="max-w-xl mx-auto space-y-6 pb-4">
+          <!-- Bar Atas Minimalis (< | Profil | Pengaturan) -->
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" onclick="navigateTo('riwayat')" aria-label="Kembali" class="w-10 h-10 rounded-full bg-white/95 border border-stone-200/80 shadow-sm flex items-center justify-center text-ink hover:bg-stone-50 cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <h2 class="font-heading font-bold text-base text-ink">Profil</h2>
+            <button type="button" onclick="toggleProfileEditPanel()" aria-label="Edit profil dan kata sandi" class="w-10 h-10 rounded-full bg-white/95 border border-stone-200/80 shadow-sm flex items-center justify-center text-ink hover:bg-stone-50 cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
           </div>
 
-          <!-- Kartu 1: Data Diri & Kontak -->
-          <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
-            <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
-              <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-              <h3 class="font-heading font-bold text-sm text-ink">Data diri, divisi &amp; kontak</h3>
+          <!-- Hero Avatar Bulat di Tengah + Badge Pensil Edit -->
+          <div class="flex flex-col items-center text-center space-y-2.5">
+            <div class="relative">
+              <div class="w-24 h-24 rounded-full bg-gradient-to-br from-[#8B1E24] via-[#6E161C] to-[#2C1B1A] text-white font-heading font-extrabold text-2xl flex items-center justify-center shadow-lg ring-4 ring-white">${escapeHtml(initials)}</div>
+              <button type="button" onclick="toggleProfileEditPanel('profNama')" aria-label="Ubah data diri" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white border border-stone-200 shadow-md flex items-center justify-center text-ink hover:text-ojk cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap PIC</label>
-                <input id="profNama" type="text" value="${escapeHtml(state.user.nama_lengkap || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-ink-muted mb-1">Divisi / unit kerja</label>
-                <select id="profUnit" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm bg-white min-h-[44px]">${unitOptions}</select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-ink-muted mb-1">Nomor WhatsApp (notifikasi otomatis)</label>
-                <input id="profPhone" type="tel" value="${escapeHtml(state.user.no_telepon || '')}" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-ink-muted mb-1">Email OJK</label>
-                <input id="profEmailOjk" type="email" value="${escapeHtml(state.user.email_ojk || (String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (alternatif)</label>
-                <input id="profEmailPribadi" type="email" value="${escapeHtml(state.user.email_pribadi || (!String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-ink-muted mb-1">Catatan umum peminjaman (otomatis terisi di formulir)</label>
-                <textarea id="profCatatan" rows="2" placeholder="Contoh: Biasanya memerlukan monitor bahan tayang dan 2 mikrofon" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm">${escapeHtml(state.user.catatan_umum_peminjaman || '')}</textarea>
-              </div>
-            </div>
-            <div class="flex justify-end pt-1">
-              <button type="button" onclick="saveProfileUpdates()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Simpan perubahan profil</button>
-            </div>
-          </div>
-
-          <!-- Kartu 2: Keamanan & Kata Sandi -->
-          <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3">
-            <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
-              <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <h3 class="font-heading font-bold text-sm text-ink">Keamanan &amp; kata sandi</h3>
-            </div>
-            <p class="text-xs text-ink-muted">Atur kata sandi alfanumerik minimal 6 karakter agar masuk lebih cepat tanpa menunggu kode OTP.</p>
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <div class="relative flex-1">
-                <input id="profNewPassword" type="password" autocomplete="new-password" oninput="validatePasswordLive()" placeholder="Minimal 6 karakter (huruf + angka)" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
-                <button type="button" onclick="togglePasswordVisibility('profNewPassword', this)" aria-label="Lihat sandi" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
-              <button type="button" onclick="saveNewPassword()" class="px-5 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-800 min-h-[44px] shrink-0">Simpan sandi</button>
-            </div>
-            <p id="profPwHint" class="text-xs text-ink-muted">Kombinasi minimal 6 karakter huruf dan angka (alfanumerik).</p>
-          </div>
-
-          <!-- Kartu 3: Keluar Akun -->
-          <div class="bg-white border border-red-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p class="text-sm font-bold text-ink">Sesi akun aktif</p>
-              <p class="text-xs text-ink-muted">Keluar dari perangkat ini bila menggunakan komputer bersama.</p>
+              <h3 class="font-heading text-xl font-extrabold text-ink tracking-tight">${escapeHtml(state.user.nama_lengkap || '-')}</h3>
+              <p class="text-xs text-ink-muted mt-0.5">${escapeHtml(curUnit)} · <span class="font-semibold text-ojk uppercase">${escapeHtml(state.user.peran)}</span></p>
             </div>
-            <button type="button" onclick="logoutUser()" class="px-5 py-2.5 rounded-xl border border-red-300 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 min-h-[44px] shrink-0">Keluar akun</button>
+          </div>
+
+          <!-- Kartu Informasi Terkelompok (WhatsApp | Email | Divisi) -->
+          <div class="editorial-card rounded-3xl overflow-hidden divide-y divide-stone-100">
+            <button type="button" onclick="toggleProfileEditPanel('profPhone')" class="w-full px-4 py-3.5 flex items-center gap-3.5 hover:bg-stone-50/80 transition-colors text-left cursor-pointer">
+              <span class="w-10 h-10 rounded-full bg-stone-100 text-ink flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] font-medium text-ink-subtle">Nomor WhatsApp</p>
+                <p class="text-sm font-semibold text-ink truncate">${escapeHtml(state.user.no_telepon || 'Belum diisi — ketuk untuk lengkapi')}</p>
+              </div>
+              <svg class="w-4 h-4 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" onclick="toggleProfileEditPanel('profEmailOjk')" class="w-full px-4 py-3.5 flex items-center gap-3.5 hover:bg-stone-50/80 transition-colors text-left cursor-pointer">
+              <span class="w-10 h-10 rounded-full bg-stone-100 text-ink flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] font-medium text-ink-subtle">Email</p>
+                <p class="text-sm font-semibold text-ink truncate">${escapeHtml(primaryEmail)}</p>
+                ${altEmail ? `<p class="text-[11px] text-ink-muted truncate">Alternatif: ${escapeHtml(altEmail)}</p>` : ''}
+              </div>
+              <svg class="w-4 h-4 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" onclick="toggleProfileEditPanel('profUnit')" class="w-full px-4 py-3.5 flex items-center gap-3.5 hover:bg-stone-50/80 transition-colors text-left cursor-pointer">
+              <span class="w-10 h-10 rounded-full bg-stone-100 text-ink flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] font-medium text-ink-subtle">Divisi / Unit Kerja</p>
+                <p class="text-sm font-semibold text-ink truncate">${escapeHtml(curUnit)}</p>
+              </div>
+              <svg class="w-4 h-4 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <!-- Seksi 2: Ringkasan Peminjaman (3 Kartu Mini Sejajar ala Referensi) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="font-heading font-bold text-sm text-ink">Ringkasan peminjaman</h3>
+              <button type="button" onclick="navigateTo('riwayat')" class="text-xs font-semibold text-ojk inline-flex items-center gap-1 cursor-pointer">Detail <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div onclick="navigateTo('riwayat')" class="editorial-card rounded-2xl p-3.5 space-y-2.5 cursor-pointer hover:border-stone-300 transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-stone-100 text-ink flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs font-bold text-ink leading-tight">Total Pinjam</p>
+                  <p class="text-[11px] text-ink-subtle tabular-nums mt-0.5">${myList.length} kegiatan</p>
+                </div>
+              </div>
+              <div onclick="navigateTo('riwayat')" class="editorial-card rounded-2xl p-3.5 space-y-2.5 cursor-pointer hover:border-stone-300 transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs font-bold text-ink leading-tight">Disetujui</p>
+                  <p class="text-[11px] text-emerald-700 font-medium tabular-nums mt-0.5">${myApproved} acara</p>
+                </div>
+              </div>
+              <div onclick="navigateTo('riwayat')" class="editorial-card rounded-2xl p-3.5 space-y-2.5 cursor-pointer hover:border-stone-300 transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs font-bold text-ink leading-tight">Menunggu</p>
+                  <p class="text-[11px] text-amber-700 font-medium tabular-nums mt-0.5">${myPending} antrean</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seksi 3: Daftar Riwayat Penggunaan Ruangan User (Grouped List ala Referensi) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="font-heading font-bold text-sm text-ink">Riwayat penggunaan ruangan</h3>
+              <button type="button" onclick="exportMyBookingsExcel()" class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">Unduh .xlsx</button>
+            </div>
+            <div class="editorial-card rounded-3xl overflow-hidden divide-y divide-stone-100">
+              ${recentUsage.length ? recentUsage.map((b) => {
+                const sm = statusMeta(b.status);
+                return `
+                  <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="w-full px-4 py-3.5 flex items-center gap-3.5 hover:bg-stone-50/80 transition-colors text-left cursor-pointer">
+                    <span class="w-10 h-10 rounded-xl bg-stone-100 text-ink flex items-center justify-center shrink-0">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                    </span>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2">
+                        <p class="text-sm font-semibold text-ink truncate">${escapeHtml(b.keterangan_kegiatan)}</p>
+                      </div>
+                      <p class="text-[11px] text-ink-muted truncate mt-0.5">${escapeHtml(b.nama_ruangan)} · ${formatIdDate(b.tanggal_mulai)} (${shortTime(b.jam_mulai)}–${shortTime(b.jam_selesai)} WIB)</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${sm.cls}">${sm.label}</span>
+                    <svg class="w-4 h-4 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                  </button>`;
+              }).join('') : `<div class="p-6 text-center text-xs text-ink-muted">Belum ada riwayat penggunaan ruangan atas akun Anda.</div>`}
+              ${myList.length > 8 ? `<button type="button" onclick="navigateTo('riwayat')" class="w-full py-3 text-center text-xs font-semibold text-ojk hover:bg-stone-50 cursor-pointer">Lihat semua ${myList.length} riwayat peminjaman</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Panel Edit Profil & Kata Sandi (Terbuka saat klik ⚙️ / Pensil / Baris Info) -->
+          <div id="profileEditDrawer" class="hidden space-y-4">
+            <div class="editorial-card rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                <h3 class="font-heading font-bold text-sm text-ink">Ubah data diri &amp; kontak</h3>
+                <button type="button" onclick="toggleProfileEditPanel()" class="text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer">Tutup</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap PIC</label>
+                  <input id="profNama" type="text" value="${escapeHtml(state.user.nama_lengkap || '')}" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[44px]">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Divisi / unit kerja</label>
+                  <select id="profUnit" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 text-sm bg-white min-h-[44px]">${unitOptions}</select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Nomor WhatsApp</label>
+                  <input id="profPhone" type="tel" value="${escapeHtml(state.user.no_telepon || '')}" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[44px]">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Email OJK</label>
+                  <input id="profEmailOjk" type="email" value="${escapeHtml(state.user.email_ojk || (String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[44px]">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (alternatif)</label>
+                  <input id="profEmailPribadi" type="email" value="${escapeHtml(state.user.email_pribadi || (!String(state.user.email_utama || '').endsWith('@ojk.go.id') ? state.user.email_utama : ''))}" placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[44px]">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Catatan umum peminjaman (otomatis terisi di formulir)</label>
+                  <textarea id="profCatatan" rows="2" placeholder="Contoh: Biasanya memerlukan monitor bahan tayang dan 2 mikrofon" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm">${escapeHtml(state.user.catatan_umum_peminjaman || '')}</textarea>
+                </div>
+              </div>
+              <button type="button" onclick="saveProfileUpdates()" class="w-full py-3 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[46px] cursor-pointer">Simpan perubahan profil</button>
+            </div>
+
+            <div class="editorial-card rounded-3xl p-5 space-y-3">
+              <h3 class="font-heading font-bold text-sm text-ink">Keamanan &amp; kata sandi</h3>
+              <p class="text-xs text-ink-muted">Atur kata sandi alfanumerik minimal 6 karakter agar masuk lebih cepat tanpa kode OTP.</p>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                  <input id="profNewPassword" type="password" autocomplete="new-password" oninput="validatePasswordLive()" placeholder="Minimal 6 karakter (huruf + angka)" class="w-full pl-3.5 pr-11 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[44px]">
+                  <button type="button" onclick="togglePasswordVisibility('profNewPassword', this)" aria-label="Lihat sandi" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-ink-muted cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <button type="button" onclick="saveNewPassword()" class="px-5 py-2.5 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk min-h-[44px] shrink-0 cursor-pointer">Simpan sandi</button>
+              </div>
+              <p id="profPwHint" class="text-xs text-ink-muted">Kombinasi minimal 6 karakter huruf dan angka (alfanumerik).</p>
+            </div>
+          </div>
+
+          <!-- Tombol Keluar Akun -->
+          <div class="editorial-card rounded-3xl p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-ink">Keluar dari akun</p>
+              <p class="text-xs text-ink-muted truncate">Gunakan bila memakai perangkat bersama.</p>
+            </div>
+            <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-full border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 min-h-[38px] shrink-0 cursor-pointer">Keluar</button>
           </div>
         </div>`;
     }
@@ -3097,15 +3260,17 @@
           badge.textContent = '✓';
           txt.className = 'text-xs font-semibold text-ink';
         } else if (num === state.wizardStep) {
-          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-ojk text-white shrink-0';
+          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[#1E1918] text-white shrink-0';
           badge.textContent = String(num);
-          txt.className = 'text-xs font-semibold text-ojk';
+          txt.className = 'text-xs font-bold text-ink';
         } else {
-          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-200 text-ink-muted shrink-0';
+          badge.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-stone-200 text-ink-muted shrink-0';
           badge.textContent = String(num);
           txt.className = 'text-xs font-medium text-ink-muted';
         }
       });
+      const wizBar = document.getElementById('wizardProgressBar');
+      if (wizBar) wizBar.style.width = `${state.wizardStep * 25}%`;
 
       document.getElementById('btnWizPrev').classList.toggle('hidden', state.wizardStep === 1);
       document.getElementById('btnWizNext').classList.toggle('hidden', state.wizardStep === 4);
@@ -3835,9 +4000,9 @@
               </td>
               <td class="px-4 py-3 whitespace-nowrap text-right">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="adminApprove('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
+                  <button type="button" onclick="openAdminApproveEditModal('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 inline-flex items-center gap-1.5 text-left min-h-[38px] cursor-pointer">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span><span class="block text-[11px] font-bold leading-tight">Setujui</span><span class="block text-[9px] text-emerald-700/80 leading-tight">Terima jadwal</span></span>
+                    <span><span class="block text-[11px] font-bold leading-tight">Tinjau &amp; Setujui</span><span class="block text-[9px] text-emerald-700/80 leading-tight">Edit &amp; terima</span></span>
                   </button>
                   <button type="button" onclick="openRejectDialog('${escapeHtml(b.id)}')" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-800 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1.5 text-left min-h-[38px]">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -3868,6 +4033,148 @@
     function changeAdminPage(delta) {
       state.adminPage = Math.max(1, state.adminPage + delta);
       renderAdminTable();
+    }
+
+    // Formatter Huruf Kapital Pintar EYD + Singkatan Resmi OJK DIY
+    function formatSmartOjkTitle(str, isPersonName = false) {
+      const acronyms = new Set(['OJK', 'DIY', 'BPR', 'BPRS', 'LJK', 'PUJK', 'LMS', 'SPRR', 'SIMARU', 'PT', 'CV', 'UD', 'WIB', 'QR', 'PDF', 'PIC', 'SDM', 'TI', 'IT', 'DPR', 'DPRD', 'BI', 'PPID', 'PKL', 'MOU', 'SOP', 'RKA', 'RKAT', 'APBN', 'BPK', 'KPK', 'IKNB', 'PMDK', 'EPK', 'KOJK', 'KOYK', 'BPJS', 'KPPN', 'QRIS', 'SLIK', 'APOLO', 'SIPP', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII']);
+      const lowerWords = new Set(['dan', 'di', 'ke', 'dari', 'yang', 'untuk', 'pada', 'dengan', 'atau', 'serta', 'dalam', 'oleh', 'atas', 'tentang', 's.d.', 'sd']);
+      return String(str || '').trim().replace(/\s+/g, ' ').split(' ').map((word, idx) => {
+        if (!word) return '';
+        const cleanUpper = word.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        if (cleanUpper === 'LMST') return 'LMSt';
+        if (!isPersonName && acronyms.has(cleanUpper)) {
+          return word.replace(/[A-Za-z]+/g, (m) => m.toUpperCase());
+        }
+        const lower = word.toLowerCase();
+        if (!isPersonName && idx > 0 && lowerWords.has(lower)) return lower;
+        if (/^[a-z]\.[a-z]\.?$/i.test(word)) return word.toUpperCase();
+        return lower.replace(/(^|[\-\/\(])([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+      }).join(' ');
+    }
+
+    function applySmartCaseFields(picId, ketId) {
+      const picEl = document.getElementById(picId);
+      const ketEl = document.getElementById(ketId);
+      if (picEl && picEl.value.trim()) picEl.value = formatSmartOjkTitle(picEl.value, true);
+      if (ketEl && ketEl.value.trim()) ketEl.value = formatSmartOjkTitle(ketEl.value, false);
+    }
+
+    // Modal Tinjau, Edit & Rapikan Huruf Sebelum Persetujuan (v8.5)
+    function openAdminApproveEditModal(id) {
+      const b = state.adminBookings.find((x) => x.id === id);
+      if (!b) return;
+      const rOpts = state.rooms.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === b.ruangan_id ? 'selected' : ''}>${escapeHtml(r.nama)}</option>`).join('');
+      const uOpts = state.units.map((u) => `<option value="${escapeHtml(u.id)}" ${u.id === b.unit_kerja_id ? 'selected' : ''}>${escapeHtml(u.nama)}</option>`).join('');
+      document.getElementById('actionModalTitle').textContent = `Tinjau & Setujui ${b.kode_booking}`;
+      document.getElementById('actionModalBody').innerHTML = `
+        <div class="space-y-3.5">
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-ink-muted">Periksa atau rapikan penulisan nama PIC, judul kegiatan, dan detail sebelum menyetujui.</p>
+            <button type="button" onclick="applySmartCaseFields('apPic','apKet')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold hover:bg-ojk transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+              Rapikan Huruf (EYD OJK)
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Nama PIC Acara</label><input id="apPic" type="text" value="${escapeHtml(b.nama_pic || '')}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Divisi / Unit Kerja</label><select id="apUnit" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 text-sm bg-white min-h-[42px]">${uOpts}</select></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-ink-muted mb-1">Nama / Keterangan Kegiatan</label><textarea id="apKet" rows="2" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm">${escapeHtml(b.keterangan_kegiatan || '')}</textarea></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Ruangan</label><select id="apRuang" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 text-sm bg-white min-h-[42px]">${rOpts}</select></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Penataan Ruang</label><input id="apLay" type="text" value="${escapeHtml(b.model_penataan || 'Standar')}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Tanggal Mulai</label><input id="apTglM" type="date" value="${escapeHtml(b.tanggal_mulai || '')}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Tanggal Selesai</label><input id="apTglS" type="date" value="${escapeHtml(b.tanggal_selesai || '')}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Jam Mulai (WIB)</label><input id="apJamM" type="time" value="${escapeHtml(shortTime(b.jam_mulai))}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Jam Selesai (WIB)</label><input id="apJamS" type="time" value="${escapeHtml(shortTime(b.jam_selesai))}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">WhatsApp PIC</label><input id="apTelp" type="tel" value="${escapeHtml(b.no_telepon || '')}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div><label class="block text-xs font-semibold text-ink-muted mb-1">Email PIC</label><input id="apEmail" type="email" value="${escapeHtml(b.email_peminjam || '')}" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-ink-muted mb-1">Catatan Kegiatan</label><input id="apCat" type="text" value="${escapeHtml(b.catatan_kegiatan || '')}" placeholder="Opsional" class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-sm min-h-[42px]"></div>
+          </div>
+        </div>`;
+      document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-full border border-stone-300 text-xs font-semibold min-h-[42px] cursor-pointer">Batal</button>
+        <button type="button" onclick="submitAdminPreApproveEdit('${escapeHtml(id)}', false)" class="px-4 py-2 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-stone-800 min-h-[42px] cursor-pointer">Simpan edit saja</button>
+        <button type="button" onclick="submitAdminPreApproveEdit('${escapeHtml(id)}', true)" class="px-5 py-2 rounded-full bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 min-h-[42px] cursor-pointer shadow-sm">Simpan &amp; Setujui</button>`;
+      openModal('actionModal');
+    }
+
+    async function submitAdminPreApproveEdit(id, andApprove = true) {
+      const pic = document.getElementById('apPic').value.trim();
+      const ket = document.getElementById('apKet').value.trim();
+      const roomId = document.getElementById('apRuang').value;
+      const unitId = document.getElementById('apUnit').value;
+      const lay = document.getElementById('apLay').value.trim() || 'Standar';
+      const tglM = document.getElementById('apTglM').value;
+      const tglS = document.getElementById('apTglS').value;
+      const jamM = document.getElementById('apJamM').value;
+      const jamS = document.getElementById('apJamS').value;
+      const telp = document.getElementById('apTelp').value.trim();
+      const email = document.getElementById('apEmail').value.trim();
+      const cat = document.getElementById('apCat').value.trim();
+      if (!pic || !ket || !roomId || !tglM || !tglS || !jamM || !jamS) {
+        showStatusPopup('warning', 'Data belum lengkap', 'Nama PIC, kegiatan, ruangan, tanggal, dan jam wajib diisi.');
+        return;
+      }
+      closeModal('actionModal');
+      await runWithMorphPopup(
+        andApprove ? 'Menyimpan & menyetujui' : 'Menyimpan perbaikan',
+        andApprove ? 'Memperbarui rincian lalu mengirim surat PDF & notifikasi...' : 'Menyimpan perbaikan penulisan dan detail pengajuan...',
+        async () => {
+          const snap = state.adminBookings.find((x) => x.id === id);
+          const rm = state.rooms.find((r) => r.id === roomId);
+          const un = state.units.find((u) => u.id === unitId);
+          if (state.liveConnected) {
+            const { error: uErr } = await state.client.from('peminjaman').update({
+              nama_pic: pic,
+              unit_kerja_id: unitId || null,
+              departemen_asli: un?.nama || snap?.departemen_asli || null,
+              keterangan_kegiatan: ket,
+              ruangan_id: roomId,
+              model_penataan: lay,
+              tanggal_mulai: tglM,
+              tanggal_selesai: tglS,
+              jam_mulai: jamM,
+              jam_selesai: jamS,
+              no_telepon: telp,
+              email_peminjam: email,
+              catatan_kegiatan: cat || null
+            }).eq('id', id);
+            if (uErr) throw uErr;
+
+            if (andApprove) {
+              const { data, error } = await state.client.rpc('admin_setujui_peminjaman', { p_id: id, p_catatan: null });
+              if (error) throw error;
+              if (!data?.sukses) throw new Error(data?.pesan || 'Gagal menyetujui pengajuan.');
+              if (snap) {
+                notifySpreadsheetWebhook('disetujui', {
+                  ...snap,
+                  nama_pic: pic, nama_unit: un?.nama || snap.nama_unit, nama_ruangan: rm?.nama || snap.nama_ruangan,
+                  keterangan_kegiatan: ket, model_penataan: lay, tanggal_mulai: tglM, tanggal_selesai: tglS,
+                  jam_mulai: jamM, jam_selesai: jamS, no_telepon: telp, email_peminjam: email, catatan_kegiatan: cat,
+                  status: 'disetujui', keterangan_status: data.keterangan_status || 'Disetujui Admin Logistik'
+                });
+              }
+            }
+            await refreshAllData(false);
+          } else {
+            if (snap) {
+              Object.assign(snap, {
+                nama_pic: pic, unit_kerja_id: unitId, nama_unit: un?.nama || snap.nama_unit,
+                ruangan_id: roomId, nama_ruangan: rm?.nama || snap.nama_ruangan,
+                keterangan_kegiatan: ket, model_penataan: lay, tanggal_mulai: tglM, tanggal_selesai: tglS,
+                jam_mulai: jamM, jam_selesai: jamS, no_telepon: telp, email_peminjam: email, catatan_kegiatan: cat
+              });
+              if (andApprove) {
+                snap.status = 'disetujui';
+                snap.keterangan_status = 'Disetujui Admin Logistik pada ' + new Date().toLocaleString('id-ID');
+              }
+            }
+            renderPublicSummary(); renderCalendar(); renderAdminPanel();
+          }
+        },
+        andApprove ? 'Disimpan & disetujui' : 'Perbaikan tersimpan',
+        andApprove ? 'Data sudah dirapikan, disetujui, dan notifikasi PDF/Email/WA dikirim ke pemohon.' : 'Perubahan data pengajuan telah tersimpan.'
+      );
     }
 
     async function adminApprove(id) {
@@ -3950,9 +4257,10 @@
           ${b.keterangan_status ? `<div class="p-3 rounded-xl bg-zinc-100 text-xs text-ink"><strong>Catatan admin:</strong> ${escapeHtml(b.keterangan_status)}</div>` : ''}
         </div>`;
       document.getElementById('actionModalFooter').innerHTML = `
-        ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold inline-flex items-center min-h-[40px]">Hubungi via WhatsApp</a>` : ''}
-        ${b.surat_pdf_url ? `<a href="${escapeHtml(b.surat_pdf_url)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold inline-flex items-center min-h-[40px]">Buka surat PDF</a>` : ''}
-        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold min-h-[40px]">Tutup</button>`;
+        <button type="button" onclick="closeModal('actionModal');openAdminApproveEditModal('${escapeHtml(b.id)}')" class="px-4 py-2 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-ojk inline-flex items-center min-h-[40px] cursor-pointer">Edit / Setujui</button>
+        ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full bg-emerald-700 text-white text-xs font-semibold inline-flex items-center min-h-[40px]">WhatsApp</a>` : ''}
+        ${b.surat_pdf_url ? `<a href="${escapeHtml(b.surat_pdf_url)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full bg-ojk text-white text-xs font-semibold inline-flex items-center min-h-[40px]">Surat PDF</a>` : ''}
+        <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-full border border-stone-300 text-xs font-semibold min-h-[40px] cursor-pointer">Tutup</button>`;
       openModal('actionModal');
     }
 
@@ -5407,8 +5715,8 @@
           document.querySelectorAll('.admin-tab-btn').forEach((b) => {
             const act = b.dataset.adminTab === target;
             b.className = act
-              ? 'admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-ojk text-white inline-flex items-center gap-1.5 min-h-[38px]'
-              : 'admin-tab-btn px-3 py-2 rounded-md text-xs font-semibold bg-white border border-zinc-300 text-ink inline-flex items-center gap-1.5 min-h-[38px]';
+              ? 'snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#1E1918] text-white inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap shadow-sm cursor-pointer'
+              : 'snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer';
           });
           if (target === 'divisi') renderAdminDivisions();
           if (target === 'pengguna') loadAdminUsers();
