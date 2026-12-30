@@ -607,7 +607,7 @@
       </div>
       <div>
         <h1 class="font-heading text-2xl font-extrabold text-ink tracking-tight">Simaru OJK DIY</h1>
-        <p class="text-xs font-medium text-ink-muted mt-1">Layanan Peminjaman Ruang Rapat</p>
+        <p class="text-xs font-medium text-ink-muted mt-1">Ruang Rapat OJK DIY</p>
       </div>
       <div class="space-y-2 pt-1">
         <div class="w-full h-2 rounded-full bg-zinc-200 overflow-hidden">
@@ -785,7 +785,7 @@
       <!-- FEATURED ROOMS SCROLL-SNAP CAROUSEL (Kartu tinggi elegan mengintip di kanan, persis Reel!) -->
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-ink-muted">Ruangan siap pakai sekarang</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-ink-muted">Tersedia sekarang</p>
           <button type="button" onclick="navigateTo('ruangan')" class="text-xs font-semibold text-ojk hover:underline inline-flex items-center gap-1 cursor-pointer">
             Semua ruangan
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -855,7 +855,7 @@
             <div class="min-w-0">
               <p class="text-[11px] font-semibold text-ojk uppercase tracking-wider">Agenda terjadwal</p>
               <h3 class="font-heading font-bold text-lg text-ink mt-0.5 truncate" id="selectedDayTitle">Agenda terpilih</h3>
-              <p class="text-xs text-ink-muted mt-0.5" id="selectedDaySubtitle">Pilih tanggal pada kalender</p>
+              <p class="text-xs text-ink-muted mt-0.5" id="selectedDaySubtitle">Pilih tanggal</p>
             </div>
             <button type="button" onclick="quickBookSelectedDate()" class="px-3.5 py-2 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-ojk transition-colors min-h-[36px] shrink-0 whitespace-nowrap cursor-pointer inline-flex items-center gap-1">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
@@ -937,7 +937,7 @@
             <span id="roomCatalogAvailNote">Memuat ketersediaan ruangan...</span>
           </div>
           <h2 class="font-heading text-2xl sm:text-[30px] font-extrabold text-ink tracking-tight leading-tight">Pilih ruang rapat</h2>
-          <p class="text-xs sm:text-sm text-ink-muted">Ketuk kartu untuk melihat foto, pilihan tata letak &amp; jadwal, atau ketuk <strong class="text-ink">+</strong> untuk langsung ajukan.</p>
+          <p class="text-xs sm:text-sm text-ink-muted">Ketuk kartu untuk detail, atau <strong class="text-ink">+</strong> untuk ajukan.</p>
         </div>
         <div class="relative w-full md:w-72">
           <svg class="w-4 h-4 text-ink-subtle absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -972,7 +972,7 @@
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
         <h2 class="font-heading text-xl font-bold text-ink">Masuk terlebih dahulu untuk mengajukan</h2>
-        <p class="text-sm text-ink-muted mt-2 leading-relaxed">Gunakan email kantor <strong>@ojk.go.id</strong> atau email terdaftar Anda untuk mengajukan peminjaman ruangan.</p>
+        <p class="text-sm text-ink-muted mt-2 leading-relaxed">Masuk dengan email <strong>@ojk.go.id</strong> atau email terdaftar.</p>
         <button type="button" onclick="openLoginModal()" class="mt-5 w-full sm:w-auto px-6 py-3 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[46px] cursor-pointer">Masuk dengan email</button>
       </div>
 
@@ -982,7 +982,7 @@
             <p class="text-xs font-semibold text-ojk">Formulir peminjaman</p>
             <h2 class="font-heading text-2xl sm:text-[28px] font-extrabold text-ink tracking-tight leading-tight">Ajukan ruang rapat</h2>
           </div>
-          <p class="text-xs text-ink-muted">4 langkah ringkas • Pemeriksaan jadwal otomatis</p>
+          <p class="text-xs text-ink-muted">4 langkah • Cek jadwal otomatis</p>
         </div>
 
         <div class="editorial-card rounded-3xl overflow-hidden">
@@ -1016,7 +1016,7 @@
             <div class="wizard-step space-y-4" data-step="1">
               <div>
                 <h3 class="font-heading text-lg font-bold text-ink">Informasi penanggung jawab</h3>
-                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Pastikan nomor WhatsApp aktif untuk menerima notifikasi persetujuan otomatis.</p>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Notifikasi persetujuan dikirim ke WhatsApp ini.</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -1042,7 +1042,7 @@
             <div class="wizard-step hidden space-y-4" data-step="2">
               <div>
                 <h3 class="font-heading text-lg font-bold text-ink">Detail waktu dan kegiatan</h3>
-                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Semua waktu menggunakan zona Waktu Indonesia Barat (WIB).</p>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Waktu dalam WIB.</p>
               </div>
               <div id="quickCloneWrap" class="hidden p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center gap-2.5">
                 <div class="flex items-center gap-2 text-xs font-semibold text-ink shrink-0">
@@ -1090,7 +1090,7 @@
             <div class="wizard-step hidden space-y-4" data-step="3">
               <div>
                 <h3 class="font-heading text-lg font-bold text-ink">Pilih ruangan dan kelengkapan</h3>
-                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Sistem memeriksa otomatis apakah ada jadwal bersamaan pada waktu yang dipilih.</p>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Cek jadwal bersamaan otomatis.</p>
               </div>
               <div>
                 <label for="fRuangan" class="block text-xs font-semibold text-ink-muted mb-1.5">Ruangan <span class="text-ojk">*</span></label>
@@ -1105,7 +1105,7 @@
                 <div id="roomLayoutSection" class="space-y-3">
                   <div>
                     <h4 id="roomLayoutHeading" class="font-heading font-bold text-sm text-ojk">Model penataan ruang</h4>
-                    <p class="text-xs text-ink-muted mt-0.5">Pilih bentuk penataan kursi sesuai perkiraan jumlah peserta.</p>
+                    <p class="text-xs text-ink-muted mt-0.5">Pilih tata letak kursi.</p>
                   </div>
                   <div id="ballroomLayoutCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
                 </div>
@@ -1127,7 +1127,7 @@
             <div class="wizard-step hidden space-y-4" data-step="4">
               <div>
                 <h3 class="font-heading text-lg font-bold text-ink">Konfirmasi pengajuan</h3>
-                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Periksa kembali seluruh rincian sebelum mengirimkan permohonan ke Tim Logistik.</p>
+                <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Periksa kembali sebelum dikirim.</p>
               </div>
               <div id="summaryCard" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
               <label class="flex items-start gap-3 p-4 rounded-2xl border border-stone-200 bg-stone-50/80 cursor-pointer">
@@ -1152,7 +1152,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Pengajuan &amp; arsip saya</h2>
-          <p class="text-sm text-ink-muted mt-0.5">Pantau pengajuan aktif, riwayat terarsip per bulan, unduh surat PDF, atau ekspor riwayat pribadi.</p>
+          <p class="text-sm text-ink-muted mt-0.5">Pantau status, riwayat, dan unduh surat PDF.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="exportMyBookingsExcel()" class="px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-semibold hover:bg-emerald-100 min-h-[42px] inline-flex items-center gap-1.5">
@@ -1218,7 +1218,7 @@
           <div>
             <p class="text-xs font-semibold text-ojk">Administrasi Logistik</p>
             <h2 class="font-heading text-2xl font-extrabold text-ink tracking-tight mt-0.5">Panel Admin Logistik</h2>
-            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Tinjau, rapikan data sebelum persetujuan, kelola ruangan, divisi, pengguna, dan laporan.</p>
+            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Kelola antrean, ruangan, pengguna, dan TV.</p>
           </div>
           <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[40px] shrink-0 self-start sm:self-auto shadow-sm cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></svg>
@@ -1326,7 +1326,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-heading font-bold text-base text-ink">Master ruangan rapat (CRUD)</h3>
-            <p class="text-xs text-ink-muted mt-0.5">Tambah ruangan baru, ubah informasi kapasitas/foto, atau atur status tampil di formulir pegawai.</p>
+            <p class="text-xs text-ink-muted mt-0.5">Kelola ruangan, foto, dan kapasitas.</p>
           </div>
           <button type="button" onclick="openRoomFormModal(null)" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[40px] shrink-0">+ Registrasi ruangan baru</button>
         </div>
@@ -1338,7 +1338,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-heading font-bold text-base text-ink">Master divisi / unit kerja (CRUD)</h3>
-            <p class="text-xs text-ink-muted mt-0.5">Kelola daftar divisi yang tampil pada formulir peminjaman dan pengaturan profil pegawai.</p>
+            <p class="text-xs text-ink-muted mt-0.5">Kelola daftar divisi aktif.</p>
           </div>
           <button type="button" onclick="openDivisionFormModal(null)" class="px-4 py-2 rounded-xl bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[40px] shrink-0">+ Tambah divisi baru</button>
         </div>
@@ -1350,7 +1350,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
             <h3 class="font-heading font-bold text-base text-ink">Pengaturan notifikasi Email CC, WhatsApp Admin &amp; Template WA</h3>
-            <p class="text-xs text-ink-muted mt-0.5">Semua pengaturan di bawah langsung dipakai otomatis setiap ada pengajuan, persetujuan, penjadwalan ulang, atau pembatalan.</p>
+            <p class="text-xs text-ink-muted mt-0.5">Berlaku otomatis untuk semua notifikasi.</p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button type="button" onclick="applyCleanWaTemplates()" class="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-ink text-xs font-semibold hover:bg-zinc-50 min-h-[40px]">Isi Template WA Rapi</button>
@@ -1362,7 +1362,7 @@
         <div class="p-3.5 rounded-md border border-zinc-300 bg-zinc-50 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
           <div>
             <label for="cfgWaGroupId" class="block text-xs font-bold text-ink">ID Grup WA Pengumuman Jam 18:00 WIB (Opsional)</label>
-            <p class="text-[11px] text-ink-muted mt-0.5">Rekap jadwal ruangan besok dikirim otomatis tiap jam 18:00 WIB ke semua WA Admin CC + Grup WA ini (tidak kirim bila besok kosong).</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">Kirim otomatis jam 18:00 WIB jika besok ada jadwal.</p>
           </div>
           <input id="cfgWaGroupId" type="text" placeholder="Contoh: 1203630xxxx@g.us (kosongkan jika tidak pakai grup)" class="w-full px-3 py-2 rounded-md border border-zinc-300 bg-white text-xs font-mono min-h-[38px]">
         </div>
@@ -1371,7 +1371,7 @@
           <!-- Email CC Admin -->
           <div class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-2.5">
             <label for="cfgEmailCc" class="block text-sm font-bold text-ink">Daftar Email CC Admin</label>
-            <p class="text-xs text-ink-muted">Tulis 1 alamat email per baris. Semua email ini menerima tembusan otomatis surat resmi &amp; pengajuan baru.</p>
+            <p class="text-xs text-ink-muted">1 email per baris untuk tembusan surat.</p>
             <textarea id="cfgEmailCc" rows="5" placeholder="logistikojkdiy@gmail.com&#10;admin@ojk.go.id" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-xs font-mono"></textarea>
           </div>
 
@@ -1380,7 +1380,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="text-sm font-bold text-ink">Daftar WhatsApp CC Admin (Semua Admin)</p>
-                <p class="text-xs text-ink-muted">Semua nomor aktif dikirimi notif WA + tautan daftar Pending saat ada pengajuan masuk.</p>
+                <p class="text-xs text-ink-muted">Menerima notif WA saat ada pengajuan baru.</p>
               </div>
               <button type="button" onclick="addAdminWaRow()" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 shrink-0">+ Tambah WA</button>
             </div>
@@ -1399,7 +1399,7 @@
           <!-- Template WA Pembatalan -->
           <div class="p-4 rounded-xl border border-red-200 bg-red-50/40 space-y-2">
             <label for="cfgTplCancel" class="block text-sm font-bold text-red-900">Template Pesan WA Pembatalan</label>
-            <p class="text-[11px] text-ink-muted">Variabel sama seperti di samping. Dikirim otomatis saat pemohon/admin membatalkan jadwal.</p>
+            <p class="text-[11px] text-ink-muted">Variabel sama. Terkirim saat jadwal dibatalkan.</p>
             <textarea id="cfgTplCancel" rows="11" class="w-full px-3.5 py-2.5 rounded-xl border border-red-200 bg-white text-xs font-mono leading-relaxed"></textarea>
           </div>
         </div>
@@ -1413,7 +1413,7 @@
               <h3 class="font-heading font-bold text-base text-ink">Manajemen pegawai &amp; persetujuan akses (RBAC)</h3>
               <span id="rbacPendingBadge" class="hidden px-2 py-0.5 rounded-sm bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold">0 menunggu</span>
             </div>
-            <p class="text-xs text-ink-muted mt-0.5">Setujui pendaftar baru, edit nama/divisi/WA pegawai, atau atur peran Admin/Pemantau.</p>
+            <p class="text-xs text-ink-muted mt-0.5">Kelola akun, peran, dan akses pegawai.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <select id="rbacFilter" onchange="renderAdminUsers()" class="px-3 py-2 rounded-md border border-zinc-300 bg-white text-xs font-semibold min-h-[38px]">
@@ -1446,7 +1446,7 @@
         <div class="p-4 border-b border-zinc-300 bg-zinc-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="font-heading font-bold text-base text-ink">Arsip pembatalan, penghapusan &amp; penjadwalan ulang</h3>
-            <p class="text-xs text-ink-muted">Jadwal yang dibatalkan/dihapus sudah bersih dari kalender aktif dan Form SPRR, namun seluruh rekam jejak &amp; alasannya tersimpan permanen di sini.</p>
+            <p class="text-xs text-ink-muted">Rekam jejak jadwal yang dibatalkan atau dihapus.</p>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -1561,7 +1561,7 @@
               <h3 class="font-heading font-bold text-base sm:text-lg text-ink">Kontrol Layar TV Lobi</h3>
               <span id="tvContentQuotaBadge" class="px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-[11px] font-bold text-ink tabular-nums">0 aktif · 0 / 20</span>
             </div>
-            <p class="text-xs text-ink-muted leading-relaxed">Atur tayangan edukasi, jadwal sholat, cuaca, dan pengumuman lobi. Perubahan tersinkron otomatis ke laptop TV tanpa perlu disentuh.</p>
+            <p class="text-xs text-ink-muted leading-relaxed">Atur konten, sholat, cuaca, &amp; info lobi. Sinkron otomatis ke TV.</p>
             <div class="w-full max-w-xs h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
               <div id="tvQuotaProgressBar" class="h-full bg-[#8B1E24] rounded-full transition-all duration-300" style="width:0%"></div>
             </div>
@@ -1588,7 +1588,7 @@
             <div class="px-4 py-3 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-semibold text-ink">Putar konten bergantian</p>
-                <p class="text-[11px] text-ink-muted">Jadwal ruangan bergantian otomatis dengan video atau gambar</p>
+                <p class="text-[11px] text-ink-muted">Jadwal bergantian dengan media</p>
               </div>
               <label class="tv-ios-switch" aria-label="Putar konten bergantian">
                 <input id="tvSetEnableVideos" type="checkbox" checked>
@@ -1598,7 +1598,7 @@
             <div class="px-4 py-3 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-semibold text-ink">Jadwal Sholat Yogyakarta</p>
-                <p class="text-[11px] text-ink-muted">Tampilkan waktu sholat Kemenag RI bergantian di pojok bawah TV</p>
+                <p class="text-[11px] text-ink-muted">Waktu sholat Kemenag di layar TV</p>
               </div>
               <label class="tv-ios-switch" aria-label="Jadwal Sholat Yogyakarta">
                 <input id="tvSetShowPrayer" type="checkbox" checked>
@@ -1608,7 +1608,7 @@
             <div class="px-4 py-3 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-semibold text-ink">Prakiraan Cuaca 3 Hari</p>
-                <p class="text-[11px] text-ink-muted">Tampilkan suhu &amp; kondisi cuaca Yogyakarta di panel kaca bawah</p>
+                <p class="text-[11px] text-ink-muted">Info cuaca Yogyakarta di TV</p>
               </div>
               <label class="tv-ios-switch" aria-label="Prakiraan Cuaca 3 Hari">
                 <input id="tvSetShowWeather" type="checkbox" checked>
@@ -1619,7 +1619,7 @@
               <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
                   <p class="text-xs sm:text-sm font-semibold text-ink">Pengumuman Khusus Lobi</p>
-                  <p class="text-[11px] text-ink-muted">Sisipkan 1 baris sambutan tamu atau informasi penting di TV</p>
+                  <p class="text-[11px] text-ink-muted">Teks 1 baris di panel bawah TV</p>
                 </div>
                 <label class="tv-ios-switch" aria-label="Pengumuman Khusus Lobi">
                   <input id="tvSetEnableAnnouncement" type="checkbox" onchange="toggleTvAnnouncementInput()">
@@ -1636,7 +1636,7 @@
           <div class="lg:col-span-5 rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 flex flex-col justify-between gap-3.5">
             <div>
               <p class="text-xs font-bold text-ink">Ritme &amp; Rentang Jadwal</p>
-              <p class="text-[11px] text-ink-muted mt-0.5">Sesuaikan kecepatan pergantian halaman jadwal pada TV lobi.</p>
+              <p class="text-[11px] text-ink-muted mt-0.5">Atur durasi pergantian layar TV.</p>
             </div>
             <div class="grid grid-cols-3 lg:grid-cols-1 gap-2.5">
               <div class="bg-white rounded-xl border border-stone-200/80 p-2.5 sm:px-3.5 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-1.5">
@@ -1659,7 +1659,7 @@
         <div class="p-4 rounded-2xl bg-stone-50/90 border border-stone-200/80 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <p class="text-xs sm:text-sm font-bold text-ink">Tambah Konten Tayangan (Maks. 20 Slot)</p>
-            <p class="text-[11px] text-ink-muted">YouTube · Video MP4/WebM/MOV (maks. 100 MB) · Gambar PNG/JPG</p>
+            <p class="text-[11px] text-ink-muted">YouTube · Video ≤100 MB · Gambar</p>
           </div>
           <div class="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <button type="button" id="btnAddTvYt" onclick="addTvYoutubeSlot()" class="px-3 py-2.5 rounded-2xl sm:rounded-full bg-white border border-stone-300 hover:border-ink text-xs font-semibold text-ink inline-flex flex-col sm:flex-row items-center justify-center gap-1.5 min-h-[44px] cursor-pointer transition-colors">
@@ -1684,7 +1684,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h4 class="font-heading font-bold text-sm text-ink">Daftar Urutan Tayangan TV</h4>
-              <p class="text-[11px] text-ink-muted">Pola otomatis: Jadwal Ruangan → Konten #1 → Jadwal Ruangan → Konten #2.</p>
+              <p class="text-[11px] text-ink-muted">Urutan tayang bergantian dengan jadwal.</p>
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-2">
               <div class="inline-flex items-center rounded-full bg-stone-100 p-1 border border-stone-200/80" id="tvAdminFilterBar">
@@ -1738,7 +1738,7 @@
       <div class="w-full flex items-center justify-between mt-3">
         <div>
           <p class="font-heading font-bold text-base text-ink">Menu Cepat Simaru</p>
-          <p class="text-[11px] text-ink-muted" id="sheetUserSubtitle">Ketuk pegangan atas untuk perluas atau geser turun</p>
+          <p class="text-[11px] text-ink-muted" id="sheetUserSubtitle">Geser atas untuk perluas</p>
         </div>
         <button type="button" onclick="event.stopPropagation();closeBottomMenuSheet()" aria-label="Tutup menu" class="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-ink">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -1752,7 +1752,7 @@
         </span>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-bold text-ink">Profil &amp; Kata Sandi</p>
-          <p class="text-xs text-ink-muted truncate">Ubah divisi, WhatsApp, email alternatif &amp; sandi</p>
+          <p class="text-xs text-ink-muted truncate">Data diri, WhatsApp &amp; sandi</p>
         </div>
         <svg class="w-4 h-4 text-ink-subtle shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
@@ -1766,7 +1766,7 @@
             <p class="text-sm font-bold text-ink">Dashboard Admin</p>
             <span id="sheetPendingBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold">0</span>
           </div>
-          <p class="text-xs text-ink-muted truncate">Persetujuan, master ruangan, divisi &amp; laporan</p>
+          <p class="text-xs text-ink-muted truncate">Persetujuan, ruangan &amp; laporan</p>
         </div>
         <svg class="w-4 h-4 text-ink-subtle shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
@@ -1777,7 +1777,7 @@
         </span>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-bold text-ink">Layar TV / Lobi</p>
-          <p class="text-xs text-ink-muted truncate">Tampilan monitor jadwal hari ini auto-refresh</p>
+          <p class="text-xs text-ink-muted truncate">Tampilan layar TV lobi</p>
         </div>
         <svg class="w-4 h-4 text-ink-subtle shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
@@ -1801,7 +1801,7 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 class="font-heading text-lg font-bold text-ink">Masuk ke Simaru OJK DIY</h3>
-          <p class="text-xs text-ink-muted mt-1">Gunakan email kantor <strong>@ojk.go.id</strong> atau email yang sudah terdaftar.</p>
+          <p class="text-xs text-ink-muted mt-1">Pakai email <strong>@ojk.go.id</strong> atau email terdaftar.</p>
         </div>
         <button type="button" onclick="closeModal('loginModal')" aria-label="Tutup" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -2760,7 +2760,7 @@
         grid.innerHTML = `
           <div class="col-span-full editorial-card rounded-3xl p-10 text-center space-y-3">
             <p class="font-heading font-bold text-base text-ink">Tidak ada ruangan yang sesuai</p>
-            <p class="text-xs text-ink-muted">Coba ubah kata kunci pencarian atau tampilkan semua kategori ruangan.</p>
+            <p class="text-xs text-ink-muted">Ubah pencarian atau pilih kategori lain.</p>
             <button type="button" onclick="resetRoomCatalogFilter()" class="px-5 py-2.5 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-ojk transition-colors cursor-pointer">Tampilkan semua ruangan</button>
           </div>`;
       } else {
@@ -3280,7 +3280,7 @@
       const box = document.getElementById('profilePageContent');
       if (!box) return;
       if (!state.user) {
-        box.innerHTML = `<div class="editorial-card rounded-3xl p-8 text-center space-y-3"><div class="w-16 h-16 rounded-full bg-ojk-soft text-ojk mx-auto flex items-center justify-center"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><p class="font-heading font-bold text-lg text-ink">Masuk untuk mengelola profil Anda</p><p class="text-sm text-ink-muted">Lengkapi data divisi, WhatsApp, email alternatif, kata sandi, dan lihat riwayat peminjaman ruangan Anda.</p><button type="button" onclick="openLoginModal()" class="px-6 py-3 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[44px] cursor-pointer">Masuk sekarang</button></div>`;
+        box.innerHTML = `<div class="editorial-card rounded-3xl p-8 text-center space-y-3"><div class="w-16 h-16 rounded-full bg-ojk-soft text-ojk mx-auto flex items-center justify-center"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><p class="font-heading font-bold text-lg text-ink">Masuk untuk mengelola profil Anda</p><p class="text-sm text-ink-muted">Kelola profil, sandi, dan riwayat peminjaman.</p><button type="button" onclick="openLoginModal()" class="px-6 py-3 rounded-full bg-[#1E1918] text-white text-sm font-semibold hover:bg-ojk transition-colors min-h-[44px] cursor-pointer">Masuk sekarang</button></div>`;
         return;
       }
       const activeUnits = state.units.filter((u) => u.is_aktif !== false);
@@ -3466,7 +3466,7 @@
 
             <div class="editorial-card rounded-3xl p-5 space-y-3">
               <h3 class="font-heading font-bold text-sm text-ink">Keamanan &amp; kata sandi</h3>
-              <p class="text-xs text-ink-muted">Atur kata sandi alfanumerik minimal 6 karakter agar masuk lebih cepat tanpa kode OTP.</p>
+              <p class="text-xs text-ink-muted">Minimal 6 huruf/angka agar masuk tanpa OTP.</p>
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
                   <input id="profNewPassword" type="password" autocomplete="new-password" oninput="validatePasswordLive()" placeholder="Minimal 6 karakter (huruf + angka)" class="w-full pl-3.5 pr-11 py-2.5 rounded-2xl border border-stone-200 bg-white text-sm min-h-[44px]">
@@ -3484,7 +3484,7 @@
           <div class="editorial-card rounded-3xl p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-sm font-bold text-ink">Keluar dari akun</p>
-              <p class="text-xs text-ink-muted truncate">Gunakan bila memakai perangkat bersama.</p>
+              <p class="text-xs text-ink-muted truncate">Gunakan di perangkat bersama.</p>
             </div>
             <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-full border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 min-h-[38px] shrink-0 cursor-pointer">Keluar</button>
           </div>
@@ -4022,7 +4022,7 @@
         }
       }
 
-      wrap.innerHTML = htmlOut || `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center"><p class="font-semibold text-ink">${state.myHistoryTab === 'archive' ? 'Belum ada arsip riwayat pada rentang ini' : 'Tidak ada pengajuan aktif pada rentang ini'}</p><p class="text-sm text-ink-muted mt-1">Ubah filter tanggal atau ajukan peminjaman ruang rapat baru.</p></div>`;
+      wrap.innerHTML = htmlOut || `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center"><p class="font-semibold text-ink">${state.myHistoryTab === 'archive' ? 'Belum ada arsip riwayat pada rentang ini' : 'Tidak ada pengajuan aktif pada rentang ini'}</p><p class="text-sm text-ink-muted mt-1">Ubah tanggal atau buat pengajuan baru.</p></div>`;
     }
 
     function openUserCancelModal(id) {
@@ -4396,7 +4396,7 @@
       document.getElementById('actionModalBody').innerHTML = `
         <div class="space-y-3.5">
           <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-ink-muted">Periksa atau rapikan penulisan nama PIC, judul kegiatan, dan detail sebelum menyetujui.</p>
+            <p class="text-xs text-ink-muted">Rapikan data sebelum menyetujui.</p>
             <button type="button" onclick="applySmartCaseFields('apPic','apKet')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold hover:bg-ojk transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
               Rapikan Huruf (EYD OJK)
@@ -4527,7 +4527,7 @@
     function openRejectDialog(id) {
       document.getElementById('actionModalTitle').textContent = 'Tolak pengajuan';
       document.getElementById('actionModalBody').innerHTML = `
-        <p class="text-sm text-ink-muted">Tuliskan alasan penolakan yang jelas untuk disampaikan kepada pemohon.</p>
+        <p class="text-sm text-ink-muted">Tulis alasan penolakan untuk pemohon.</p>
         <textarea id="rejectReasonInput" rows="3" placeholder="Contoh: Ruangan dijadwalkan untuk pemeliharaan berkala" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm"></textarea>`;
       document.getElementById('actionModalFooter').innerHTML = `
         <button type="button" onclick="closeModal('actionModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-medium min-h-[42px]">Batal</button>
@@ -4646,7 +4646,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="text-xs font-bold text-ink">Kustomisasi tata letak / model penataan ruang</p>
-                <p class="text-[11px] text-ink-muted">Tambahkan opsi tata letak (Roundtable, U Shape, Classroom, dll.) beserta kapasitas &amp; fotonya.</p>
+                <p class="text-[11px] text-ink-muted">Atur opsi tata letak, kapasitas, &amp; foto.</p>
               </div>
               <button type="button" onclick="addRoomLayoutRow()" class="px-2.5 py-1 rounded-md bg-ojk text-white text-[11px] font-semibold hover:bg-ojk-dark shrink-0">+ Tata letak</button>
             </div>
@@ -4657,7 +4657,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="text-xs font-bold text-ink">Fasilitas &amp; kelengkapan ruangan (LED Proyektor, TV, Sound, dll.)</p>
-                <p class="text-[11px] text-ink-muted">Centang atau tambahkan fasilitas yang tersedia di ruangan ini agar bisa dipilih peminjam.</p>
+                <p class="text-[11px] text-ink-muted">Pilih atau tambah fasilitas ruangan.</p>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="rmEquipChecklist">
@@ -4718,7 +4718,7 @@
       const wrap = document.getElementById('rmLayoutsEditor');
       if (!wrap) return;
       if (!state.roomEditLayouts.length) {
-        wrap.innerHTML = '<p class="text-[11px] text-ink-muted">Belum ada opsi tata letak khusus. Klik "+ Tata letak" untuk menambahkan.</p>';
+        wrap.innerHTML = '<p class="text-[11px] text-ink-muted">Belum ada tata letak khusus.</p>';
         return;
       }
       wrap.innerHTML = state.roomEditLayouts.map((m, idx) => `
@@ -5321,7 +5321,7 @@
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${typeBadgeCls}">${typeLabel}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isValid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${isValid ? 'Siap' : 'Perlu tautan'}</span>
                   </div>
-                  <p class="text-[11px] text-ink-muted truncate mt-0.5">${v.aktif ? 'Aktif ditayangkan' : 'Nonaktif (disembunyikan)'}</p>
+                  <p class="text-[11px] text-ink-muted truncate mt-0.5">${v.aktif ? 'Aktif' : 'Nonaktif'}</p>
                 </div>
               </div>
               <label class="tv-ios-switch" title="Aktifkan atau nonaktifkan tayangan">
