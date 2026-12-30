@@ -274,11 +274,18 @@
       border-radius: 9999px;
       background: linear-gradient(145deg, #9C2229 0%, #7B181E 100%);
       color: #FFFFFF;
-      display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 14px 28px -8px rgba(139, 30, 36, 0.52);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #mobileFabAjukan.hidden {
+      display: none !important;
+    }
+    @media (min-width: 768px) {
+      #mobileFabAjukan {
+        display: none !important;
+      }
     }
     #mobileFabAjukan:active {
       transform: scale(0.94);
@@ -1423,7 +1430,7 @@
   </main>
 
   <!-- FLOATING ACTION BUTTON (+) KHUSUS MOBILE (Melayang di kanan bawah di atas Floating Pill Nav, persis gaya Reel!) -->
-  <button id="mobileFabAjukan" type="button" onclick="navigateTo('ajukan')" aria-label="Ajukan peminjaman ruangan" class="no-print md:hidden cursor-pointer">
+  <button id="mobileFabAjukan" type="button" onclick="navigateTo('ajukan')" aria-label="Ajukan peminjaman ruangan" class="no-print flex md:hidden cursor-pointer">
     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
   </button>
 
@@ -2045,7 +2052,7 @@
       });
       const fab = document.getElementById('mobileFabAjukan');
       if (fab) {
-        fab.classList.toggle('hidden', view === 'ajukan' || view === 'admin');
+        fab.classList.toggle('hidden', view === 'ajukan' || view === 'admin' || view === 'ruangan');
       }
 
       if (view === 'ajukan') syncBookingAuthState();
