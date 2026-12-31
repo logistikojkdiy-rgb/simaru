@@ -368,6 +368,71 @@
     .wa-dot { animation: waTypingDot 1.1s infinite ease-in-out; }
     .wa-dot:nth-child(2) { animation-delay: 0.16s; }
     .wa-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* ========================================================================
+       MARU CHAT ACTION BUTTON MORPH (Click -> Loading Spinner -> Emerald Checkmark)
+       ======================================================================== */
+    @keyframes maruBtnSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes maruCheckPop {
+      0%   { transform: scale(0.5); opacity: 0; }
+      65%  { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #maruMessages button {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 200ms ease,
+                  border-color 220ms ease,
+                  padding 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 220ms ease;
+    }
+    #maruMessages button.maru-morph-loading {
+      background-color: #1E1918 !important;
+      color: #FFFFFF !important;
+      border-color: #1E1918 !important;
+      transform: scale(0.96);
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      pointer-events: none;
+      box-shadow: 0 6px 16px -6px rgba(30, 25, 24, 0.45);
+    }
+    #maruMessages button.maru-morph-done {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #047857 !important;
+      transform: scale(1);
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      box-shadow: 0 6px 16px -6px rgba(4, 120, 87, 0.42);
+    }
+    #maruMessages button.maru-morph-done.is-cancel {
+      background-color: #44403C !important;
+      border-color: #44403C !important;
+      box-shadow: 0 6px 16px -6px rgba(68, 64, 60, 0.38);
+    }
+    .maru-btn-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      border-top-color: #FFFFFF;
+      display: inline-block;
+      animation: maruBtnSpin 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+    .maru-btn-check {
+      width: 13px;
+      height: 13px;
+      display: inline-block;
+      animation: maruCheckPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      flex-shrink: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .maru-btn-spinner, .maru-btn-check { animation: none !important; }
+      #maruMessages button { transition: none !important; }
+    }
     #maruFabBtn:hover {
       background: rgba(255, 255, 255, 0.9);
       transform: scale(1.04);
@@ -8246,6 +8311,65 @@
       if (inp) inp.value = text;
       handleMaruSubmit(new Event('submit'));
     }
+
+    // Efek Morph Loading -> Centang -> Ubah Label untuk SEMUA tombol aksi di ruang chat Maru (v14.1)
+    (function initMaruActionButtonMorph() {
+      const box = document.getElementById('maruMessages');
+      if (!box || box.dataset.morphBound === '1') return;
+      box.dataset.morphBound = '1';
+
+      function getDoneMeta(rawText) {
+        const t = String(rawText || '').toLowerCase();
+        if (t.includes('setuju') || t.includes('kirim')) return { label: 'Terkirim', isCancel: false };
+        if (t.includes('tanpa catatan')) return { label: 'Dipilih · Standar', isCancel: false };
+        if (t.includes('batal')) return { label: 'Dibatalkan', isCancel: true };
+        if (t.includes('ganti') || t.includes('pilih')) return { label: 'Siap diubah', isCancel: false };
+        if (t.includes('detail') || t.includes('surat') || t.includes('kalender') || t.includes('pantau') || t.includes('buka') || t.includes('lihat')) {
+          return { label: 'Dibuka', isCancel: false };
+        }
+        return { label: 'Dipilih', isCancel: false };
+      }
+
+      box.addEventListener('click', (ev) => {
+        const btn = ev.target?.closest?.('button');
+        if (!btn || !box.contains(btn)) return;
+        if (btn.dataset.maruMorphBypass === '1') {
+          delete btn.dataset.maruMorphBypass;
+          return;
+        }
+        if (btn.dataset.maruMorphState === 'loading' || btn.dataset.maruMorphState === 'done') {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          return;
+        }
+
+        const origText = (btn.textContent || '').trim();
+        const doneMeta = getDoneMeta(origText);
+
+        // Tahan aksi asli sebentar agar transisi morph loading -> centang terlihat jelas
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        hapticTap(10);
+
+        btn.dataset.maruMorphState = 'loading';
+        btn.classList.add('maru-morph-loading', 'inline-flex', 'items-center', 'gap-1.5');
+        btn.innerHTML = `<span class="maru-btn-spinner"></span><span>Memproses...</span>`;
+
+        setTimeout(() => {
+          btn.dataset.maruMorphState = 'done';
+          btn.classList.remove('maru-morph-loading');
+          btn.classList.add('maru-morph-done');
+          if (doneMeta.isCancel) btn.classList.add('is-cancel');
+          btn.innerHTML = `<svg class="maru-btn-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>${escapeHtml(doneMeta.label)}</span>`;
+
+          // Jalankan aksi tombol asli setelah centang tampil mantap
+          setTimeout(() => {
+            btn.dataset.maruMorphBypass = '1';
+            btn.click();
+          }, 260);
+        }, 340);
+      }, true);
+    })();
 
     function maruPrefillBooking(roomId, dateIso, startHm, endHm) {
       closeMaruChat();
