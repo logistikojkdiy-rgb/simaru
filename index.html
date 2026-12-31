@@ -8358,10 +8358,11 @@
 
     function matchCustomMaruSkill(ql) {
       const skills = (state.maruSettings?.skills || []).filter((s) => s.aktif !== false && s.kata_kunci && s.jawaban);
+      const escRe = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       let best = null, bestScore = 0;
       for (const s of skills) {
-        const keys = String(s.kata_kunci).toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
-        const hits = keys.filter((k) => ql.includes(k)).length;
+        const keys = String(s.kata_kunci).toLowerCase().split(',').map((x) => x.trim()).filter((k) => k.length >= 2);
+        const hits = keys.filter((k) => new RegExp(`\\b${escRe(k)}\\b`, 'i').test(ql)).length;
         if (hits > bestScore) { bestScore = hits; best = s; }
       }
       return bestScore > 0 ? best : null;
@@ -8720,8 +8721,84 @@
         };
       }
 
-      // 14. Intent Cek Ruang Kosong / Tersedia
-      if (/\b(kosong|tersedia|available|free|bisa dipakai|siap)\b/.test(ql) || (dateIso && !ql.includes('jadwal') && !ql.includes('agenda'))) {
+      // 14. Intent Jadwal / Agenda / Acara / Mendatang / Histori Detail (PRIORITAS UTAMA sebelum Ruang Kosong!)
+      const isAskRoomFree = /\b(kosong|tersedia|available|free|bisa dipakai|siap dipakai)\b/.test(ql);
+      const isAskEvent = /\b(jadwal|agenda|rapat|kegiatan|acara|mendatang|histori|riwayat|arsip|sebelumnya)\b/.test(ql);
+      if ((!isAskRoomFree && isAskEvent) || monthFilter || yearFilter) {
+        const stopW = /\b(jadwal|agenda|rapat|kegiatan|acara|mendatang|histori|riwayat|arsip|detail|rinci|lengkap|hari|ini|besok|lusa|bulan|tahun|lalu|sebelumnya|apa|saja|yang|ada|di|pada|untuk|tolong|cari|cek|lihat|tampilkan|info|data|tanggal|202\d)\b/g;
+        const kwTerms = ql.replace(stopW, '').trim().split(/\s+/).filter((w) => w.length >= 3);
+
+        // A. Detail Agenda Mendatang (semua agenda dari hari ini ke depan)
+        if (ql.includes('mendatang') && !dateIso && !monthFilter && !yearFilter) {
+          const todayIso = toLocalIso();
+          const upcoming = state.schedule
+            .filter((e) => e.tanggal_selesai >= todayIso && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
+            .filter((e) => !matchedRoom || e.ruangan_id === matchedRoom.id)
+            .sort((a, b) => `${a.tanggal_mulai} ${shortTime(a.jam_mulai)}`.localeCompare(`${b.tanggal_mulai} ${shortTime(b.jam_mulai)}`));
+          if (!upcoming.length) {
+            return {
+              html: `Belum ada agenda kegiatan mendatang yang terjadwal${matchedRoom ? ' di <strong>' + escapeHtml(matchedRoom.nama) + '</strong>' : ''}. Seluruh ruang rapat publik siap digunakan.`,
+              actions: `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(matchedRoom?.id || '')}'})" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang →</button>`
+            };
+          }
+          return {
+            html: renderMaruAgendaDetailCards(upcoming, `Rincian <strong>${upcoming.length} agenda mendatang</strong>${matchedRoom ? ' di ' + escapeHtml(matchedRoom.nama) : ''}:`),
+            actions: `<button type="button" onclick="closeMaruChat();navigateTo('jadwal')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Kalender →</button>`
+          };
+        }
+
+        // B. Pencarian Histori / Bulanan / Tahunan
+        if (monthFilter || yearFilter || ql.includes('histori') || ql.includes('riwayat') || ql.includes('tahun lalu') || ql.includes('tahun sebelumnya')) {
+          let pool = [...state.schedule];
+          if (monthFilter) pool = pool.filter((e) => String(e.tanggal_mulai || '').startsWith(monthFilter));
+          else if (yearFilter) pool = pool.filter((e) => String(e.tanggal_mulai || '').startsWith(yearFilter));
+          if (matchedRoom) pool = pool.filter((e) => e.ruangan_id === matchedRoom.id);
+          if (kwTerms.length) {
+            const kwFiltered = pool.filter((e) => {
+              const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
+              return kwTerms.some((w) => hay.includes(w));
+            });
+            if (kwFiltered.length) pool = kwFiltered;
+          }
+          pool.sort((a, b) => `${b.tanggal_mulai} ${b.jam_mulai}`.localeCompare(`${a.tanggal_mulai} ${a.jam_mulai}`));
+          const periodLbl = monthFilter ? `bulan ${monthFilter}` : (yearFilter ? `tahun ${yearFilter}` : 'riwayat tersimpan');
+          if (!pool.length) {
+            return { html: `Belum ditemukan catatan kegiatan pada <strong>${periodLbl}</strong> di database Simaru.` };
+          }
+          return {
+            html: renderMaruAgendaDetailCards(pool, `Ditemukan <strong>${pool.length} kegiatan</strong> pada ${periodLbl}:`)
+          };
+        }
+
+        // C. Agenda Detail Tanggal Tertentu (Hari ini, Besok, Lusa, 6 Jan, 7 Jan, 8 Jan, atau Tanggal Apapun!)
+        const dayEvents = state.schedule
+          .filter((e) => e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
+          .filter((e) => !matchedRoom || e.ruangan_id === matchedRoom.id)
+          .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
+
+        if (!dayEvents.length && !dateIso && kwTerms.length) {
+          const foundEv = state.schedule.filter((e) => {
+            const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
+            return kwTerms.every((w) => hay.includes(w));
+          }).sort((a, b) => `${b.tanggal_mulai}`.localeCompare(`${a.tanggal_mulai}`));
+          if (foundEv.length) {
+            return { html: renderMaruAgendaDetailCards(foundEv, `Ketemu <strong>${foundEv.length} kegiatan</strong> yang cocok:`) };
+          }
+        }
+        if (!dayEvents.length) {
+          return {
+            html: `Pada <strong>${dateLabel}</strong>${matchedRoom ? ' di <strong>' + escapeHtml(matchedRoom.nama) + '</strong>' : ''} saat ini belum ada agenda kegiatan terjadwal. Seluruh ruang rapat publik tersedia jika Bapak/Ibu ingin mengajukan.`,
+            actions: `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(matchedRoom?.id || '')}',dateIso:'${escapeHtml(targetDate)}'})" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan untuk ${dateLabel} →</button>`
+          };
+        }
+        return {
+          html: renderMaruAgendaDetailCards(dayEvents, `Rincian agenda pada <strong>${dateLabel}</strong> (${dayEvents.length} kegiatan):`),
+          actions: `<button type="button" onclick="state.selectedDate='${escapeHtml(targetDate)}';renderCalendar();closeMaruChat();navigateTo('jadwal')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat di Kalender</button>`
+        };
+      }
+
+      // 15. Intent Cek Ruang Kosong / Tersedia
+      if (isAskRoomFree || (dateIso && !isAskEvent)) {
         const dayEvents = state.schedule.filter((e) =>
           e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate &&
           (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang')
@@ -8757,61 +8834,6 @@
         return {
           html: `${pickMaruTone(['Siap, ini datanya ya!', 'Sudah Maru cek!'])} Pada <strong>${dateLabel}</strong>${timeInfo}, ada <strong>${freeRooms.length} dari ${publikRooms.length} ruangan</strong> yang kosong:<br>${freeList}${moreNote}${busyNote}`,
           actions: `<button type="button" onclick="startMaruGuidedBooking({dateIso:'${escapeHtml(targetDate)}',startHm:'${escapeHtml(startHm || '')}',endHm:'${escapeHtml(endHm || '')}'})" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan untuk ${dateLabel} →</button>`
-        };
-      }
-
-      // 15. Intent Jadwal / Agenda / Histori Detail (Tanggal apapun, Bulan, atau Tahun 2025-2027+)
-      if (/\b(jadwal|agenda|rapat|kegiatan|acara|histori|riwayat|arsip|sebelumnya)\b/.test(ql) || monthFilter || yearFilter) {
-        const stopW = /\b(jadwal|agenda|rapat|kegiatan|acara|histori|riwayat|arsip|detail|rinci|lengkap|hari|ini|besok|lusa|bulan|tahun|lalu|sebelumnya|apa|saja|yang|ada|di|pada|untuk|tolong|cari|cek|lihat|tampilkan|info|data|tanggal|202\d)\b/g;
-        const kwTerms = ql.replace(stopW, '').trim().split(/\s+/).filter((w) => w.length >= 3);
-
-        // A. Pencarian Histori / Bulanan / Tahunan
-        if (monthFilter || yearFilter || ql.includes('histori') || ql.includes('riwayat') || ql.includes('tahun lalu') || ql.includes('tahun sebelumnya')) {
-          let pool = [...state.schedule];
-          if (monthFilter) pool = pool.filter((e) => String(e.tanggal_mulai || '').startsWith(monthFilter));
-          else if (yearFilter) pool = pool.filter((e) => String(e.tanggal_mulai || '').startsWith(yearFilter));
-          if (matchedRoom) pool = pool.filter((e) => e.ruangan_id === matchedRoom.id);
-          if (kwTerms.length) {
-            const kwFiltered = pool.filter((e) => {
-              const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
-              return kwTerms.some((w) => hay.includes(w));
-            });
-            if (kwFiltered.length) pool = kwFiltered;
-          }
-          pool.sort((a, b) => `${b.tanggal_mulai} ${b.jam_mulai}`.localeCompare(`${a.tanggal_mulai} ${a.jam_mulai}`));
-          const periodLbl = monthFilter ? `bulan ${monthFilter}` : (yearFilter ? `tahun ${yearFilter}` : 'riwayat tersimpan');
-          if (!pool.length) {
-            return { html: `Belum ditemukan catatan kegiatan pada <strong>${periodLbl}</strong> di database Simaru.` };
-          }
-          return {
-            html: renderMaruAgendaDetailCards(pool, `Ditemukan <strong>${pool.length} kegiatan</strong> pada ${periodLbl}:`)
-          };
-        }
-
-        // B. Agenda Detail Tanggal Tertentu (Hari ini, Besok, Lusa, atau Tanggal Apapun!)
-        const dayEvents = state.schedule
-          .filter((e) => e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
-          .filter((e) => !matchedRoom || e.ruangan_id === matchedRoom.id)
-          .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
-
-        if (!dayEvents.length && !dateIso && kwTerms.length) {
-          const foundEv = state.schedule.filter((e) => {
-            const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
-            return kwTerms.every((w) => hay.includes(w));
-          }).sort((a, b) => `${b.tanggal_mulai}`.localeCompare(`${a.tanggal_mulai}`));
-          if (foundEv.length) {
-            return { html: renderMaruAgendaDetailCards(foundEv, `Ketemu <strong>${foundEv.length} kegiatan</strong> yang cocok:`) };
-          }
-        }
-        if (!dayEvents.length) {
-          return {
-            html: `Belum ada agenda rapat pada <strong>${dateLabel}</strong>${matchedRoom ? ' di <strong>' + escapeHtml(matchedRoom.nama) + '</strong>' : ''}. Seluruh ruangan siap digunakan.`,
-            actions: `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(matchedRoom?.id || '')}',dateIso:'${escapeHtml(targetDate)}'})" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang →</button>`
-          };
-        }
-        return {
-          html: renderMaruAgendaDetailCards(dayEvents, `Rincian agenda pada <strong>${dateLabel}</strong> (${dayEvents.length} kegiatan):`),
-          actions: `<button type="button" onclick="state.selectedDate='${escapeHtml(targetDate)}';renderCalendar();closeMaruChat();navigateTo('jadwal')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat di Kalender</button>`
         };
       }
 
