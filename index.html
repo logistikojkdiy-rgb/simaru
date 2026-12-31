@@ -71,6 +71,10 @@
       color: #1E1918;
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior-x: none;
+    }
+    html {
+      overscroll-behavior-x: none;
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -904,6 +908,9 @@
 
     <!-- VIEW 1: BERANDA & JADWAL (App-Like Mado Style x OJK DIY v8.0) -->
     <section id="view-jadwal" class="app-view space-y-6">
+      <!-- KARTU PENGINGAT RAPAT HARI INI (Muncul otomatis bila pegawai login punya rapat hari ini) -->
+      <div id="todayMeetingReminder" class="hidden"></div>
+
       <!-- HEADLINE LANGSUNG DI ATAS KANVAS HANGAT (Tanpa kotak banner gemuk!) -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
         <div class="space-y-2 max-w-xl w-full">
@@ -2794,6 +2801,7 @@
       if (heroNote) heroNote.textContent = `${availNow}/${publikCount} Ruang Siap`;
       const catNote = document.getElementById('roomCatalogAvailNote');
       if (catNote) catNote.textContent = `${availNow}/${publikCount} Ruang Siap`;
+      if (typeof renderTodayMeetingReminder === 'function') renderTodayMeetingReminder();
     }
 
     function shiftMonth(delta) {
@@ -4759,6 +4767,10 @@
         </div>`;
 
       document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="downloadAgendaIcs('${escapeHtml(b.id)}')" aria-label="Simpan ke kalender HP" title="Simpan ke Kalender HP (.ics)" class="px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-xs font-semibold text-ink hover:bg-stone-50 inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
+          <svg class="w-4 h-4 text-ojk shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
+          <span class="hidden sm:inline">+ Kalender</span>
+        </button>
         <button type="button" onclick="shareAgendaInfo('${escapeHtml(b.id)}')" aria-label="Bagikan jadwal" class="px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-xs font-semibold text-ink hover:bg-stone-50 inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
           <svg class="w-4 h-4 text-ojk shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
           <span class="hidden sm:inline">Bagikan</span>
@@ -7513,48 +7525,165 @@
     })();
 
     // ========================================================================
-    // SIMARU v12.0 EXIT LOCK GUARD (Anti-Keluar Mendadak saat Gestur Back HP)
+    // SIMARU v13.0 EXIT LOCK 3 LAPIS (Overscroll None + Edge-Swipe Guard + User-Activated History)
     // ========================================================================
     let simaruAllowExit = false;
-    function pushSimaruGuardState() {
+    let simaruGuardArmed = false;
+
+    function pushSimaruGuardState(force = false) {
       try {
-        if (!history.state || !history.state.simaruGuard) {
-          history.pushState({ simaruGuard: true }, '', location.href);
+        if (force || !history.state || !history.state.simaruGuard) {
+          history.pushState({ simaruGuard: true, ts: Date.now() }, '', location.href);
         }
       } catch (_) {}
     }
+
+    function armSimaruExitLockOnUserGesture() {
+      if (simaruGuardArmed) return;
+      simaruGuardArmed = true;
+      pushSimaruGuardState(true);
+      pushSimaruGuardState(true);
+    }
+
     function confirmExitSimaruApp() {
       simaruAllowExit = true;
       closeModal('exitLockModal');
       setTimeout(() => {
         try { window.close(); } catch (_) {}
-        history.go(-2);
+        history.go(-3);
       }, 120);
     }
+
     (function initExitLockGuard() {
-      pushSimaruGuardState();
+      // Lapis 1: Pasang history guard setelah ada sentuhan/klik nyata pertama (syarat Chrome Android & Safari iOS)
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evName) => {
+        window.addEventListener(evName, armSimaruExitLockOnUserGesture, { once: true, passive: true });
+      });
+
+      // Lapis 2: Cegah gestur geser dari tepi kiri/kanan layar (< 24px) agar browser tidak langsung back/exit
+      document.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        const x = ev.touches[0].clientX;
+        const nearEdge = x < 24 || x > (window.innerWidth - 24);
+        if (!nearEdge) return;
+        const inScrollable = ev.target?.closest?.('.snap-carousel, .overflow-x-auto, input, textarea');
+        if (!inScrollable) {
+          ev.preventDefault();
+        }
+      }, { passive: false });
+
+      // Lapis 3: Intersep popstate (tutup modal/tab dulu, jika di Beranda tampilkan dialog Keluar)
       window.addEventListener('popstate', () => {
         if (simaruAllowExit) return;
         const lb = document.getElementById('roomLightbox');
-        if (lb && lb.classList.contains('is-open')) { closeRoomLightbox(); pushSimaruGuardState(); return; }
+        if (lb && lb.classList.contains('is-open')) { closeRoomLightbox(); pushSimaruGuardState(true); return; }
         const maru = document.getElementById('maruChatModal');
-        if (maru && maru.classList.contains('is-open')) { closeMaruChat(); pushSimaruGuardState(); return; }
+        if (maru && maru.classList.contains('is-open')) { closeMaruChat(); pushSimaruGuardState(true); return; }
         const act = document.getElementById('actionModal');
-        if (act && act.classList.contains('is-open')) { closeModal('actionModal'); pushSimaruGuardState(); return; }
+        if (act && act.classList.contains('is-open')) { closeModal('actionModal'); pushSimaruGuardState(true); return; }
         const lgn = document.getElementById('loginModal');
-        if (lgn && lgn.classList.contains('is-open')) { closeModal('loginModal'); pushSimaruGuardState(); return; }
+        if (lgn && lgn.classList.contains('is-open')) { closeModal('loginModal'); pushSimaruGuardState(true); return; }
         const sheet = document.getElementById('mobileMenuSheet');
-        if (sheet && sheet.classList.contains('open')) { closeBottomMenuSheet(); pushSimaruGuardState(); return; }
-        if (tvOverlayActive) { closeTvLobbyMode(); pushSimaruGuardState(); return; }
+        if (sheet && sheet.classList.contains('open')) { closeBottomMenuSheet(); pushSimaruGuardState(true); return; }
+        if (tvOverlayActive) { closeTvLobbyMode(); pushSimaruGuardState(true); return; }
         if (state.currentView && state.currentView !== 'jadwal') {
           navigateTo('jadwal');
-          pushSimaruGuardState();
+          pushSimaruGuardState(true);
           return;
         }
-        pushSimaruGuardState();
+        pushSimaruGuardState(true);
         openModal('exitLockModal');
       });
     })();
+
+    // ========================================================================
+    // SIMPAN KE KALENDER HP (.ICS 1-KETUK) & PENGINGAT RAPAT HARI INI (v13.0)
+    // ========================================================================
+    function downloadAgendaIcs(id) {
+      const b = findBookingRecordById(id);
+      if (!b) return;
+      const room = state.rooms.find((r) => r.id === b.ruangan_id || r.nama === b.nama_ruangan);
+      const toIcsStamp = (isoDate, hm) => {
+        const cleanDate = String(isoDate || toLocalIso()).replace(/-/g, '');
+        const cleanHm = shortTime(hm || '08:00').replace(/:/g, '') + '00';
+        return `${cleanDate}T${cleanHm}`;
+      };
+      const escIcs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      const uid = `${b.kode_booking || b.id}@simaru-ojkdiy.local`;
+      const nowUtc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const loc = `${b.nama_ruangan}${room?.lokasi ? ', ' + room.lokasi : ', Kantor OJK DIY'}`;
+      const desc = `PIC: ${b.nama_pic || '-'} (${b.nama_unit || b.departemen_asli || '-'})\nTata Letak: ${b.model_penataan || 'Standar'}\nKode: ${b.kode_booking || '-'}`;
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Simaru OJK DIY//ID',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${nowUtc}`,
+        `DTSTART;TZID=Asia/Jakarta:${toIcsStamp(b.tanggal_mulai, b.jam_mulai)}`,
+        `DTEND;TZID=Asia/Jakarta:${toIcsStamp(b.tanggal_selesai || b.tanggal_mulai, b.jam_selesai)}`,
+        `SUMMARY:${escIcs(b.keterangan_kegiatan)}`,
+        `LOCATION:${escIcs(loc)}`,
+        `DESCRIPTION:${escIcs(desc)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Pengingat Rapat Simaru OJK DIY (15 menit lagi)',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Jadwal-${(b.kode_booking || 'Simaru').replace(/[^a-zA-Z0-9-]/g, '')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      hapticTap(8);
+      showStatusPopup('success', 'Kalender diunduh', 'Buka berkas .ics untuk menambahkan pengingat rapat ke kalender HP Anda.', 2400);
+    }
+
+    function renderTodayMeetingReminder() {
+      const box = document.getElementById('todayMeetingReminder');
+      if (!box) return;
+      if (!state.user) { box.classList.add('hidden'); return; }
+      const todayIso = toLocalIso();
+      const nowHm = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }).slice(0, 5);
+      const myEmail = String(state.user.email_utama || '').toLowerCase();
+      const myName = String(state.user.nama_lengkap || '').toLowerCase();
+      const myToday = state.schedule
+        .filter((e) =>
+          e.tanggal_mulai <= todayIso && e.tanggal_selesai >= todayIso &&
+          (e.status === 'disetujui' || e.status === 'penjadwalan_ulang') &&
+          shortTime(e.jam_selesai) > nowHm &&
+          (String(e.nama_pic || '').toLowerCase() === myName ||
+            state.adminBookings.some((ab) => ab.id === e.id && (String(ab.email_peminjam || '').toLowerCase() === myEmail || ab.pengguna_id === state.user.id)))
+        )
+        .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
+      if (!myToday.length) { box.classList.add('hidden'); return; }
+      const ev = myToday[0];
+      const isLive = shortTime(ev.jam_mulai) <= nowHm;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="rounded-2xl bg-[#1E1918] text-white p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-md">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full ${isLive ? 'bg-[#B91C1C]' : 'bg-emerald-600'} text-white text-[10px] font-bold">${isLive ? 'Sedang berlangsung' : 'Rapat Anda hari ini'}</span>
+              <span class="text-[11px] text-white/75 tabular-nums">${shortTime(ev.jam_mulai)}–${shortTime(ev.jam_selesai)} WIB</span>
+            </div>
+            <p class="font-heading font-bold text-sm truncate">${escapeHtml(ev.keterangan_kegiatan)}</p>
+            <p class="text-[11px] text-white/70 truncate">${escapeHtml(ev.nama_ruangan)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="downloadAgendaIcs('${escapeHtml(ev.id)}')" title="Simpan ke Kalender HP" class="px-2.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold cursor-pointer">+ Kalender</button>
+            <button type="button" onclick="openPublicAgendaDetail('${escapeHtml(ev.id)}')" class="px-3 py-2 rounded-full bg-white text-[#1E1918] text-[11px] font-bold cursor-pointer">Detail</button>
+          </div>
+        </div>`;
+    }
 
     // ========================================================================
     // MARU 3D PRO ENGINE v12.5 (1-Tap Fix | WhatsApp UI | Opacity | Direct Booking | Admin Skill Set | Pending Alert)
@@ -8229,10 +8358,21 @@
       return { dateIso, startHm, endHm };
     }
 
+    function normalizeMaruSlang(text) {
+      const map = {
+        bsk: 'besok', skrg: 'sekarang', brp: 'berapa', tgl: 'tanggal', org: 'orang',
+        dmn: 'dimana', gmn: 'gimana', yg: 'yang', utk: 'untuk', bln: 'bulan',
+        hr: 'hari', kpn: 'kapan', sm: 'sama', gak: 'tidak', ga: 'tidak', tdk: 'tidak',
+        sdh: 'sudah', udh: 'sudah', blm: 'belum', ruagn: 'ruang', rgn: 'ruangan',
+        shlat: 'sholat', solat: 'sholat', salat: 'sholat', magrib: 'maghrib', zuhur: 'dzuhur'
+      };
+      return String(text || '').toLowerCase().replace(/\b([a-z]+)\b/g, (m) => map[m] || m);
+    }
+
     function answerMaruQuery(rawText) {
       const q = String(rawText || '').trim();
-      const ql = q.toLowerCase();
-      const { dateIso, startHm, endHm } = parseMaruDateAndTime(q);
+      const ql = normalizeMaruSlang(q);
+      const { dateIso, startHm, endHm } = parseMaruDateAndTime(ql);
       const targetDate = dateIso || toLocalIso();
       const dateLabel = formatIdDate(targetDate);
       const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form);
@@ -8244,7 +8384,7 @@
 
       // Jika sedang di tengah alur booking interaktif di chat:
       if (maruBookingDraft) {
-        if (/^(batal|cancel|gak jadi|tidak jadi|stop)$/i.test(ql)) {
+        if (/^(batal|cancel|tidak jadi|stop)$/i.test(ql)) {
           maruBookingDraft = null;
           return { html: 'Siap, proses pemesanannya Maru hentikan ya. Kalau butuh info lain silakan tanya.' };
         }
@@ -8278,20 +8418,134 @@
         return { html: `<strong>${escapeHtml(customSkill.judul)}</strong><br>${escapeHtml(customSkill.jawaban)}` };
       }
 
-      // 2. Sapaan santai beragam
-      if (/^(halo|hai|hi|pagi|siang|sore|malam|maru|tes|test|makasih|terima kasih|thanks)[\s!?.]*$/i.test(ql)) {
+      // 2. Sapaan & Terima Kasih & Identitas Maru
+      if (/^(halo|hai|hi|pagi|siang|sore|malam|maru|tes|test|makasih|terima kasih|thanks|oke|ok|siap)[\s!?.]*$/i.test(ql)) {
         if (/makasih|terima kasih|thanks/i.test(ql)) {
           return { html: pickMaruTone(['Sama-sama! Senang bisa bantu. Kabari Maru kapan saja ya.', 'Dengan senang hati! Semoga rapatnya berjalan lancar ya.']) };
+        }
+        if (/^(oke|ok|siap)[\s!?.]*$/i.test(ql)) {
+          return { html: 'Siap! Kalau ada yang perlu dicek lagi, tinggal ketik saja ya.' };
         }
         return {
           html: pickMaruTone([
             'Halo! Mau cek ruangan kosong tanggal tertentu, lihat jadwal, atau langsung pesan lewat chat? Silakan ya.',
-            'Hai! Maru siap bantu. Coba tanya ruangan kosong, kapasitas ruang, atau ketuk tombol Pesan di bawah.'
+            'Hai! Maru siap bantu. Coba tanya ruangan kosong, jadwal sholat, cuaca Jogja, atau langsung pesan ruang.'
           ])
         };
       }
+      if (ql.includes('siapa kamu') || ql.includes('kamu siapa') || ql.includes('bisa apa') || ql.includes('fitur maru') || ql.includes('nama kamu')) {
+        return {
+          html: 'Saya <strong>Maru</strong>, asisten pintar Simaru OJK DIY! Saya bisa bantu:<br>• Cek ruangan kosong di tanggal &amp; jam tertentu<br>• Langsung pesan ruang rapat di chat<br>• Cari jadwal rapat, PIC, atau ruangan per lantai/kapasitas<br>• Info cuaca Jogja, jadwal sholat, jam sekarang, &amp; info kantor OJK DIY'
+        };
+      }
 
-      // 3. Role Admin: cek pendingan persetujuan rinci
+      // 3. Jam Sekarang & Tanggal Hari Ini (Pertanyaan Simpel — Anti-Hang!)
+      if ((ql.includes('jam berapa') && !ql.includes('sholat') && !ql.includes('subuh') && !ql.includes('dzuhur') && !ql.includes('ashar') && !ql.includes('maghrib') && !ql.includes('isya') && !matchedRoom) || ql.includes('pukul berapa sekarang')) {
+        const now = new Date();
+        const jam = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
+        const hari = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        return { html: `Sekarang pukul <strong>${jam} WIB</strong> · ${hari}.` };
+      }
+      if (ql.includes('tanggal berapa') || ql.includes('hari apa sekarang') || ql === 'hari ini') {
+        const hari = new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        return { html: `Hari ini <strong>${hari}</strong>.` };
+      }
+
+      // 4. Jadwal Sholat Yogyakarta (Kemenag RI)
+      if (/\b(sholat|subuh|dzuhur|ashar|maghrib|isya|adzan|azan)\b/.test(ql)) {
+        if (!tvCachedPrayer && typeof fetchJogjaPrayerTimes === 'function') fetchJogjaPrayerTimes(false);
+        const info = typeof getNextJogjaPrayerInfo === 'function' ? getNextJogjaPrayerInfo() : null;
+        if (info?.timings) {
+          const t = info.timings;
+          return {
+            html: `<strong>Jadwal Sholat Yogyakarta (Kemenag RI):</strong><br>• Subuh: <strong>${t.Subuh}</strong> · Dzuhur: <strong>${t.Dzuhur}</strong><br>• Ashar: <strong>${t.Ashar}</strong> · Maghrib: <strong>${t.Maghrib}</strong> · Isya: <strong>${t.Isya} WIB</strong><br><span class="text-ink-muted">Berikutnya: ${info.name} pukul ${info.time} WIB.</span>`
+          };
+        }
+      }
+
+      // 5. Prakiraan Cuaca Yogyakarta 3 Hari
+      if (/\b(cuaca|hujan|panas|suhu|mendung|cerah)\b/.test(ql)) {
+        if (!tvCachedWeather && typeof fetchJogjaWeather3Days === 'function') fetchJogjaWeather3Days(false);
+        if (tvCachedWeather?.days?.length) {
+          const wLines = tvCachedWeather.days.map((d) => {
+            const m = weatherMetaFromWmo(d.code);
+            const tStr = d.nowTemp !== null ? `${d.nowTemp}°C` : `${d.min}–${d.max}°C`;
+            return `• <strong>${escapeHtml(d.dayLabel)}</strong>: ${tStr} (${escapeHtml(m.label)})`;
+          }).join('<br>');
+          return { html: `<strong>Prakiraan Cuaca Yogyakarta:</strong><br>${wLines}` };
+        }
+        return { html: 'Prakiraan cuaca Yogyakarta sedang disinkronkan — coba tanya lagi beberapa detik ya.' };
+      }
+
+      // 6. Informasi Resmi Kantor OJK DIY
+      if (/\b(alamat|lokasi kantor|telepon kantor|nomor kantor|jam layanan|jam operasional|email logistik|kontak ojk|157)\b/.test(ql)) {
+        return {
+          html: '<strong>Kantor OJK Daerah Istimewa Yogyakarta</strong><br>• Alamat: Jl. Jend. Sudirman No. 22, Gowongan, Kec. Jetis, Kota Yogyakarta 55233<br>• Telepon: (0274) 4605790 · Kontak OJK: 157<br>• Layanan: Senin–Jumat, 08.00–14.00 WIB<br>• Email Logistik: logistikojkdiy@gmail.com'
+        };
+      }
+
+      // 7. Daftar Semua Ruangan / Jumlah Ruangan / Terbesar / Terkecil / Per Lantai
+      if (ql.includes('berapa ruangan') || ql.includes('daftar ruangan') || ql.includes('semua ruangan') || ql.includes('ruangan apa saja')) {
+        const list = publikRooms.map((r) => `• <strong>${escapeHtml(r.nama)}</strong> (${escapeHtml(r.kapasitas_teks)})`).join('<br>');
+        return {
+          html: `Total ada <strong>${publikRooms.length} ruang rapat</strong> aktif di OJK DIY:<br>${list}`,
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('ruangan')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Katalog Ruangan →</button>`
+        };
+      }
+      if (ql.includes('paling besar') || ql.includes('terbesar') || ql.includes('paling luas')) {
+        const top = [...publikRooms].sort((a, b) => getRoomLiveStatus(b).capacityNum - getRoomLiveStatus(a).capacityNum)[0];
+        if (top) {
+          return {
+            html: `Ruangan terbesar adalah <strong>${escapeHtml(top.nama)}</strong> dengan kapasitas <strong>${escapeHtml(top.kapasitas_teks)}</strong> (${escapeHtml(top.lokasi || 'Gedung OJK DIY')}).`,
+            actions: `<button type="button" onclick="closeMaruChat();openRoomDetail('${escapeHtml(top.id)}')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat Foto &amp; Detail</button>`
+          };
+        }
+      }
+      if (ql.includes('paling kecil') || ql.includes('terkecil')) {
+        const small = [...publikRooms].sort((a, b) => (getRoomLiveStatus(a).capacityNum || 999) - (getRoomLiveStatus(b).capacityNum || 999))[0];
+        if (small) {
+          return {
+            html: `Untuk rapat ringkas, ruangan terkecil adalah <strong>${escapeHtml(small.nama)}</strong> (${escapeHtml(small.kapasitas_teks)}).`,
+            actions: `<button type="button" onclick="closeMaruChat();openRoomDetail('${escapeHtml(small.id)}')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat Detail</button>`
+          };
+        }
+      }
+      const floorMatch = ql.match(/lantai\s*(\d+)/);
+      if (floorMatch) {
+        const fl = floorMatch[1];
+        const onFloor = publikRooms.filter((r) => String(r.lokasi || '').toLowerCase().includes(`lantai ${fl}`));
+        if (onFloor.length) {
+          return {
+            html: `Ruangan di <strong>Lantai ${fl}</strong>:<br>${onFloor.map((r) => `• <strong>${escapeHtml(r.nama)}</strong> (${escapeHtml(r.kapasitas_teks)})`).join('<br>')}`
+          };
+        }
+        return { html: `Belum ada ruang rapat publik yang tercatat di Lantai ${fl}.` };
+      }
+
+      // 8. Statistik Bulanan & Ruangan Terpadat
+      if (ql.includes('statistik') || ql.includes('paling sering') || ql.includes('terpadat') || ql.includes('rekap bulan')) {
+        const monthPrefix = toLocalIso().slice(0, 7);
+        const mEvents = state.schedule.filter((e) => String(e.tanggal_mulai || '').startsWith(monthPrefix) && e.status === 'disetujui');
+        const freq = {};
+        mEvents.forEach((e) => { freq[e.nama_ruangan] = (freq[e.nama_ruangan] || 0) + 1; });
+        const topR = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+        return {
+          html: `Rekap bulan ini: ada <strong>${mEvents.length} kegiatan disetujui</strong>.${topR ? `<br>Ruangan paling aktif: <strong>${escapeHtml(topR[0])}</strong> (${topR[1]} kegiatan).` : ''}`
+        };
+      }
+
+      // 9. Panduan Install Aplikasi / Ganti Sandi / Ubah Divisi
+      if (ql.includes('install') || ql.includes('pasang') || ql.includes('home screen') || ql.includes('download app')) {
+        return { html: 'Untuk pasang Simaru di HP:<br>• <strong>Android (Chrome):</strong> ketuk menu ⋮ kanan atas → <em>Tambahkan ke layar utama / Install app</em>.<br>• <strong>iPhone (Safari):</strong> ketuk ikon Bagikan (kotak panah atas) → <em>Tambahkan ke Layar Utama</em>.' };
+      }
+      if (ql.includes('sandi') || ql.includes('password') || ql.includes('profil') || ql.includes('divisi')) {
+        return {
+          html: 'Bapak/Ibu bisa ubah kata sandi, divisi, nomor WhatsApp, atau email alternatif lewat menu <strong>Profil</strong>.',
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('profil')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Profil →</button>`
+        };
+      }
+
+      // 10. Role Admin: cek pendingan persetujuan rinci
       if ((ql.includes('antrean') || ql.includes('pending') || ql.includes('belum disetujui') || ql.includes('persetujuan')) && state.user?.peran === 'admin') {
         const pending = state.adminBookings.filter((x) => x.status === 'menunggu' || x.status === 'penjadwalan_ulang');
         showMaruAdminPendingCards(pending);
@@ -8305,7 +8559,7 @@
         };
       }
 
-      // 4. Jadwal / Pengajuan Saya
+      // 11. Jadwal / Pengajuan Saya
       if (ql.includes('pengajuan saya') || ql.includes('jadwal saya') || ql.includes('riwayat saya') || ql.includes('status saya')) {
         if (!state.user) {
           return {
@@ -8328,13 +8582,13 @@
         };
       }
 
-      // 5. Intent Pesan / Booking Ruangan Langsung via Chat!
+      // 12. Intent Pesan / Booking Ruangan Langsung via Chat!
       if (/\b(pesan|pinjam|booking|book|ajukan|reservasi)\b/.test(ql)) {
         startMaruGuidedBooking({ roomId: matchedRoom?.id || '', dateIso: dateIso || '', startHm: startHm || '', endHm: endHm || '' });
         return { handled: true };
       }
 
-      // 6. Intent Kapasitas / Fasilitas Ruangan
+      // 13. Intent Kapasitas / Fasilitas Ruangan
       const capAsk = ql.match(/(\d{2,3})\s*(orang|peserta|kursi|org)/);
       if (capAsk || ql.includes('kapasitas') || ql.includes('proyektor') || ql.includes('zoom') || ql.includes('sound') || ql.includes('panggung')) {
         let matches = [...publikRooms];
@@ -8353,7 +8607,7 @@
         };
       }
 
-      // 7. Intent Cek Ruang Kosong / Tersedia
+      // 14. Intent Cek Ruang Kosong / Tersedia
       if (/\b(kosong|tersedia|available|free|bisa dipakai|siap)\b/.test(ql) || (dateIso && !ql.includes('jadwal') && !ql.includes('agenda'))) {
         const dayEvents = state.schedule.filter((e) =>
           e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate &&
@@ -8393,11 +8647,25 @@
         };
       }
 
-      // 8. Intent Jadwal / Agenda
+      // 15. Intent Jadwal / Agenda pada Tanggal Tertentu
       if (/\b(jadwal|agenda|rapat|kegiatan|acara)\b/.test(ql)) {
         const dayEvents = state.schedule
           .filter((e) => e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
           .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
+        if (!dayEvents.length && !dateIso) {
+          // Coba cari berdasarkan kata kunci agenda/PIC sebelum menyatakan kosong
+          const words = ql.replace(/\b(jadwal|agenda|rapat|kegiatan|acara|dimana|di|mana|kapan|ruang|ruangan|ada|apa|saja|yang|hari|ini|besok)\b/g, '').trim().split(/\s+/).filter((w) => w.length >= 3);
+          if (words.length) {
+            const foundEv = state.schedule.filter((e) => {
+              const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
+              return words.every((w) => hay.includes(w));
+            }).slice(0, 4);
+            if (foundEv.length) {
+              const rows = foundEv.map((e) => `• <strong>${escapeHtml(e.keterangan_kegiatan)}</strong><br><span class="text-ink-muted">${escapeHtml(e.nama_ruangan)} · ${formatIdDate(e.tanggal_mulai)} (${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB)</span>`).join('<br>');
+              return { html: `Ketemu! Ini jadwal yang cocok:<br>${rows}` };
+            }
+          }
+        }
         if (!dayEvents.length) {
           return {
             html: `Belum ada agenda rapat pada <strong>${dateLabel}</strong>. Semua ruang rapat publik siap dipakai.`,
@@ -8411,7 +8679,7 @@
         };
       }
 
-      // 9. Panduan & Ruangan Spesifik
+      // 16. Panduan & Ruangan Spesifik & Pencarian Cerdas Agenda/PIC
       if (ql.includes('batal') || ql.includes('jadwal ulang') || ql.includes('reschedule')) {
         return {
           html: 'Untuk <strong>ubah jadwal</strong> atau <strong>batalkan peminjaman</strong>, buka tab <strong>Saya</strong> di pojok kanan bawah lalu pilih pengajuannya. Pembatalan otomatis membuka ruangan lagi untuk unit lain.',
@@ -8432,8 +8700,21 @@
         };
       }
 
+      // Pencarian bebas terhadap nama kegiatan / PIC / divisi di jadwal
+      const freeTerms = ql.replace(/\b(apa|siapa|kapan|dimana|di|mana|ruang|ruangan|ada|yang|untuk|dengan|dari|ke|pada|ini|itu|tolong|cek|cari|info)\b/g, '').trim().split(/\s+/).filter((w) => w.length >= 3);
+      if (freeTerms.length) {
+        const hits = state.schedule.filter((e) => {
+          const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
+          return freeTerms.every((w) => hay.includes(w));
+        }).slice(0, 4);
+        if (hits.length) {
+          const rows = hits.map((e) => `• <strong>${escapeHtml(e.keterangan_kegiatan)}</strong><br><span class="text-ink-muted">${escapeHtml(e.nama_ruangan)} · ${formatIdDate(e.tanggal_mulai)} (${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB) · PIC: ${escapeHtml(e.nama_pic || '-')}</span>`).join('<br>');
+          return { html: `Ini data kegiatan yang Maru temukan:<br>${rows}` };
+        }
+      }
+
       return {
-        html: 'Maru siap bantu! Coba tanyakan misalnya:<br>• <em>"Ruangan apa yang kosong Senin 4 Januari 2027?"</em><br>• <em>"Pesan Ruang Arjuna besok jam 09.00–11.00"</em><br>• <em>"Ruangan muat 100 orang?"</em><br>• <em>"Jadwal hari ini apa saja?"</em>',
+        html: 'Maru belum menemukan info persis untuk pertanyaan itu, tapi bisa bantu hal-hal berikut:<br>• <em>"Ruangan kosong Senin 4 Jan 2027?"</em><br>• <em>"Pesan Ruang Arjuna besok jam 09.00–11.00"</em><br>• <em>"Maghrib jam berapa?"</em> atau <em>"Cuaca Jogja?"</em><br>• <em>"Alamat kantor OJK DIY?"</em>',
         actions: `<button type="button" onclick="startMaruGuidedBooking()" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang di Chat</button>
                   <button type="button" onclick="closeMaruChat();navigateTo('ruangan')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Lihat Ruangan</button>`
       };
@@ -8450,12 +8731,17 @@
       hapticTap(6);
       showMaruTyping(true);
       setTimeout(() => {
-        showMaruTyping(false);
-        const res = answerMaruQuery(text);
-        if (res?.handled) return;
-        if (res?.guidedNext) { advanceMaruBookingStep(); return; }
-        appendMaruBubble('bot', res.html, res.actions || '');
-      }, 240);
+        try {
+          showMaruTyping(false);
+          const res = answerMaruQuery(text);
+          if (res?.handled) return;
+          if (res?.guidedNext) { advanceMaruBookingStep(); return; }
+          appendMaruBubble('bot', res?.html || 'Siap! Coba tanyakan ruangan kosong, jadwal, atau ketuk Pesan di chat ya.', res?.actions || '');
+        } catch (_) {
+          showMaruTyping(false);
+          appendMaruBubble('bot', 'Maaf, Maru sempat keliru memproses pertanyaan barusan. Boleh ulangi dengan kalimat singkat, misalnya <em>"Ruangan kosong hari ini?"</em>');
+        }
+      }, 220);
     }
 
     // ========================================================================
