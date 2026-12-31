@@ -1892,6 +1892,14 @@
 
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
+            <h4 class="font-heading font-bold text-sm text-ink">Kosakata Sering Ditanyakan (Belajar Otomatis)</h4>
+            <button type="button" onclick="clearMaruLearnedVocab()" class="text-[11px] font-semibold text-ink-muted hover:text-ojk cursor-pointer">Bersihkan</button>
+          </div>
+          <div id="adminMaruLearnedList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <h4 class="font-heading font-bold text-sm text-ink">Daftar Pengetahuan Kustom Maru</h4>
             <span id="maruSkillCountBadge" class="px-2.5 py-0.5 rounded-full bg-stone-100 text-[11px] font-bold text-ink tabular-nums">0 skill</span>
           </div>
@@ -7525,15 +7533,16 @@
     })();
 
     // ========================================================================
-    // SIMARU v13.0 EXIT LOCK 3 LAPIS (Overscroll None + Edge-Swipe Guard + User-Activated History)
+    // SIMARU v13.5 EXIT LOCK 3 LAPIS (Distinct Hash State #simaru-app + Edge Guard + Overscroll None)
     // ========================================================================
     let simaruAllowExit = false;
     let simaruGuardArmed = false;
 
     function pushSimaruGuardState(force = false) {
       try {
-        if (force || !history.state || !history.state.simaruGuard) {
-          history.pushState({ simaruGuard: true, ts: Date.now() }, '', location.href);
+        const base = location.href.split('#')[0];
+        if (force || location.hash !== '#simaru-app') {
+          history.pushState({ simaruGuard: true, ts: Date.now() }, '', `${base}#simaru-app`);
         }
       } catch (_) {}
     }
@@ -7541,8 +7550,11 @@
     function armSimaruExitLockOnUserGesture() {
       if (simaruGuardArmed) return;
       simaruGuardArmed = true;
-      pushSimaruGuardState(true);
-      pushSimaruGuardState(true);
+      try {
+        const base = location.href.split('#')[0];
+        history.replaceState({ simaruRoot: true }, '', `${base}#simaru-root`);
+        history.pushState({ simaruGuard: true, ts: Date.now() }, '', `${base}#simaru-app`);
+      } catch (_) {}
     }
 
     function confirmExitSimaruApp() {
@@ -7550,21 +7562,21 @@
       closeModal('exitLockModal');
       setTimeout(() => {
         try { window.close(); } catch (_) {}
-        history.go(-3);
+        history.go(-2);
       }, 120);
     }
 
     (function initExitLockGuard() {
-      // Lapis 1: Pasang history guard setelah ada sentuhan/klik nyata pertama (syarat Chrome Android & Safari iOS)
+      // Lapis 1: Pasang distinct hash guard (#simaru-root -> #simaru-app) pada sentuhan pertama (syarat Chrome Android & Safari iOS)
       ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evName) => {
         window.addEventListener(evName, armSimaruExitLockOnUserGesture, { once: true, passive: true });
       });
 
-      // Lapis 2: Cegah gestur geser dari tepi kiri/kanan layar (< 24px) agar browser tidak langsung back/exit
+      // Lapis 2: Cegah gestur geser dari tepi kiri/kanan layar (< 26px) agar browser tidak langsung back/exit
       document.addEventListener('touchstart', (ev) => {
         if (!ev.touches || ev.touches.length !== 1) return;
         const x = ev.touches[0].clientX;
-        const nearEdge = x < 24 || x > (window.innerWidth - 24);
+        const nearEdge = x < 26 || x > (window.innerWidth - 26);
         if (!nearEdge) return;
         const inScrollable = ev.target?.closest?.('.snap-carousel, .overflow-x-auto, input, textarea');
         if (!inScrollable) {
@@ -7572,9 +7584,10 @@
         }
       }, { passive: false });
 
-      // Lapis 3: Intersep popstate (tutup modal/tab dulu, jika di Beranda tampilkan dialog Keluar)
-      window.addEventListener('popstate', () => {
+      // Lapis 3: Intersep popstate / hashchange (tutup modal/tab dulu, jika di Beranda tampilkan dialog Keluar)
+      const handleBackIntercept = () => {
         if (simaruAllowExit) return;
+        if (location.hash === '#simaru-app') return;
         const lb = document.getElementById('roomLightbox');
         if (lb && lb.classList.contains('is-open')) { closeRoomLightbox(); pushSimaruGuardState(true); return; }
         const maru = document.getElementById('maruChatModal');
@@ -7593,7 +7606,9 @@
         }
         pushSimaruGuardState(true);
         openModal('exitLockModal');
-      });
+      };
+      window.addEventListener('popstate', handleBackIntercept);
+      window.addEventListener('hashchange', handleBackIntercept);
     })();
 
     // ========================================================================
@@ -7775,11 +7790,67 @@
       });
     }
 
+    function getMaruLearnedVocab() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('simaruMaruLearnedV135') || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (_) { return {}; }
+    }
+
+    function learnMaruFromChat(rawText, matchedIntent = true) {
+      const clean = String(rawText || '').trim().toLowerCase();
+      if (clean.length < 4 || clean.length > 90) return;
+      // Jangan simpan email atau nomor telepon (aman PII)
+      if (/@|\d{9,}/.test(clean)) return;
+      const store = getMaruLearnedVocab();
+      const key = clean.replace(/[^\w\s-]/g, '').replace(/\s+/g, ' ').trim();
+      if (!key || key.length < 4) return;
+      if (!store[key]) store[key] = { count: 0, unanswered: 0, lastAt: Date.now() };
+      store[key].count += 1;
+      if (!matchedIntent) store[key].unanswered += 1;
+      store[key].lastAt = Date.now();
+      // Simpan maks 40 frasa teratas
+      const entries = Object.entries(store).sort((a, b) => b[1].count - a[1].count).slice(0, 40);
+      localStorage.setItem('simaruMaruLearnedV135', JSON.stringify(Object.fromEntries(entries)));
+    }
+
+    function promoteLearnedPhraseToSkill(phrase) {
+      syncMaruSkillsFromDom();
+      const keys = String(phrase || '').split(/\s+/).filter((w) => w.length >= 3).slice(0, 4).join(', ');
+      state.maruSettings.skills.unshift({
+        judul: `Info: ${phrase.slice(0, 36)}`,
+        kata_kunci: keys || phrase,
+        jawaban: '',
+        aktif: true
+      });
+      renderAdminMaruSettings();
+    }
+
+    function clearMaruLearnedVocab() {
+      localStorage.removeItem('simaruMaruLearnedV135');
+      renderAdminMaruSettings();
+    }
+
     function renderAdminMaruSettings() {
       const cfg = state.maruSettings || DEFAULT_MARU_SETTINGS;
       setMaruOpacity(cfg.opacity || 68, false);
       const gr = document.getElementById('admMaruGreetingToggle');
       if (gr) gr.checked = cfg.show_greeting !== false;
+
+      // Render Kosakata Sering Ditanyakan (Self-Learning Inbox)
+      const learnedBox = document.getElementById('adminMaruLearnedList');
+      if (learnedBox) {
+        const entries = Object.entries(getMaruLearnedVocab()).sort((a, b) => b[1].count - a[1].count).slice(0, 10);
+        learnedBox.innerHTML = entries.length
+          ? entries.map(([phrase, meta]) => `
+              <button type="button" onclick="promoteLearnedPhraseToSkill('${escapeHtml(phrase).replace(/'/g, '')}')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-ojk-soft border border-stone-200 hover:border-ojk-border text-xs text-ink inline-flex items-center gap-1.5 cursor-pointer" title="Klik untuk jadikan Skill Maru">
+                <span>${escapeHtml(phrase)}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-white text-[10px] font-bold text-ojk tabular-nums">${meta.count}x</span>
+                <span class="text-[10px] font-bold text-ojk">+ Skill</span>
+              </button>`).join('')
+          : '<p class="text-xs text-ink-muted">Belum ada kosakata baru dari chat pengguna. Frasa yang sering ditanyakan peminjam akan muncul otomatis di sini.</p>';
+      }
+
       const skills = cfg.skills || [];
       const cnt = document.getElementById('maruSkillCountBadge');
       if (cnt) cnt.textContent = `${skills.length} skill`;
@@ -8355,7 +8426,49 @@
         startHm = `${String(sh).padStart(2, '0')}:${sm}`;
         endHm = `${String(Math.min(23, sh + 2)).padStart(2, '0')}:${sm}`;
       }
-      return { dateIso, startHm, endHm };
+      let monthFilter = null;
+      let yearFilter = null;
+      const monYearMatch = q.match(/\b(januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+(20\d{2})\b/);
+      const yearOnlyMatch = q.match(/\b(202[4-9]|203\d)\b/);
+      if (monYearMatch && !dmyText) {
+        monthFilter = `${monYearMatch[2]}-${String(months[monYearMatch[1]]).padStart(2, '0')}`;
+      } else if (q.includes('bulan lalu')) {
+        const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        monthFilter = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      } else if (q.includes('bulan ini')) {
+        monthFilter = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      if (q.includes('tahun lalu') || q.includes('tahun sebelumnya')) {
+        yearFilter = String(now.getFullYear() - 1);
+      } else if (yearOnlyMatch && !dateIso && !monthFilter) {
+        yearFilter = yearOnlyMatch[1];
+      }
+
+      return { dateIso, startHm, endHm, monthFilter, yearFilter };
+    }
+
+    function renderMaruAgendaDetailCards(events, headingText) {
+      const cards = events.slice(0, 5).map((e) => {
+        const sm = statusMeta(e.status);
+        const eq = Array.isArray(e.kelengkapan_penunjang) && e.kelengkapan_penunjang.length ? e.kelengkapan_penunjang.join(', ') : '';
+        return `
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/90 space-y-1 text-[11.5px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-ojk truncate">${escapeHtml(e.nama_ruangan)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold border shrink-0 ${sm.cls}">${sm.label}</span>
+            </div>
+            <p class="font-semibold text-ink leading-snug">${escapeHtml(e.keterangan_kegiatan)}</p>
+            <p class="text-ink-muted tabular-nums">${formatIdDate(e.tanggal_mulai)} · ${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB</p>
+            <p class="text-ink-muted">PIC: <strong>${escapeHtml(e.nama_pic || '-')}</strong>${e.nama_unit ? ' · ' + escapeHtml(e.nama_unit) : ''}</p>
+            ${e.model_penataan && e.model_penataan !== 'Standar' ? `<p class="text-ink-muted">Tata letak: ${escapeHtml(e.model_penataan)}</p>` : ''}
+            ${eq ? `<p class="text-ink-muted">Perlengkapan: ${escapeHtml(eq)}</p>` : ''}
+            <div class="pt-1">
+              <button type="button" onclick="closeMaruChat();openPublicAgendaDetail('${escapeHtml(e.id)}')" class="px-2.5 py-1 rounded-full bg-[#1E1918] text-white text-[10.5px] font-semibold cursor-pointer">Detail &amp; Surat →</button>
+            </div>
+          </div>`;
+      }).join('');
+      const more = events.length > 5 ? `<p class="text-[11px] text-ink-muted mt-1.5">Menampilkan 5 dari <strong>${events.length} kegiatan</strong> yang ditemukan.</p>` : '';
+      return `<p class="font-semibold mb-1.5">${headingText}</p><div class="space-y-2">${cards}</div>${more}`;
     }
 
     function normalizeMaruSlang(text) {
@@ -8372,7 +8485,7 @@
     function answerMaruQuery(rawText) {
       const q = String(rawText || '').trim();
       const ql = normalizeMaruSlang(q);
-      const { dateIso, startHm, endHm } = parseMaruDateAndTime(ql);
+      const { dateIso, startHm, endHm, monthFilter, yearFilter } = parseMaruDateAndTime(ql);
       const targetDate = dateIso || toLocalIso();
       const dateLabel = formatIdDate(targetDate);
       const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form);
@@ -8647,34 +8760,57 @@
         };
       }
 
-      // 15. Intent Jadwal / Agenda pada Tanggal Tertentu
-      if (/\b(jadwal|agenda|rapat|kegiatan|acara)\b/.test(ql)) {
+      // 15. Intent Jadwal / Agenda / Histori Detail (Tanggal apapun, Bulan, atau Tahun 2025-2027+)
+      if (/\b(jadwal|agenda|rapat|kegiatan|acara|histori|riwayat|arsip|sebelumnya)\b/.test(ql) || monthFilter || yearFilter) {
+        const stopW = /\b(jadwal|agenda|rapat|kegiatan|acara|histori|riwayat|arsip|detail|rinci|lengkap|hari|ini|besok|lusa|bulan|tahun|lalu|sebelumnya|apa|saja|yang|ada|di|pada|untuk|tolong|cari|cek|lihat|tampilkan|info|data|tanggal|202\d)\b/g;
+        const kwTerms = ql.replace(stopW, '').trim().split(/\s+/).filter((w) => w.length >= 3);
+
+        // A. Pencarian Histori / Bulanan / Tahunan
+        if (monthFilter || yearFilter || ql.includes('histori') || ql.includes('riwayat') || ql.includes('tahun lalu') || ql.includes('tahun sebelumnya')) {
+          let pool = [...state.schedule];
+          if (monthFilter) pool = pool.filter((e) => String(e.tanggal_mulai || '').startsWith(monthFilter));
+          else if (yearFilter) pool = pool.filter((e) => String(e.tanggal_mulai || '').startsWith(yearFilter));
+          if (matchedRoom) pool = pool.filter((e) => e.ruangan_id === matchedRoom.id);
+          if (kwTerms.length) {
+            const kwFiltered = pool.filter((e) => {
+              const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
+              return kwTerms.some((w) => hay.includes(w));
+            });
+            if (kwFiltered.length) pool = kwFiltered;
+          }
+          pool.sort((a, b) => `${b.tanggal_mulai} ${b.jam_mulai}`.localeCompare(`${a.tanggal_mulai} ${a.jam_mulai}`));
+          const periodLbl = monthFilter ? `bulan ${monthFilter}` : (yearFilter ? `tahun ${yearFilter}` : 'riwayat tersimpan');
+          if (!pool.length) {
+            return { html: `Belum ditemukan catatan kegiatan pada <strong>${periodLbl}</strong> di database Simaru.` };
+          }
+          return {
+            html: renderMaruAgendaDetailCards(pool, `Ditemukan <strong>${pool.length} kegiatan</strong> pada ${periodLbl}:`)
+          };
+        }
+
+        // B. Agenda Detail Tanggal Tertentu (Hari ini, Besok, Lusa, atau Tanggal Apapun!)
         const dayEvents = state.schedule
           .filter((e) => e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
+          .filter((e) => !matchedRoom || e.ruangan_id === matchedRoom.id)
           .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
-        if (!dayEvents.length && !dateIso) {
-          // Coba cari berdasarkan kata kunci agenda/PIC sebelum menyatakan kosong
-          const words = ql.replace(/\b(jadwal|agenda|rapat|kegiatan|acara|dimana|di|mana|kapan|ruang|ruangan|ada|apa|saja|yang|hari|ini|besok)\b/g, '').trim().split(/\s+/).filter((w) => w.length >= 3);
-          if (words.length) {
-            const foundEv = state.schedule.filter((e) => {
-              const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
-              return words.every((w) => hay.includes(w));
-            }).slice(0, 4);
-            if (foundEv.length) {
-              const rows = foundEv.map((e) => `• <strong>${escapeHtml(e.keterangan_kegiatan)}</strong><br><span class="text-ink-muted">${escapeHtml(e.nama_ruangan)} · ${formatIdDate(e.tanggal_mulai)} (${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB)</span>`).join('<br>');
-              return { html: `Ketemu! Ini jadwal yang cocok:<br>${rows}` };
-            }
+
+        if (!dayEvents.length && !dateIso && kwTerms.length) {
+          const foundEv = state.schedule.filter((e) => {
+            const hay = `${e.keterangan_kegiatan} ${e.nama_pic} ${e.nama_unit} ${e.nama_ruangan}`.toLowerCase();
+            return kwTerms.every((w) => hay.includes(w));
+          }).sort((a, b) => `${b.tanggal_mulai}`.localeCompare(`${a.tanggal_mulai}`));
+          if (foundEv.length) {
+            return { html: renderMaruAgendaDetailCards(foundEv, `Ketemu <strong>${foundEv.length} kegiatan</strong> yang cocok:`) };
           }
         }
         if (!dayEvents.length) {
           return {
-            html: `Belum ada agenda rapat pada <strong>${dateLabel}</strong>. Semua ruang rapat publik siap dipakai.`,
-            actions: `<button type="button" onclick="startMaruGuidedBooking({dateIso:'${escapeHtml(targetDate)}'})" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang →</button>`
+            html: `Belum ada agenda rapat pada <strong>${dateLabel}</strong>${matchedRoom ? ' di <strong>' + escapeHtml(matchedRoom.nama) + '</strong>' : ''}. Seluruh ruangan siap digunakan.`,
+            actions: `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(matchedRoom?.id || '')}',dateIso:'${escapeHtml(targetDate)}'})" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang →</button>`
           };
         }
-        const evHtml = dayEvents.slice(0, 6).map((e) => `• <strong>${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB</strong> · ${escapeHtml(e.nama_ruangan)}<br><span class="text-ink-muted">${escapeHtml(e.keterangan_kegiatan)} (${escapeHtml(e.nama_pic || '-')})</span>`).join('<br>');
         return {
-          html: `Agenda pada <strong>${dateLabel}</strong> (${dayEvents.length} kegiatan):<br>${evHtml}`,
+          html: renderMaruAgendaDetailCards(dayEvents, `Rincian agenda pada <strong>${dateLabel}</strong> (${dayEvents.length} kegiatan):`),
           actions: `<button type="button" onclick="state.selectedDate='${escapeHtml(targetDate)}';renderCalendar();closeMaruChat();navigateTo('jadwal')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat di Kalender</button>`
         };
       }
@@ -8714,7 +8850,8 @@
       }
 
       return {
-        html: 'Maru belum menemukan info persis untuk pertanyaan itu, tapi bisa bantu hal-hal berikut:<br>• <em>"Ruangan kosong Senin 4 Jan 2027?"</em><br>• <em>"Pesan Ruang Arjuna besok jam 09.00–11.00"</em><br>• <em>"Maghrib jam berapa?"</em> atau <em>"Cuaca Jogja?"</em><br>• <em>"Alamat kantor OJK DIY?"</em>',
+        isFallback: true,
+        html: 'Maru belum menemukan info persis untuk pertanyaan itu, tapi bisa bantu hal-hal berikut:<br>• <em>"Detail agenda 30 Desember 2026"</em> atau <em>"Histori rapat 2026"</em><br>• <em>"Ruangan kosong Senin 4 Jan 2027?"</em><br>• <em>"Pesan Ruang Arjuna besok jam 09.00–11.00"</em><br>• <em>"Maghrib jam berapa?"</em> atau <em>"Alamat kantor OJK DIY?"</em>',
         actions: `<button type="button" onclick="startMaruGuidedBooking()" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang di Chat</button>
                   <button type="button" onclick="closeMaruChat();navigateTo('ruangan')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Lihat Ruangan</button>`
       };
@@ -8734,6 +8871,7 @@
         try {
           showMaruTyping(false);
           const res = answerMaruQuery(text);
+          learnMaruFromChat(text, !res?.isFallback);
           if (res?.handled) return;
           if (res?.guidedNext) { advanceMaruBookingStep(); return; }
           appendMaruBubble('bot', res?.html || 'Siap! Coba tanyakan ruangan kosong, jadwal, atau ketuk Pesan di chat ya.', res?.actions || '');
