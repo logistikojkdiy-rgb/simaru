@@ -370,6 +370,30 @@
     .wa-dot:nth-child(3) { animation-delay: 0.32s; }
 
     /* ========================================================================
+       GLOBAL TACTILE & MORPH FEEDBACK (Semua Tombol Aplikasi v14.2)
+       ======================================================================== */
+    button:not(:disabled), [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 180ms ease,
+                  border-color 180ms ease,
+                  color 180ms ease,
+                  box-shadow 180ms ease,
+                  opacity 150ms ease;
+    }
+    button:not(:disabled):active, [role="button"]:active {
+      transform: scale(0.96);
+    }
+    button.simaru-tactile-pulse {
+      transform: scale(0.955);
+      box-shadow: 0 0 0 3px rgba(139, 30, 36, 0.14);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled), [role="button"] { transition: none !important; }
+      button:not(:disabled):active, [role="button"]:active { transform: none !important; }
+    }
+
+    /* ========================================================================
        MARU CHAT ACTION BUTTON MORPH (Click -> Loading Spinner -> Emerald Checkmark)
        ======================================================================== */
     @keyframes maruBtnSpin {
@@ -1411,50 +1435,51 @@
       </div>
     </section>
 
-    <!-- VIEW 4: PENGAJUAN SAYA & ARSIP RIWAYAT PENGGUNA -->
-    <section id="view-riwayat" class="app-view hidden space-y-5">
+    <!-- VIEW 4: PENGAJUAN SAYA & ARSIP RIWAYAT PENGGUNA (v14.2 Seamless & Compact) -->
+    <section id="view-riwayat" class="app-view hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">Pengajuan &amp; arsip saya</h2>
-          <p class="text-sm text-ink-muted mt-0.5">Pantau status, riwayat, dan unduh surat PDF.</p>
+          <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-ink tracking-tight">Pengajuan &amp; arsip saya</h2>
+          <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Pantau status, ubah jadwal, dan unduh surat PDF.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="exportMyBookingsExcel()" class="px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-semibold hover:bg-emerald-100 min-h-[42px] inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8"/></svg>
-            Unduh Riwayat (.xlsx)
+        <div class="grid grid-cols-3 sm:flex items-center gap-2">
+          <button type="button" onclick="exportMyBookingsExcel()" class="px-3 py-2 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 min-h-[40px] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8"/></svg>
+            <span>Excel</span>
           </button>
-          <button type="button" onclick="navigateTo('profil')" class="px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-ink text-xs sm:text-sm font-semibold hover:bg-zinc-50 min-h-[42px] inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-            Profil saya
+          <button type="button" onclick="navigateTo('profil')" class="px-3 py-2 rounded-full border border-stone-200 bg-white text-ink text-xs font-semibold hover:bg-stone-50 min-h-[40px] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <span>Profil</span>
           </button>
-          <button type="button" onclick="navigateTo('ajukan')" class="px-4 py-2.5 rounded-xl bg-ojk text-white text-xs sm:text-sm font-semibold hover:bg-ojk-dark min-h-[42px]">+ Ajukan baru</button>
+          <button type="button" onclick="navigateTo('ajukan')" class="px-3.5 py-2 rounded-full bg-ojk text-white text-xs font-semibold hover:bg-ojk-dark min-h-[40px] inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shadow-sm">+ Ajukan</button>
         </div>
       </div>
 
-      <!-- Sub-tab Aktif vs Arsip -->
-      <div class="inline-flex rounded-xl border border-zinc-200 bg-zinc-100 p-1 text-xs font-semibold">
-        <button type="button" id="myTabActiveBtn" onclick="setMyHistoryTab('active')" class="px-4 py-2 rounded-lg bg-white text-ink shadow-sm inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          Aktif &amp; Mendatang
+      <!-- Sub-tab Aktif vs Arsip (Full-width segmented pill di mobile) -->
+      <div class="grid grid-cols-2 sm:inline-flex rounded-full border border-stone-200/90 bg-stone-100/90 p-1 text-xs font-semibold">
+        <button type="button" id="myTabActiveBtn" onclick="setMyHistoryTab('active')" class="px-4 py-2 rounded-full bg-white text-ink shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-ojk shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="truncate">Aktif &amp; Mendatang</span>
         </button>
-        <button type="button" id="myTabArchiveBtn" onclick="setMyHistoryTab('archive')" class="px-4 py-2 rounded-lg text-ink-muted inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-          Arsip Riwayat Saya
+        <button type="button" id="myTabArchiveBtn" onclick="setMyHistoryTab('archive')" class="px-4 py-2 rounded-full text-ink-muted inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          <span class="truncate">Arsip Riwayat</span>
         </button>
       </div>
 
-      <div class="bg-white border border-zinc-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 items-end">
+      <!-- Filter Ringkas 2-Kolom (Hemat 50% ruang layar HP) -->
+      <div class="editorial-card rounded-2xl p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
         <div>
-          <label for="myFilterStart" class="block text-xs font-semibold text-ink-muted mb-1">Dari tanggal</label>
-          <input id="myFilterStart" type="date" onchange="renderMyBookings()" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+          <label for="myFilterStart" class="block text-[11px] font-semibold text-ink-muted mb-1">Dari</label>
+          <input id="myFilterStart" type="date" onchange="renderMyBookings()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm min-h-[40px]">
         </div>
         <div>
-          <label for="myFilterEnd" class="block text-xs font-semibold text-ink-muted mb-1">Sampai tanggal</label>
-          <input id="myFilterEnd" type="date" onchange="renderMyBookings()" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
+          <label for="myFilterEnd" class="block text-[11px] font-semibold text-ink-muted mb-1">Sampai</label>
+          <input id="myFilterEnd" type="date" onchange="renderMyBookings()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm min-h-[40px]">
         </div>
         <div>
-          <label for="myFilterStatus" class="block text-xs font-semibold text-ink-muted mb-1">Status kegiatan</label>
-          <select id="myFilterStatus" onchange="renderMyBookings()" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm bg-white min-h-[42px]">
+          <label for="myFilterStatus" class="block text-[11px] font-semibold text-ink-muted mb-1">Status</label>
+          <select id="myFilterStatus" onchange="renderMyBookings()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs sm:text-sm bg-white min-h-[40px]">
             <option value="all">Semua status</option>
             <option value="disetujui">Disetujui</option>
             <option value="menunggu">Menunggu</option>
@@ -1463,7 +1488,7 @@
             <option value="dibatalkan">Dibatalkan</option>
           </select>
         </div>
-        <button type="button" onclick="resetMyFilters()" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-ink hover:bg-zinc-50 min-h-[42px]">Reset filter</button>
+        <button type="button" onclick="resetMyFilters()" class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-ink hover:bg-stone-100 min-h-[40px] cursor-pointer">Reset filter</button>
       </div>
 
       <div id="myBookingsContainer" class="space-y-4"></div>
@@ -2596,13 +2621,22 @@
       return `${hh}:${mm}:${ss}.${ms} WIB`;
     }
 
-    // Perbaiki tautan ImageKit agar ringan dan selalu tampil (hapus ?updatedAt=. yang rentan cache macet)
+    // Perbaiki tautan ImageKit agar ringan, tajam, dan selalu tampil (perbaiki duplikat folder NOV2025 yang menyebabkan 404!)
     function optimizeImageUrl(url, width = 720) {
       if (!url) return '';
-      const clean = String(url).trim();
+      let clean = String(url).trim();
+      // Fix broken duplicated folder prefix saved in DB for NOV 2025 room photos (all 16 verified 200 OK!)
+      clean = clean.replace(
+        '/KATALOG%20RUANGAN%20OJK%20DIY/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/',
+        '/OJK%20DIY%20-%20KATALOG%20RUANGAN%20UPDATE%20NOVEMBER%202025/'
+      );
+      clean = clean.replace(
+        '/KATALOG RUANGAN OJK DIY/OJK DIY - KATALOG RUANGAN UPDATE NOVEMBER 2025/',
+        '/OJK DIY - KATALOG RUANGAN UPDATE NOVEMBER 2025/'
+      );
       if (clean.includes('ik.imagekit.io')) {
         const base = clean.split('?')[0];
-        return `${base}?tr=w-${width},q-80,f-auto`;
+        return `${base}?tr=w-${width},q-82,f-auto`;
       }
       return clean;
     }
@@ -3584,7 +3618,7 @@
         <div class="space-y-4">
           <div class="space-y-2">
             <div onclick="openCurrentRoomDetailLightbox()" class="relative rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80 cursor-zoom-in group">
-              <img id="roomDetailMainImg" src="${escapeHtml(mediaItems[0].url)}" alt="${escapeHtml(room.nama)}" class="w-full h-44 sm:h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
+              <img id="roomDetailMainImg" src="${escapeHtml(mediaItems[0].url)}" alt="${escapeHtml(room.nama)}" onerror="this.onerror=null;this.src='${escapeHtml(roomPlaceholderDataUri(room.nama))}'" class="w-full h-44 sm:h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
               <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[11px] font-bold shadow-sm ${live.isBusyNow ? 'text-ojk' : 'text-emerald-700'}">
                 <span class="w-1.5 h-1.5 rounded-full ${live.isBusyNow ? 'bg-ojk' : 'bg-emerald-500'}"></span>
                 ${live.isBusyNow ? 'Dipakai s.d. ' + live.busyUntil : 'Tersedia sekarang'}
@@ -3594,7 +3628,7 @@
                 ${mediaItems.length > 1 ? `1/${mediaItems.length} · Perbesar` : 'Perbesar'}
               </span>
             </div>
-            ${mediaItems.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${mediaItems.map((it, idx) => `<button type="button" onclick="selectRoomDetailThumb(${idx}, this)" class="room-thumb-btn shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 cursor-pointer ${idx === 0 ? 'border-ojk' : 'border-stone-200'}"><img src="${escapeHtml(it.thumb)}" alt="" class="w-full h-full object-cover"></button>`).join('')}</div>` : ''}
+            ${mediaItems.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${mediaItems.map((it, idx) => `<button type="button" onclick="selectRoomDetailThumb(${idx}, this)" class="room-thumb-btn shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 cursor-pointer ${idx === 0 ? 'border-ojk' : 'border-stone-200'}"><img src="${escapeHtml(it.thumb)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(roomPlaceholderDataUri(room.nama))}'" class="w-full h-full object-cover"></button>`).join('')}</div>` : ''}
           </div>
           ${renderRoomTodayTimelineHtml(room)}
           <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -4745,19 +4779,19 @@
                       <p class="text-xs text-ink-muted">${escapeHtml(b.nama_ruangan)} • ${formatIdDate(b.tanggal_mulai)} (${shortTime(b.jam_mulai)} - ${shortTime(b.jam_selesai)} WIB)</p>
                       ${b.keterangan_status ? `<p class="text-xs text-ink-muted italic">Catatan: ${escapeHtml(b.keterangan_status)}</p>` : ''}
                     </div>
-                    <div class="flex flex-wrap gap-2 shrink-0">
-                      <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-ink hover:bg-stone-50 inline-flex items-center gap-2 min-h-[42px] text-left cursor-pointer">
+                    <div class="${state.myHistoryTab === 'active' ? 'grid grid-cols-3' : 'flex'} gap-2 shrink-0 w-full sm:w-auto">
+                      <button type="button" onclick="printBookingSlip('${escapeHtml(b.id)}')" class="px-2.5 sm:px-3.5 py-2 rounded-2xl border border-stone-200 bg-white text-ink hover:bg-stone-50 inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
                         <svg class="w-4 h-4 text-stone-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                        <span><span class="block text-xs font-semibold leading-tight">Cetak PDF</span><span class="block text-[10px] text-ink-muted leading-tight">Surat resmi &amp; QR</span></span>
+                        <span class="text-xs font-semibold leading-tight whitespace-nowrap">Cetak PDF</span>
                       </button>
                       ${state.myHistoryTab === 'active' ? `
-                      <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-2xl border border-sky-200 text-sky-800 bg-sky-50 hover:bg-sky-100 inline-flex items-center gap-2 min-h-[42px] text-left cursor-pointer">
+                      <button type="button" onclick="openUserRescheduleModal('${escapeHtml(b.id)}')" class="px-2.5 sm:px-3.5 py-2 rounded-2xl border border-sky-200 text-sky-800 bg-sky-50 hover:bg-sky-100 inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
                         <svg class="w-4 h-4 text-sky-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4l2 1"/></svg>
-                        <span><span class="block text-xs font-semibold leading-tight">Jadwal ulang</span><span class="block text-[10px] text-sky-700/80 leading-tight">Ubah tanggal/jam</span></span>
+                        <span class="text-xs font-semibold leading-tight whitespace-nowrap">Ubah jadwal</span>
                       </button>
-                      <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-3.5 py-2 rounded-2xl border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 inline-flex items-center gap-2 min-h-[42px] text-left cursor-pointer">
+                      <button type="button" onclick="openUserCancelModal('${escapeHtml(b.id)}')" class="px-2.5 sm:px-3.5 py-2 rounded-2xl border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
                         <svg class="w-4 h-4 text-red-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
-                        <span><span class="block text-xs font-semibold leading-tight">Batalkan</span><span class="block text-[10px] text-red-700/80 leading-tight">Hapus &amp; buka slot</span></span>
+                        <span class="text-xs font-semibold leading-tight whitespace-nowrap">Batalkan</span>
                       </button>` : ''}
                     </div>
                   </div>
@@ -9411,6 +9445,14 @@
       initBottomSheetDrag();
       initPullToRefresh();
       initSwipeToDismiss();
+      // Global tactile pulse + micro-haptic on every button click across the entire app (v14.2)
+      document.addEventListener('click', (ev) => {
+        const btn = ev.target?.closest?.('button');
+        if (!btn || btn.disabled) return;
+        hapticTap(7);
+        btn.classList.add('simaru-tactile-pulse');
+        setTimeout(() => btn.classList.remove('simaru-tactile-pulse'), 180);
+      }, { passive: true });
       renderLoadingSkeletons();
       document.getElementById('fTglMulai').value = state.selectedDate;
       document.getElementById('fTglSelesai').value = state.selectedDate;
