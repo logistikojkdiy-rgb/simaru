@@ -8438,7 +8438,7 @@
         dateIso: prefill.dateIso || '',
         startHm: prefill.startHm || '',
         endHm: prefill.endHm || '',
-        kegiatan: '',
+        kegiatan: prefill.kegiatan || '',
         penataan: 'Standar',
         catatan: '',
         hasPendingOverlap: false
@@ -8663,6 +8663,73 @@
       return bestScore > 0 ? best : null;
     }
 
+    // ========================================================================
+    // MARU BRAIN v15.0 — HYBRID MULTI-TURN CONVERSATIONAL ENGINE
+    // Memori Konteks Multi-Turn + Fuzzy Typo + 50+ Pemicu Diskusi + Jalur Hybrid AI Server
+    // ========================================================================
+    const maruContext = {
+      lastRoomId: '',
+      lastRoomName: '',
+      lastDateIso: '',
+      lastStartHm: '',
+      lastEndHm: '',
+      lastPeopleCount: 0,
+      lastTopic: '',
+      lastMatchedRooms: [],
+      history: [],
+      fallbackStreak: 0
+    };
+
+    function pushMaruHistory(role, rawHtmlOrText) {
+      const clean = String(rawHtmlOrText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 320);
+      if (!clean) return;
+      maruContext.history.push({ role, text: clean });
+      if (maruContext.history.length > 10) maruContext.history.shift();
+    }
+
+    function maruEditDistance(a, b) {
+      if (a === b) return 0;
+      if (Math.abs(a.length - b.length) > 2) return 3;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+          );
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function findMaruRoomsMentioned(ql, publikRooms) {
+      const words = ql.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
+      const found = [];
+      for (const r of publikRooms) {
+        const full = r.nama.toLowerCase();
+        const shortName = full.replace(/^(ruang rapat|ballroom|bale|ruang)\s+/i, '').trim();
+        let hit = ql.includes(full) || (shortName.length >= 4 && ql.includes(shortName)) || ((r.is_ballroom || full.includes('ballroom')) && /\bballroom\b/.test(ql));
+        if (!hit && shortName.length >= 4) {
+          hit = words.some((w) => maruEditDistance(w, shortName) <= (shortName.length >= 7 ? 2 : 1));
+        }
+        if (hit && !found.some((x) => x.id === r.id)) found.push(r);
+      }
+      return found;
+    }
+
+    function extractMaruActivityName(rawText) {
+      const m = String(rawText || '').match(/\b(?:untuk|buat|kegiatan|acara|agenda|keperluan)\s+(.+)$/i);
+      if (!m) return '';
+      let act = m[1]
+        .replace(/\b(?:pada|di|hari|tanggal|tgl|besok|lusa|senin|selasa|rabu|kamis|jumat|sabtu|minggu|jam|pukul)\b.*$/i, '')
+        .replace(/[?!.]+$/g, '')
+        .trim();
+      if (act.length < 4 || /^(saya|kita|kami|rapat saja|meeting|pinjam|pesan)$/i.test(act)) return '';
+      return act.charAt(0).toUpperCase() + act.slice(1);
+    }
+
     function parseMaruDateAndTime(rawText) {
       const q = String(rawText || '').toLowerCase();
       const now = new Date();
@@ -8690,38 +8757,75 @@
           if (candidate < new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0)) yr += 1;
         }
         dateIso = `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      } else if (q.includes('kemarin')) {
+        const d = new Date(now); d.setDate(d.getDate() - 1); dateIso = toLocalIso(d);
       } else if (q.includes('lusa')) {
         const d = new Date(now); d.setDate(d.getDate() + 2); dateIso = toLocalIso(d);
       } else if (q.includes('besok')) {
         const d = new Date(now); d.setDate(d.getDate() + 1); dateIso = toLocalIso(d);
       } else if (q.includes('hari ini') || q.includes('sekarang')) {
         dateIso = toLocalIso(now);
+      } else if (q.includes('akhir pekan') || q.includes('weekend')) {
+        const d = new Date(now);
+        const diff = (6 - d.getDay() + 7) % 7 || 7;
+        d.setDate(d.getDate() + diff);
+        dateIso = toLocalIso(d);
       } else {
         const dayMap = { minggu: 0, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, "jum'at": 5, sabtu: 6 };
+        const isNextWeek = q.includes('minggu depan') || q.includes('pekan depan');
+        let matchedDow = false;
         for (const [name, targetDow] of Object.entries(dayMap)) {
-          if (new RegExp(`\\b${name}\\b`).test(q)) {
+          if (new RegExp(`\\b${name}\\b`).test(q) && !(name === 'minggu' && q.includes('minggu depan'))) {
             const d = new Date(now);
             let diff = (targetDow - d.getDay() + 7) % 7;
             if (diff === 0) diff = 7;
+            if (isNextWeek && diff < 7) diff += 7;
             d.setDate(d.getDate() + diff);
             dateIso = toLocalIso(d);
+            matchedDow = true;
             break;
           }
+        }
+        if (!matchedDow && isNextWeek) {
+          const d = new Date(now); d.setDate(d.getDate() + 7); dateIso = toLocalIso(d);
         }
       }
 
       let startHm = null, endHm = null;
-      const timeRange = q.match(/(?:jam|pukul)?\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|s\.?d\.?|sampai|hingga)\s*(\d{1,2})[:.](\d{2})/);
-      const singleTime = q.match(/(?:jam|pukul)\s*(\d{1,2})(?:[:.](\d{2}))?/);
-      if (timeRange) {
-        startHm = `${String(timeRange[1]).padStart(2, '0')}:${timeRange[2]}`;
-        endHm = `${String(timeRange[3]).padStart(2, '0')}:${timeRange[4]}`;
+      const to24 = (h, suffixHint) => {
+        let n = Number(h);
+        if (n >= 1 && n <= 6 && /(siang|sore|malam)/.test(suffixHint || q)) n += 12;
+        return Math.min(23, Math.max(0, n));
+      };
+      const timeRangeColon = q.match(/(?:jam|pukul)?\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|s\.?d\.?|sampai|hingga)\s*(\d{1,2})[:.](\d{2})/);
+      const timeRangePlain = q.match(/(?:jam|pukul)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:-|–|s\.?d\.?|sampai|hingga)\s*(\d{1,2})(?:[:.](\d{2}))?(?:\s*(pagi|siang|sore))?/);
+      const singleTime = q.match(/(?:jam|pukul)\s*(\d{1,2})(?:[:.](\d{2}))?(?:\s*(pagi|siang|sore))?/);
+      if (timeRangeColon) {
+        startHm = `${String(to24(timeRangeColon[1])).padStart(2, '0')}:${timeRangeColon[2]}`;
+        endHm = `${String(to24(timeRangeColon[3])).padStart(2, '0')}:${timeRangeColon[4]}`;
+      } else if (timeRangePlain) {
+        const sh = to24(timeRangePlain[1], timeRangePlain[5]);
+        let eh = to24(timeRangePlain[3], timeRangePlain[5]);
+        if (eh <= sh && eh <= 6) eh += 12;
+        startHm = `${String(sh).padStart(2, '0')}:${timeRangePlain[2] || '00'}`;
+        endHm = `${String(eh).padStart(2, '0')}:${timeRangePlain[4] || '00'}`;
       } else if (singleTime) {
-        const sh = Number(singleTime[1]);
+        const sh = to24(singleTime[1], singleTime[3]);
         const sm = singleTime[2] || '00';
         startHm = `${String(sh).padStart(2, '0')}:${sm}`;
         endHm = `${String(Math.min(23, sh + 2)).padStart(2, '0')}:${sm}`;
+      } else if (/\b(seharian|full\s*day|fullday)\b/.test(q)) {
+        startHm = '08:30'; endHm = '16:30';
+      } else if (/\b(habis dzuhur|bada dzuhur|habis makan siang|setelah makan siang)\b/.test(q)) {
+        startHm = '13:00'; endHm = '15:00';
+      } else if (/\bpagi\b/.test(q) && !/^(selamat\s+)?pagi[\s!?.]*$/.test(q)) {
+        startHm = '08:30'; endHm = '11:30';
+      } else if (/\bsiang\b/.test(q) && !/^(selamat\s+)?siang[\s!?.]*$/.test(q)) {
+        startHm = '13:00'; endHm = '16:00';
+      } else if (/\bsore\b/.test(q) && !/^(selamat\s+)?sore[\s!?.]*$/.test(q)) {
+        startHm = '15:00'; endHm = '17:00';
       }
+
       let monthFilter = null;
       let yearFilter = null;
       const monYearMatch = q.match(/\b(januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+(20\d{2})\b/);
@@ -8770,10 +8874,17 @@
     function normalizeMaruSlang(text) {
       const map = {
         bsk: 'besok', skrg: 'sekarang', brp: 'berapa', tgl: 'tanggal', org: 'orang',
-        dmn: 'dimana', gmn: 'gimana', yg: 'yang', utk: 'untuk', bln: 'bulan',
-        hr: 'hari', kpn: 'kapan', sm: 'sama', gak: 'tidak', ga: 'tidak', tdk: 'tidak',
+        dmn: 'dimana', gmn: 'gimana', yg: 'yang', utk: 'untuk', bln: 'bulan', thn: 'tahun',
+        hr: 'hari', kpn: 'kapan', sm: 'sama', dgn: 'dengan', dr: 'dari', jd: 'jadi',
+        gak: 'tidak', ga: 'tidak', nggak: 'tidak', ngga: 'tidak', gk: 'tidak', tdk: 'tidak',
         sdh: 'sudah', udh: 'sudah', blm: 'belum', ruagn: 'ruang', rgn: 'ruangan',
-        shlat: 'sholat', solat: 'sholat', salat: 'sholat', magrib: 'maghrib', zuhur: 'dzuhur'
+        shlat: 'sholat', solat: 'sholat', salat: 'sholat', magrib: 'maghrib', zuhur: 'dzuhur',
+        klo: 'kalau', kl: 'kalau', tlg: 'tolong', mhn: 'mohon', pke: 'pakai', pake: 'pakai',
+        meeting: 'rapat', miting: 'rapat', boking: 'booking', buking: 'booking',
+        indrapasta: 'indraprasta', balrom: 'ballroom', balroom: 'ballroom', ballrom: 'ballroom', balrum: 'ballroom',
+        acitia: 'acitya', asitya: 'acitya', astma: 'astama', hingil: 'hinggil',
+        sadewo: 'sadewa', nakulo: 'nakula', arjuno: 'arjuna', bimo: 'bima',
+        proyektr: 'proyektor', mik: 'mic', rescedule: 'reschedule', resedul: 'reschedule'
       };
       return String(text || '').toLowerCase().replace(/\b([a-z]+)\b/g, (m) => map[m] || m);
     }
@@ -8781,19 +8892,46 @@
     function answerMaruQuery(rawText) {
       const q = String(rawText || '').trim();
       const ql = normalizeMaruSlang(q);
-      const { dateIso, startHm, endHm, monthFilter, yearFilter } = parseMaruDateAndTime(ql);
-      const targetDate = dateIso || toLocalIso();
-      const dateLabel = formatIdDate(targetDate);
+      const parsed = parseMaruDateAndTime(ql);
+      let { dateIso, startHm, endHm, monthFilter, yearFilter } = parsed;
       const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form);
 
-      const matchedRoom = publikRooms.find((r) => {
-        const shortName = r.nama.toLowerCase().replace(/^ruang rapat\s+/i, '').trim();
-        return ql.includes(r.nama.toLowerCase()) || (shortName.length >= 4 && ql.includes(shortName));
-      });
+      // Deteksi semua ruangan yang disebut (mendukung typo & perbandingan 2 ruangan!)
+      const mentionedRooms = findMaruRoomsMentioned(ql, publikRooms);
+      let matchedRoom = mentionedRooms[0] || null;
+
+      // Resolusi Kata Ganti & Konteks Multi-Turn ("yang itu", "di situ", "yang pertama", "kalau sore?")
+      const refersPrevRoom = /\b(yang itu|itu saja|di situ|disitu|ruang tadi|ruangan tadi|ruang tersebut|tersebut|yang tadi)\b/.test(ql);
+      const refersFirstAlt = /\b(yang pertama|opsi pertama|pilihan pertama|nomor 1|no 1)\b/.test(ql);
+      const refersSecondAlt = /\b(yang kedua|opsi kedua|pilihan kedua|nomor 2|no 2)\b/.test(ql);
+      if (!matchedRoom && refersFirstAlt && maruContext.lastMatchedRooms[0]) {
+        matchedRoom = publikRooms.find((r) => r.id === maruContext.lastMatchedRooms[0]) || null;
+      } else if (!matchedRoom && refersSecondAlt && maruContext.lastMatchedRooms[1]) {
+        matchedRoom = publikRooms.find((r) => r.id === maruContext.lastMatchedRooms[1]) || null;
+      } else if (!matchedRoom && (refersPrevRoom || /\b(kapasitasnya|lokasinya|fasilitasnya|fotonya|ada proyektornya|ada zoomnya|kosong tidak|tersedia tidak)\b/.test(ql) || (/^(kalau|bagaimana kalau|gimana kalau)\s+(besok|lusa|pagi|siang|sore|jam|senin|selasa|rabu|kamis|jumat|sabtu|minggu)/.test(ql))) && maruContext.lastRoomId) {
+        matchedRoom = publikRooms.find((r) => r.id === maruContext.lastRoomId) || null;
+      }
+
+      // Warisi tanggal/jam dari obrolan sebelumnya jika user hanya mengubah satu sisi (mis. "kalau sore?" atau "kalau Bima?")
+      const isShortFollowUp = ql.split(/\s+/).length <= 7 && (/^(kalau|gimana kalau|bagaimana kalau|terus|lalu|nah|ya udah|oke|cocok)/.test(ql) || refersPrevRoom);
+      if (!dateIso && isShortFollowUp && maruContext.lastDateIso && (matchedRoom || startHm)) {
+        dateIso = maruContext.lastDateIso;
+      }
+      if (!startHm && isShortFollowUp && maruContext.lastStartHm && matchedRoom && !/\b(hari ini|besok|lusa)\b/.test(ql)) {
+        startHm = maruContext.lastStartHm;
+        endHm = maruContext.lastEndHm;
+      }
+
+      // Simpan konteks terbaru untuk giliran diskusi berikutnya
+      if (matchedRoom) { maruContext.lastRoomId = matchedRoom.id; maruContext.lastRoomName = matchedRoom.nama; }
+      if (dateIso) maruContext.lastDateIso = dateIso;
+      if (startHm && endHm) { maruContext.lastStartHm = startHm; maruContext.lastEndHm = endHm; }
+      const targetDate = dateIso || toLocalIso();
+      const dateLabel = formatIdDate(targetDate);
 
       // Jika sedang di tengah alur booking interaktif di chat:
       if (maruBookingDraft) {
-        if (/^(batal|cancel|tidak jadi|stop)$/i.test(ql)) {
+        if (/^(batal|cancel|tidak jadi|stop|gak jadi)$/i.test(ql)) {
           maruBookingDraft = null;
           return { html: 'Siap, proses pemesanannya Maru hentikan ya. Kalau butuh info lain silakan tanya.' };
         }
@@ -8815,9 +8953,152 @@
           return { guidedNext: true };
         }
         if (maruBookingDraft.step === 'note') {
-          maruBookingDraft.catatan = /^(tidak|tidak ada|kosong|standar|-|skip|lewati)$/i.test(ql) ? '' : q;
+          maruBookingDraft.catatan = /^(tidak|tidak ada|kosong|standar|-|skip|lewati|aman|cukup)$/i.test(ql) ? '' : q;
           maruBookingDraft.step = 'note_done';
           return { guidedNext: true };
+        }
+        if (maruBookingDraft.step === 'confirm' && /^(ya|iya|setuju|kirim|lanjut|gas|oke|ok|siap|betul|benar)$/i.test(ql)) {
+          submitMaruDirectBooking();
+          return { handled: true };
+        }
+      }
+
+      // 0A. Perbandingan 2 Ruangan ("Beda Bima sama Acitya?", "Astama vs Ballroom")
+      if (mentionedRooms.length >= 2 && /\b(beda|perbedaan|banding|bandingkan|vs|atau|lebih bagus|lebih besar|enakan|mana)\b/.test(ql)) {
+        const [r1, r2] = mentionedRooms;
+        maruContext.lastTopic = 'compare';
+        maruContext.lastMatchedRooms = [r1.id, r2.id];
+        const eq1 = (r1.kelengkapan_tersedia || []).slice(0, 4).join(', ') || 'Standar ruang rapat';
+        const eq2 = (r2.kelengkapan_tersedia || []).slice(0, 4).join(', ') || 'Standar ruang rapat';
+        return {
+          html: `<strong>Perbandingan ${escapeHtml(r1.nama)} vs ${escapeHtml(r2.nama)}:</strong><br><br>• <strong>${escapeHtml(r1.nama)}</strong>: ${escapeHtml(r1.kapasitas_teks)} · ${escapeHtml(r1.lokasi || 'Gedung OJK DIY')}<br><span class="text-ink-muted">Fasilitas: ${escapeHtml(eq1)}</span><br><br>• <strong>${escapeHtml(r2.nama)}</strong>: ${escapeHtml(r2.kapasitas_teks)} · ${escapeHtml(r2.lokasi || 'Gedung OJK DIY')}<br><span class="text-ink-muted">Fasilitas: ${escapeHtml(eq2)}</span>`,
+          actions: `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(r1.id)}',dateIso:'${escapeHtml(dateIso || maruContext.lastDateIso || '')}'})" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan ${escapeHtml(r1.nama.replace(/^Ruang Rapat\s+/i, ''))}</button>
+                    <button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(r2.id)}',dateIso:'${escapeHtml(dateIso || maruContext.lastDateIso || '')}'})" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Pesan ${escapeHtml(r2.nama.replace(/^Ruang Rapat\s+/i, ''))}</button>`
+        };
+      }
+
+      // 0B. Follow-up cepat: "Oke cocok / Ya udah pesan aja / Pesenin yang itu"
+      if (/\b(ya udah pesan|pesenin|pesan aja|pesan itu|cocok pesan|oke pesan|gas pesan|pakai itu saja|pakai yang itu|ambil itu)\b/.test(ql) && (matchedRoom || maruContext.lastRoomId)) {
+        const useRoomId = matchedRoom?.id || maruContext.lastRoomId;
+        startMaruGuidedBooking({
+          roomId: useRoomId,
+          dateIso: dateIso || maruContext.lastDateIso || '',
+          startHm: startHm || maruContext.lastStartHm || '',
+          endHm: endHm || maruContext.lastEndHm || '',
+          kegiatan: extractMaruActivityName(q)
+        });
+        return { handled: true };
+      }
+
+      // 0C. Follow-up "Lebih besar / lebih kecil / opsi lain" dari rekomendasi sebelumnya
+      if (/\b(lebih besar|lebih luas|kurang besar|kebesaran|lebih kecil|yang lain|opsi lain|alternatif lain)\b/.test(ql) && (maruContext.lastRoomId || maruContext.lastPeopleCount)) {
+        const curRoom = publikRooms.find((r) => r.id === maruContext.lastRoomId);
+        const curCap = curRoom ? getRoomLiveStatus(curRoom).capacityNum : (maruContext.lastPeopleCount || 20);
+        const wantBigger = /\b(lebih besar|lebih luas|kurang besar)\b/.test(ql);
+        const wantSmaller = /\b(lebih kecil|kebesaran)\b/.test(ql);
+        let cands = publikRooms.filter((r) => r.id !== maruContext.lastRoomId);
+        if (wantBigger) cands = cands.filter((r) => getRoomLiveStatus(r).capacityNum > curCap).sort((a, b) => getRoomLiveStatus(a).capacityNum - getRoomLiveStatus(b).capacityNum);
+        else if (wantSmaller) cands = cands.filter((r) => getRoomLiveStatus(r).capacityNum < curCap).sort((a, b) => getRoomLiveStatus(b).capacityNum - getRoomLiveStatus(a).capacityNum);
+        if (cands.length) {
+          maruContext.lastMatchedRooms = cands.slice(0, 3).map((r) => r.id);
+          maruContext.lastRoomId = cands[0].id;
+          const rows = cands.slice(0, 4).map((r) => `• <strong>${escapeHtml(r.nama)}</strong> (${escapeHtml(r.kapasitas_teks)})`).join('<br>');
+          return {
+            html: `Siap! Ini pilihan ruangan yang ${wantBigger ? 'lebih luas' : (wantSmaller ? 'lebih ringkas' : 'bisa jadi alternatif')}:<br>${rows}`,
+            actions: cands.slice(0, 2).map((r) => `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(r.id)}',dateIso:'${escapeHtml(maruContext.lastDateIso || '')}',startHm:'${escapeHtml(maruContext.lastStartHm || '')}',endHm:'${escapeHtml(maruContext.lastEndHm || '')}'})" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan ${escapeHtml(r.nama.replace(/^Ruang Rapat\s+/i, ''))}</button>`).join('')
+          };
+        }
+      }
+
+      // 0D. Detail Tata Letak Kursi (Roundtable / U-Shape / Classical / Theater)
+      if (/\b(roundtable|round table|u[\s-]?shape|classical|klasikal|theater|classroom|tata letak|layout kursi|susunan kursi)\b/.test(ql)) {
+        const br = publikRooms.find((r) => Array.isArray(r.model_penataan) && r.model_penataan.length) || matchedRoom;
+        const layouts = Array.isArray(br?.model_penataan) ? br.model_penataan : [];
+        if (layouts.length) {
+          maruContext.lastRoomId = br.id;
+          const lines = layouts.map((l) => `• <strong>${escapeHtml(l.nama)}</strong>: ${escapeHtml(l.kapasitas || 'Sesuai kebutuhan')}`).join('<br>');
+          return {
+            html: `Pilihan tata letak kursi di <strong>${escapeHtml(br.nama)}</strong>:<br>${lines}<br><span class="text-ink-muted">Bapak/Ibu bisa langsung memilihnya saat pengajuan atau melihat foto masing-masing tata letak di detail ruangan.</span>`,
+            actions: `<button type="button" onclick="closeMaruChat();openRoomDetail('${escapeHtml(br.id)}')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat Foto Tata Letak</button>
+                      <button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(br.id)}'})" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan ${escapeHtml(br.nama.replace(/^Ruang Rapat\s+/i, ''))}</button>`
+          };
+        }
+      }
+
+      // 0E. SOP, Tata Tertib & Diskusi Kebijakan Rapat OJK DIY
+      if (/\b(konsumsi|snack|makan|minum|kopi|katering|catering)\b/.test(ql)) {
+        return {
+          html: 'Terkait <strong>konsumsi / snack rapat</strong>:<br>• Permintaan konsumsi dapat dicantumkan pada kolom <em>Catatan tambahan</em> saat pengajuan atau dikoordinasikan ke Tim Logistik.<br>• Mohon menjaga kebersihan meja serta merapikan sisa kemasan setelah rapat selesai ya.'
+        };
+      }
+      if (/\b(tamu|eksternal|pihak luar|stakeholder|undangan luar|bukan ojk|non ojk)\b/.test(ql)) {
+        return {
+          html: 'Untuk <strong>kegiatan bersama tamu eksternal / stakeholder</strong>:<br>• Peminjaman ruangan diajukan oleh PIC pegawai OJK DIY.<br>• Sebutkan perkiraan jumlah tamu &amp; kebutuhan khusus (mis. panggung, sound, Zoom) di catatan agar Tim Logistik bisa menyiapkan ruangan dan akses lobi dengan baik.'
+        };
+      }
+      if (/\b(berapa lama|lama disetujui|kok masih menunggu|kenapa menunggu|belum disetujui|kapan disetujui|urgent|mendesak|darurat|segera|cepat disetujui)\b/.test(ql) && state.user?.peran !== 'admin') {
+        return {
+          html: 'Pengajuan berstatus <strong>Menunggu</strong> akan ditinjau oleh Admin Logistik OJK DIY sesuai urutan waktu masuk.<br>• Begitu disetujui, <strong>WhatsApp, Email, &amp; Surat Persetujuan PDF</strong> otomatis terkirim.<br>• Bila sifatnya mendesak hari ini, silakan konfirmasi langsung ke Tim Logistik (WA Admin: <strong>0813-8773-8653</strong>).',
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Cek Status di Tab Saya</button>`
+        };
+      }
+      if (/\b(bentrok|bersamaan|prioritas|duluan|siapa yang dapat|kenapa tidak bisa pesan|ditolak)\b/.test(ql) && (/\b(kenapa|mengapa|aturan|gimana|bagaimana|maksud)\b/.test(ql) || !/\b(pesan|pinjam|booking)\b/.test(ql))) {
+        return {
+          html: 'Aturan <strong>jadwal bersamaan</strong> di Simaru:<br>• Jika slot ruangan &amp; jam sudah berstatus <strong>Disetujui</strong>, sistem otomatis menahan pengajuan di jam yang sama dan menyodorkan rekomendasi ruangan/jam kosong terdekat.<br>• Jika sama-sama masih <strong>Menunggu</strong>, sistem mencatat urutan masuk presisi milidetik agar Admin Logistik dapat menentukan prioritas secara adil.'
+        };
+      }
+      if (/\b(otp|kode verifikasi|tidak masuk email|lupa sandi|daftar baru|registrasi|buat akun|akun baru)\b/.test(ql)) {
+        return {
+          html: 'Panduan <strong>Akses Akun &amp; OTP 8 Digit</strong>:<br>• Pegawai baru cukup pilih tab <strong>Daftar Baru</strong> di layar masuk — email <code>@ojk.go.id</code> langsung aktif lewat kode OTP 8 digit.<br>• Cek folder <em>Spam / Promosi</em> bila email OTP belum masuk dalam 1 menit.<br>• Lupa kata sandi? Masuk lewat tab <strong>Kode OTP 8 digit</strong>, lalu atur sandi baru di menu <strong>Profil</strong>.'
+        };
+      }
+      if (/\b(whatsapp|notif|notifikasi|email tidak masuk|pengingat|reminder)\b/.test(ql)) {
+        return {
+          html: 'Notifikasi <strong>WhatsApp &amp; Email</strong> terkirim otomatis saat pengajuan baru, persetujuan, penjadwalan ulang, dan pembatalan.<br>Pastikan nomor WA &amp; email alternatif di menu <strong>Profil</strong> sudah benar ya.',
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('profil')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Cek Profil Saya</button>`
+        };
+      }
+      if (/\b(excel|xlsx|ics|kalender hp|google calendar|outlook|ekspor|export|unduh riwayat)\b/.test(ql)) {
+        return {
+          html: 'Bapak/Ibu bisa:<br>• <strong>Unduh pengingat kalender (.ics):</strong> ketuk detail acara di Beranda → tombol <em>+ Kalender</em>.<br>• <strong>Unduh rekap Excel (.xlsx):</strong> buka menu <strong>Saya</strong> → ketuk tombol <em>Excel</em> di kanan atas.',
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Menu Saya</button>`
+        };
+      }
+      if (/\b(rekomendasi|enaknya|cocoknya|saran ruang|fgd|sosialisasi|workshop|pelatihan|seminar|wawancara|interview|briefing|rapat pimpinan|hybrid|zoom|online|santai)\b/.test(ql) && !/\b(pesan|pinjam|booking)\b/.test(ql)) {
+        const capAskEarly = ql.match(/(\d{1,3})\s*(orang|peserta|kursi|org)/);
+        let minNeed = capAskEarly ? Number(capAskEarly[1]) : 0;
+        if (!minNeed) {
+          if (/\b(seminar|sosialisasi|pelatihan|workshop|besar)\b/.test(ql)) minNeed = 50;
+          else if (/\b(fgd|koordinasi|briefing)\b/.test(ql)) minNeed = 20;
+          else if (/\b(wawancara|interview|kecil|rapat pimpinan)\b/.test(ql)) minNeed = 8;
+        }
+        let recs = [...publikRooms];
+        if (/\bsantai\b/.test(ql)) {
+          recs = recs.filter((r) => /rekreasi|hinggil|acitya/i.test(r.nama));
+        } else if (minNeed > 0) {
+          maruContext.lastPeopleCount = minNeed;
+          recs = recs.filter((r) => getRoomLiveStatus(r).capacityNum >= minNeed)
+            .sort((a, b) => getRoomLiveStatus(a).capacityNum - getRoomLiveStatus(b).capacityNum);
+        }
+        if (/\b(zoom|hybrid|online)\b/.test(ql)) {
+          const exactZoom = recs.filter((r) => (r.kelengkapan_tersedia || []).some((eq) => /zoom/i.test(eq)));
+          const fallbackAv = recs.filter((r) => (r.kelengkapan_tersedia || []).some((eq) => /zoom|tv|proyektor|sound/i.test(eq)));
+          if (exactZoom.length) recs = exactZoom;
+          else if (fallbackAv.length) recs = fallbackAv;
+        }
+        if (dateIso) {
+          const freeAtDate = recs.filter((r) => !checkMaruSlotConflict(r.id, dateIso, startHm || '08:00', endHm || '17:00').approved);
+          if (freeAtDate.length) recs = freeAtDate;
+        }
+        if (recs.length) {
+          maruContext.lastTopic = 'recommend';
+          maruContext.lastMatchedRooms = recs.slice(0, 3).map((r) => r.id);
+          maruContext.lastRoomId = recs[0].id;
+          const listHtml = recs.slice(0, 4).map((r) => `• <strong>${escapeHtml(r.nama)}</strong> (${escapeHtml(r.kapasitas_teks)}) — ${escapeHtml(r.lokasi || 'Gedung OJK DIY')}`).join('<br>');
+          return {
+            html: `Untuk kebutuhan tersebut${dateIso ? ` pada <strong>${dateLabel}</strong>` : ''}, Maru rekomendasikan:<br>${listHtml}<br><span class="text-ink-muted text-[11px]">Mau langsung pesan salah satunya, atau cek yang lebih besar/kecil?</span>`,
+            actions: recs.slice(0, 2).map((r) => `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(r.id)}',dateIso:'${escapeHtml(dateIso || '')}',startHm:'${escapeHtml(startHm || '')}',endHm:'${escapeHtml(endHm || '')}'})" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan ${escapeHtml(r.nama.replace(/^Ruang Rapat\s+/i, ''))}</button>`).join('')
+          };
         }
       }
 
@@ -9059,9 +9340,16 @@
         }
       }
 
-      // 12. Intent Pesan / Booking Ruangan Langsung via Chat!
+      // 12. Intent Pesan / Booking Ruangan Langsung via Chat (Ekstraksi 1 Kalimat Lengkap v15.0!)
       if (/\b(pesan|pinjam|booking|book|ajukan|reservasi)\b/.test(ql)) {
-        startMaruGuidedBooking({ roomId: matchedRoom?.id || '', dateIso: dateIso || '', startHm: startHm || '', endHm: endHm || '' });
+        const extractedAct = extractMaruActivityName(q);
+        startMaruGuidedBooking({
+          roomId: matchedRoom?.id || '',
+          dateIso: dateIso || '',
+          startHm: startHm || '',
+          endHm: endHm || '',
+          kegiatan: extractedAct
+        });
         return { handled: true };
       }
 
@@ -9234,12 +9522,69 @@
         }
       }
 
+      // Anti-Pengulangan Fallback Cerdas (berbeda tiap giliran + siap disambungkan ke Hybrid AI Server)
+      maruContext.fallbackStreak += 1;
+      const fallbackVariants = [
+        'Boleh diperjelas sedikit maksudnya? Maru bisa langsung bantu:<br>• <strong>Diskusi ruang:</strong> <em>"Enaknya ruang buat 30 orang yang ada Zoom?"</em> atau <em>"Beda Bima sama Acitya?"</em><br>• <strong>Cek jadwal:</strong> <em>"Ruangan kosong besok pagi?"</em> atau <em>"Agenda 6 Januari"</em><br>• <strong>Pesan 1 kalimat:</strong> <em>"Pesan Bima Jumat jam 9-11 untuk rapat koordinasi"</em>',
+        'Supaya Maru langsung kasih jawaban tepat, Bapak/Ibu sedang butuh <strong>cari ruangan</strong>, <strong>cek agenda</strong>, <strong>ubah/batal jadwal</strong>, atau tanya <strong>tata tertib rapat</strong>? Pilih tombol cepat di bawah juga bisa ya.'
+      ];
       return {
         isFallback: true,
-        html: 'Maru belum menemukan info persis untuk pertanyaan itu, tapi bisa bantu hal-hal berikut:<br>• <em>"Detail agenda 30 Desember 2026"</em> atau <em>"Histori rapat 2026"</em><br>• <em>"Ruangan kosong Senin 4 Jan 2027?"</em><br>• <em>"Pesan Ruang Arjuna besok jam 09.00–11.00"</em><br>• <em>"Maghrib jam berapa?"</em> atau <em>"Alamat kantor OJK DIY?"</em>',
+        html: fallbackVariants[(maruContext.fallbackStreak - 1) % fallbackVariants.length],
         actions: `<button type="button" onclick="startMaruGuidedBooking()" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang di Chat</button>
+                  <button type="button" onclick="sendMaruQuick('Jadwal saya minggu ini?')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Agenda Saya</button>
                   <button type="button" onclick="closeMaruChat();navigateTo('ruangan')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Lihat Ruangan</button>`
       };
+    }
+
+    // Jalur Hybrid AI Server (Gemini 2.5 Flash via Edge Function maru-ai — aktif otomatis bila diaktifkan di simaru-config.js)
+    async function askMaruServerAI(userText) {
+      if (!CFG.MARU_AI_ENABLED || !state.liveConnected || !CFG.SERVER_URL) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4800);
+      try {
+        const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form).map((r) => ({
+          nama: r.nama,
+          kapasitas: r.kapasitas_teks,
+          lokasi: r.lokasi || 'Gedung OJK DIY',
+          fasilitas: (r.kelengkapan_tersedia || []).slice(0, 6)
+        }));
+        const todayIso = toLocalIso();
+        const upcoming = state.schedule
+          .filter((e) => e.tanggal_selesai >= todayIso && (e.status === 'disetujui' || e.status === 'menunggu'))
+          .slice(0, 20)
+          .map((e) => ({
+            ruangan: e.nama_ruangan,
+            tanggal: e.tanggal_mulai,
+            jam: `${shortTime(e.jam_mulai)}-${shortTime(e.jam_selesai)}`,
+            kegiatan: e.keterangan_kegiatan,
+            status: e.status
+          }));
+        const res = await fetch(`${CFG.SERVER_URL}/functions/v1/maru-ai`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': CFG.PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${CFG.PUBLISHABLE_KEY}`
+          },
+          body: JSON.stringify({
+            message: userText,
+            userName: state.user?.nama_lengkap || 'Pegawai OJK DIY',
+            todayIso,
+            history: maruContext.history.slice(-8),
+            rooms: publikRooms,
+            upcoming
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data?.reply ? { html: escapeHtml(data.reply).replace(/\n/g, '<br>') } : null;
+      } catch (_) {
+        clearTimeout(timer);
+        return null;
+      }
     }
 
     function handleMaruSubmit(ev) {
@@ -9250,21 +9595,38 @@
       if (!text) return;
       inp.value = '';
       appendMaruBubble('user', text);
+      pushMaruHistory('user', text);
       hapticTap(6);
       showMaruTyping(true);
-      setTimeout(() => {
+      setTimeout(async () => {
         try {
-          showMaruTyping(false);
           const res = answerMaruQuery(text);
+          if (!res?.isFallback) maruContext.fallbackStreak = 0;
+
+          // Jalur Hybrid: bila lokal belum menemukan jawaban eksak & AI Server aktif, tanya Gemini 2.5 Flash
+          if (res?.isFallback && CFG.MARU_AI_ENABLED) {
+            const aiRes = await askMaruServerAI(text);
+            if (aiRes?.html) {
+              showMaruTyping(false);
+              learnMaruFromChat(text, true);
+              pushMaruHistory('maru', aiRes.html);
+              appendMaruBubble('bot', aiRes.html, res.actions || '');
+              return;
+            }
+          }
+
+          showMaruTyping(false);
           learnMaruFromChat(text, !res?.isFallback);
           if (res?.handled) return;
           if (res?.guidedNext) { advanceMaruBookingStep(); return; }
-          appendMaruBubble('bot', res?.html || 'Siap! Coba tanyakan ruangan kosong, jadwal, atau ketuk Pesan di chat ya.', res?.actions || '');
+          const replyHtml = res?.html || 'Siap! Coba tanyakan ruangan kosong, jadwal, atau ketuk Pesan di chat ya.';
+          pushMaruHistory('maru', replyHtml);
+          appendMaruBubble('bot', replyHtml, res?.actions || '');
         } catch (_) {
           showMaruTyping(false);
           appendMaruBubble('bot', 'Maaf, Maru sempat keliru memproses pertanyaan barusan. Boleh ulangi dengan kalimat singkat, misalnya <em>"Ruangan kosong hari ini?"</em>');
         }
-      }, 220);
+      }, 210);
     }
 
     // ========================================================================
