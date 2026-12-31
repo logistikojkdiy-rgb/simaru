@@ -178,17 +178,18 @@
       pointer-events: none;
     }
     .splash-logo {
-      animation: splashParallaxIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: splashParallaxIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes splashParallaxIn {
-      from {
-        opacity: 0;
-        transform: scale(0.84) translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      from { opacity: 0; transform: scale(0.86) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashHelloIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); filter: blur(6px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .splash-hello {
+      animation: splashHelloIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .splash-bar-fill {
       transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -264,31 +265,98 @@
     .nav-pill-btn.is-active .nav-pill-label {
       display: inline;
     }
-    #mobileFabAjukan {
+    /* ========================================================================
+       MARU 3D INTERACTIVE FLOATING ASSISTANT (Translucent, Draggable, Minimizable)
+       ======================================================================== */
+    #maruFabWrap {
       position: fixed;
-      right: 18px;
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      z-index: 32;
-      width: 54px;
-      height: 54px;
-      border-radius: 9999px;
-      background: linear-gradient(145deg, #9C2229 0%, #7B181E 100%);
-      color: #FFFFFF;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 14px 28px -8px rgba(139, 30, 36, 0.52);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    #mobileFabAjukan.hidden {
-      display: none !important;
+      right: 16px;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      z-index: 34;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: opacity 0.25s ease;
     }
     @media (min-width: 768px) {
-      #mobileFabAjukan {
-        display: none !important;
+      #maruFabWrap {
+        right: 24px;
+        bottom: 24px;
       }
     }
-    #mobileFabAjukan:active {
+    #maruFabWrap.is-dragging {
+      transition: none !important;
+    }
+    #maruFabBtn {
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 14px 32px -10px rgba(30, 25, 24, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+    #maruFabBtn:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: scale(1.04);
+    }
+    #maruFabBtn:active {
+      cursor: grabbing;
       transform: scale(0.94);
+    }
+    @keyframes maruFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes maruBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.12); }
+    }
+    .maru-bot-svg {
+      animation: maruFloat 3.2s ease-in-out infinite;
+    }
+    .maru-eyes {
+      transform-origin: 32px 28px;
+      animation: maruBlink 4.6s ease-in-out infinite;
+    }
+    #maruGreetingBubble {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      width: max-content;
+      max-width: 230px;
+      background: rgba(30, 25, 24, 0.92);
+      color: #FFFFFF;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px 16px 4px 16px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #maruGreetingBubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    #maruMinPill {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(30, 25, 24, 0.12);
+      box-shadow: 0 8px 20px -8px rgba(30, 25, 24, 0.28);
     }
     .glass-chip {
       background: rgba(255, 255, 255, 0.72);
@@ -667,30 +735,24 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Splashscreen Pembuka (Logo fade-in parallax, progress persen, dan himbauan) -->
-  <div id="simaruSplash" class="no-print" aria-label="Memuat Simaru OJK DIY">
-    <div class="max-w-sm w-full text-center space-y-5">
+  <!-- Splashscreen Pembuka Gaya iPhone "Halo." (Profesional, tanpa tulisan Simaru di bawah logo) -->
+  <div id="simaruSplash" class="no-print" aria-label="Memuat aplikasi">
+    <div class="max-w-xs w-full text-center space-y-6">
       <div class="flex justify-center">
-        <img src="./assets/simaru-splash.png" alt="Logo Simaru OJK DIY" class="splash-logo w-28 h-28 sm:w-32 sm:h-32 object-contain rounded-3xl shadow-lg border border-zinc-200 bg-white p-2">
+        <img src="./assets/simaru-splash.png" alt="Logo" class="splash-logo w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-[24px] shadow-md border border-stone-200/80 bg-white p-2">
       </div>
-      <div>
-        <h1 class="font-heading text-2xl font-extrabold text-ink tracking-tight">Simaru OJK DIY</h1>
-        <p class="text-xs font-medium text-ink-muted mt-1">Ruang Rapat OJK DIY</p>
+      <div class="space-y-2">
+        <h1 id="splashHelloWord" class="splash-hello font-heading text-[40px] sm:text-[46px] font-extrabold tracking-tight text-ink leading-none">Halo.</h1>
+        <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">Selamat menggunakan layanan ruang rapat OJK DIY.</p>
       </div>
-      <div class="space-y-2 pt-1">
-        <div class="w-full h-2 rounded-full bg-zinc-200 overflow-hidden">
+      <div class="space-y-2 pt-2 max-w-[200px] mx-auto">
+        <div class="w-full h-1.5 rounded-full bg-stone-200/90 overflow-hidden">
           <div id="splashBarFill" class="splash-bar-fill h-full bg-ojk rounded-full" style="width: 12%;"></div>
         </div>
-        <div class="flex items-center justify-between text-xs font-semibold text-ink-muted tabular-nums">
-          <span id="splashStatusText">Menyiapkan jadwal ruang...</span>
-          <span id="splashPercent" class="text-ojk">12%</span>
+        <div class="flex items-center justify-between text-[11px] font-medium text-ink-subtle tabular-nums">
+          <span id="splashStatusText">Menyiapkan jadwal...</span>
+          <span id="splashPercent" class="text-ojk font-semibold">12%</span>
         </div>
-      </div>
-      <div class="p-3.5 rounded-xl bg-ojk-soft border border-ojk-border text-left flex items-start gap-2.5">
-        <svg class="w-4 h-4 text-ojk shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
-        <p class="text-xs text-ink leading-relaxed">
-          Periksa jadwal terlebih dahulu sebelum mengajukan. Bila kegiatan batal, segera batalkan agar ruangan dapat dipakai unit lain.
-        </p>
       </div>
     </div>
   </div>
@@ -1770,10 +1832,131 @@
     </div>
   </main>
 
-  <!-- FLOATING ACTION BUTTON (+) KHUSUS MOBILE (Melayang di kanan bawah di atas Floating Pill Nav, persis gaya Reel!) -->
-  <button id="mobileFabAjukan" type="button" onclick="navigateTo('ajukan')" aria-label="Ajukan peminjaman ruangan" class="no-print flex md:hidden cursor-pointer">
-    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-  </button>
+  <!-- ASISTEN ROBOT 3D INTERAKTIF "MARU" (Transparan, Bisa Digeser Bebas Kiri/Kanan/Atas/Bawah, Bisa Minimize) -->
+  <div id="maruFabWrap" class="no-print">
+    <!-- Balon Sapaan di Atas Kepala Maru -->
+    <div id="maruGreetingBubble" onclick="openMaruChat()" role="button" tabindex="0" class="cursor-pointer">
+      <p class="font-semibold text-white">Halo, Maru di sini!</p>
+      <p class="text-white/75 text-[11px] mt-0.5">Mau cek ruang atau pesan rapat?</p>
+    </div>
+
+    <!-- Mode Normal: Robot 3D Maru + Tombol Minimize Kecil -->
+    <div id="maruNormalState" class="relative">
+      <button type="button" onclick="event.stopPropagation();setMaruMinimized(true)" aria-label="Sembunyikan Maru" title="Minimize Maru" class="absolute -top-1.5 -right-1.5 z-10 w-5 h-5 rounded-full bg-[#1E1918]/80 text-white hover:bg-ojk flex items-center justify-center text-[11px] font-bold shadow cursor-pointer">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg>
+      </button>
+      <button id="maruFabBtn" type="button" aria-label="Buka asisten Maru" title="Ketuk untuk chat Maru, geser untuk pindah posisi">
+        <svg class="maru-bot-svg w-11 h-11 drop-shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="maruHeadGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="68%" stop-color="#F1ECE7"/>
+              <stop offset="100%" stop-color="#D7CEC7"/>
+            </radialGradient>
+            <linearGradient id="maruRedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#B91C1C"/>
+              <stop offset="100%" stop-color="#7A151B"/>
+            </linearGradient>
+            <linearGradient id="maruVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#292322"/>
+              <stop offset="100%" stop-color="#110E0E"/>
+            </linearGradient>
+          </defs>
+          <!-- Antena Emas -->
+          <line x1="32" y1="7" x2="32" y2="13" stroke="#8B1E24" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="32" cy="6.5" r="3" fill="#D97706"/>
+          <circle cx="31" cy="5.5" r="1" fill="#FEF3C7"/>
+          <!-- Telinga Kiri & Kanan -->
+          <rect x="8" y="23" width="5" height="10" rx="2.5" fill="url(#maruRedGrad)"/>
+          <rect x="51" y="23" width="5" height="10" rx="2.5" fill="url(#maruRedGrad)"/>
+          <!-- Kepala 3D Bulat Glossy -->
+          <rect x="12" y="13" width="40" height="30" rx="14" fill="url(#maruHeadGrad)" stroke="#E4DDD7" stroke-width="1"/>
+          <!-- Visor Kaca Gelap -->
+          <rect x="17" y="19" width="30" height="18" rx="9" fill="url(#maruVisorGrad)"/>
+          <!-- Kilau Kaca Visor -->
+          <path d="M21 21.5C25 20 35 20 42 21.5" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Mata Berkedip + Senyum Ramah -->
+          <g class="maru-eyes">
+            <circle cx="25.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+            <circle cx="38.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+            <circle cx="26.3" cy="26.7" r="0.9" fill="#FCA5A5"/>
+            <circle cx="39.3" cy="26.7" r="0.9" fill="#FCA5A5"/>
+          </g>
+          <path d="M28.5 32.2C30.2 33.8 33.8 33.8 35.5 32.2" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Badan Mini 3D -->
+          <path d="M21 45C21 43.3 22.3 42 24 42H40C41.7 42 43 43.3 43 45V50C43 53.3 40.3 56 37 56H27C23.7 56 21 53.3 21 50V45Z" fill="url(#maruRedGrad)"/>
+          <circle cx="32" cy="49" r="2.6" fill="#FFFFFF" fill-opacity="0.9"/>
+          <!-- Bayangan Bawah -->
+          <ellipse cx="32" cy="60" rx="11" ry="2.2" fill="#1E1918" fill-opacity="0.16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mode Minimize: Pil Mungil Transparan di Tepi Layar -->
+    <button id="maruMinPill" type="button" onclick="setMaruMinimized(false)" aria-label="Tampilkan Maru" class="hidden px-3 py-2 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 cursor-pointer">
+      <span class="w-2 h-2 rounded-full bg-ojk"></span>
+      <span>Maru</span>
+    </button>
+  </div>
+
+  <!-- MODAL CHAT ASISTEN MARU (Bottom Sheet di Mobile, Floating Panel di Desktop) -->
+  <div id="maruChatModal" onclick="if(event.target===this)closeMaruChat()" class="no-print simaru-modal simaru-sheet-modal fixed inset-0 z-[55] hidden items-end sm:items-center justify-center sm:justify-end bg-zinc-900/40 backdrop-blur-[3px] p-0 sm:p-6">
+    <div class="simaru-modal-card bg-white rounded-t-3xl sm:rounded-3xl border border-stone-200 max-w-md w-full h-[82vh] sm:h-[600px] shadow-2xl flex flex-col overflow-hidden safe-bottom">
+      <div class="px-4 py-3.5 bg-[#1E1918] text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none"><rect x="12" y="13" width="40" height="30" rx="14" fill="#FFFFFF"/><rect x="17" y="19" width="30" height="18" rx="9" fill="#1E1918"/><circle cx="25.5" cy="27.5" r="2.7" fill="#FFFFFF"/><circle cx="38.5" cy="27.5" r="2.7" fill="#FFFFFF"/><path d="M28.5 32.2C30.2 33.8 33.8 33.8 35.5 32.2" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round"/><rect x="21" y="43" width="22" height="12" rx="6" fill="#B91C1C"/></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="font-heading font-bold text-sm leading-tight">Maru · Asisten Simaru</p>
+            <p id="maruRoleSubtitle" class="text-[11px] text-white/70 truncate">Siap bantu cek ruang &amp; pesan rapat</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="closeMaruChat();navigateTo('ajukan')" class="px-3 py-1.5 rounded-full bg-ojk hover:bg-ojk-dark text-white text-[11px] font-semibold cursor-pointer">+ Pesan</button>
+          <button type="button" onclick="closeMaruChat()" aria-label="Tutup chat Maru" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Riwayat Chat Maru -->
+      <div id="maruMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAF8F5]"></div>
+
+      <!-- Pertanyaan Cepat -->
+      <div class="px-3.5 py-2 bg-white border-t border-stone-100 flex gap-1.5 overflow-x-auto shrink-0">
+        <button type="button" onclick="sendMaruQuick('Ruangan apa yang kosong hari ini?')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-[11px] font-semibold text-ink whitespace-nowrap cursor-pointer">Kosong hari ini</button>
+        <button type="button" onclick="sendMaruQuick('Jadwal rapat hari ini apa saja?')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-[11px] font-semibold text-ink whitespace-nowrap cursor-pointer">Jadwal hari ini</button>
+        <button type="button" onclick="sendMaruQuick('Ruangan untuk 50 orang?')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-[11px] font-semibold text-ink whitespace-nowrap cursor-pointer">Muat 50+ orang</button>
+        <button type="button" onclick="sendMaruQuick('Saya mau pesan ruang rapat')" class="px-3 py-1.5 rounded-full bg-ojk-soft border border-ojk-border text-[11px] font-semibold text-ojk whitespace-nowrap cursor-pointer">Pesan ruangan</button>
+      </div>
+
+      <!-- Input Chat -->
+      <form onsubmit="handleMaruSubmit(event)" class="p-3 bg-white border-t border-stone-200 flex items-center gap-2 shrink-0">
+        <input id="maruInput" type="text" autocomplete="off" placeholder="Tanya Maru, mis. kosong Senin 4 Jan 2027..." class="flex-1 px-3.5 py-2.5 rounded-full border border-stone-200 bg-stone-50 focus:bg-white text-xs sm:text-sm min-h-[42px]">
+        <button type="submit" aria-label="Kirim pertanyaan ke Maru" class="w-10 h-10 rounded-full bg-[#1E1918] hover:bg-ojk text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI EXIT LOCK (Anti-Keluar Mendadak saat Gestur Kembali di HP) -->
+  <div id="exitLockModal" onclick="if(event.target===this)closeModal('exitLockModal')" class="no-print simaru-modal fixed inset-0 z-[80] hidden items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-4">
+    <div class="simaru-modal-card bg-white rounded-3xl border border-stone-200 max-w-xs w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-ojk-soft text-ojk mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <div class="space-y-1">
+        <h3 class="font-heading font-bold text-base text-ink">Keluar dari Simaru?</h3>
+        <p class="text-xs text-ink-muted leading-relaxed">Ketuk tombol di bawah bila Anda memang ingin menutup aplikasi.</p>
+      </div>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="closeModal('exitLockModal')" class="w-full py-2.5 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-ojk min-h-[42px] cursor-pointer">Tetap di Simaru</button>
+        <button type="button" onclick="confirmExitSimaruApp()" class="w-full py-2.5 rounded-full border border-stone-300 text-xs font-semibold text-ink-muted hover:text-ink hover:bg-stone-50 min-h-[42px] cursor-pointer">Keluar Aplikasi</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FLOATING PILL BOTTOM NAVIGATION KHUSUS MOBILE (4 Tab: Beranda | Ruangan | Menu | SAYA di paling ujung kanan!) -->
   <nav aria-label="Navigasi seluler" class="no-print md:hidden z-30 glass-nav">
@@ -2256,7 +2439,21 @@
     function hideSplash() {
       const el = document.getElementById('simaruSplash');
       if (el) el.classList.add('hide');
+      if (typeof showMaruInitialGreeting === 'function') {
+        setTimeout(showMaruInitialGreeting, 1000);
+      }
     }
+
+    // Animasi iPhone-style "Halo." -> "Selamat datang." di Splash Screen
+    setTimeout(() => {
+      const hw = document.getElementById('splashHelloWord');
+      if (hw && !document.getElementById('simaruSplash')?.classList.contains('hide')) {
+        hw.classList.remove('splash-hello');
+        void hw.offsetWidth;
+        hw.textContent = 'Selamat datang.';
+        hw.classList.add('splash-hello');
+      }
+    }, 650);
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -2476,9 +2673,9 @@
         const active = btn.dataset.nav === view || (view === 'profil' && btn.dataset.nav === 'riwayat');
         btn.classList.toggle('is-active', active);
       });
-      const fab = document.getElementById('mobileFabAjukan');
-      if (fab) {
-        fab.classList.toggle('hidden', view === 'ajukan' || view === 'admin' || view === 'ruangan');
+      const maruWrap = document.getElementById('maruFabWrap');
+      if (maruWrap) {
+        maruWrap.classList.toggle('hidden', tvOverlayActive);
       }
 
       if (view === 'ajukan') syncBookingAuthState();
@@ -6498,6 +6695,7 @@
       tvOverlayActive = true;
       tvBootTimestamp = Date.now();
       ov.classList.remove('hidden');
+      document.getElementById('maruFabWrap')?.classList.add('hidden');
       document.body.style.overflow = 'hidden';
       requestTvWakeLock();
       const loaded = await loadTvSettings();
@@ -6556,6 +6754,7 @@
       tvOverlayActive = false;
       const ov = document.getElementById('tvKioskOverlay');
       if (ov) { ov.classList.add('hidden'); ov.onmousemove = null; ov.ontouchstart = null; }
+      document.getElementById('maruFabWrap')?.classList.remove('hidden');
       document.body.style.overflow = '';
       clearInterval(tvClockTimer);
       clearInterval(tvRefreshTimer);
@@ -7235,6 +7434,478 @@
         }, { passive: true });
       }
     })();
+
+    // ========================================================================
+    // SIMARU v12.0 EXIT LOCK GUARD (Anti-Keluar Mendadak saat Gestur Back HP)
+    // ========================================================================
+    let simaruAllowExit = false;
+    function pushSimaruGuardState() {
+      try {
+        if (!history.state || !history.state.simaruGuard) {
+          history.pushState({ simaruGuard: true }, '', location.href);
+        }
+      } catch (_) {}
+    }
+    function confirmExitSimaruApp() {
+      simaruAllowExit = true;
+      closeModal('exitLockModal');
+      setTimeout(() => {
+        try { window.close(); } catch (_) {}
+        history.go(-2);
+      }, 120);
+    }
+    (function initExitLockGuard() {
+      pushSimaruGuardState();
+      window.addEventListener('popstate', () => {
+        if (simaruAllowExit) return;
+        const lb = document.getElementById('roomLightbox');
+        if (lb && lb.classList.contains('is-open')) { closeRoomLightbox(); pushSimaruGuardState(); return; }
+        const maru = document.getElementById('maruChatModal');
+        if (maru && maru.classList.contains('is-open')) { closeMaruChat(); pushSimaruGuardState(); return; }
+        const act = document.getElementById('actionModal');
+        if (act && act.classList.contains('is-open')) { closeModal('actionModal'); pushSimaruGuardState(); return; }
+        const lgn = document.getElementById('loginModal');
+        if (lgn && lgn.classList.contains('is-open')) { closeModal('loginModal'); pushSimaruGuardState(); return; }
+        const sheet = document.getElementById('mobileMenuSheet');
+        if (sheet && sheet.classList.contains('open')) { closeBottomMenuSheet(); pushSimaruGuardState(); return; }
+        if (tvOverlayActive) { closeTvLobbyMode(); pushSimaruGuardState(); return; }
+        if (state.currentView && state.currentView !== 'jadwal') {
+          navigateTo('jadwal');
+          pushSimaruGuardState();
+          return;
+        }
+        pushSimaruGuardState();
+        openModal('exitLockModal');
+      });
+    })();
+
+    // ========================================================================
+    // MARU 3D INTERACTIVE ASSISTANT ENGINE (Draggable, Minimizable, Smart Knowledge & Booking)
+    // ========================================================================
+    let maruGreetingTimer = null;
+    let maruBootedChat = false;
+
+    function showMaruInitialGreeting() {
+      if (tvOverlayActive) return;
+      const bubble = document.getElementById('maruGreetingBubble');
+      const wrap = document.getElementById('maruFabWrap');
+      if (!bubble || !wrap || localStorage.getItem('simaruMaruMinV12') === '1') return;
+      bubble.classList.add('show');
+      clearTimeout(maruGreetingTimer);
+      maruGreetingTimer = setTimeout(() => { bubble.classList.remove('show'); }, 6000);
+    }
+
+    function setMaruMinimized(min) {
+      const normal = document.getElementById('maruNormalState');
+      const pill = document.getElementById('maruMinPill');
+      const bubble = document.getElementById('maruGreetingBubble');
+      if (bubble) bubble.classList.remove('show');
+      if (normal) normal.classList.toggle('hidden', Boolean(min));
+      if (pill) pill.classList.toggle('hidden', !min);
+      localStorage.setItem('simaruMaruMinV12', min ? '1' : '0');
+      hapticTap(6);
+    }
+
+    (function initMaruDraggable() {
+      const wrap = document.getElementById('maruFabWrap');
+      const btn = document.getElementById('maruFabBtn');
+      if (!wrap || !btn) return;
+
+      if (localStorage.getItem('simaruMaruMinV12') === '1') {
+        setMaruMinimized(true);
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem('simaruMaruPosV12') || 'null');
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          const maxL = Math.max(12, window.innerWidth - 72);
+          const maxT = Math.max(64, window.innerHeight - 130);
+          wrap.style.left = `${Math.min(Math.max(12, saved.left), maxL)}px`;
+          wrap.style.top = `${Math.min(Math.max(64, saved.top), maxT)}px`;
+          wrap.style.right = 'auto';
+          wrap.style.bottom = 'auto';
+        }
+      } catch (_) {}
+
+      let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+      const onStart = (cx, cy) => {
+        const rect = wrap.getBoundingClientRect();
+        dragging = true;
+        moved = false;
+        startX = cx;
+        startY = cy;
+        origL = rect.left;
+        origT = rect.top;
+        wrap.classList.add('is-dragging');
+        document.getElementById('maruGreetingBubble')?.classList.remove('show');
+      };
+      const onMove = (cx, cy) => {
+        if (!dragging) return;
+        const dx = cx - startX;
+        const dy = cy - startY;
+        if (Math.hypot(dx, dy) > 8) moved = true;
+        if (!moved) return;
+        const maxL = Math.max(10, window.innerWidth - wrap.offsetWidth - 10);
+        const maxT = Math.max(60, window.innerHeight - wrap.offsetHeight - 16);
+        const nl = Math.min(Math.max(10, origL + dx), maxL);
+        const nt = Math.min(Math.max(60, origT + dy), maxT);
+        wrap.style.left = `${nl}px`;
+        wrap.style.top = `${nt}px`;
+        wrap.style.right = 'auto';
+        wrap.style.bottom = 'auto';
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        wrap.classList.remove('is-dragging');
+        if (moved) {
+          const rect = wrap.getBoundingClientRect();
+          localStorage.setItem('simaruMaruPosV12', JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
+        } else {
+          openMaruChat();
+        }
+      };
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        btn.setPointerCapture?.(e.pointerId);
+        onStart(e.clientX, e.clientY);
+      });
+      btn.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+      btn.addEventListener('pointerup', () => onEnd());
+      btn.addEventListener('pointercancel', () => { dragging = false; wrap.classList.remove('is-dragging'); });
+    })();
+
+    function openMaruChat() {
+      document.getElementById('maruGreetingBubble')?.classList.remove('show');
+      const roleSub = document.getElementById('maruRoleSubtitle');
+      if (roleSub) {
+        const peran = state.user?.peran;
+        if (peran === 'admin') roleSub.textContent = 'Mode Admin · Cek antrean, ruang & jadwal';
+        else if (peran === 'teknisi') roleSub.textContent = 'Mode Teknisi · Bantu layar TV & jadwal';
+        else if (state.user) roleSub.textContent = `Halo ${state.user.nama_lengkap.split(' ')[0]} · Cek ruang & pesan`;
+        else roleSub.textContent = 'Siap bantu cek ruang & pesan rapat';
+      }
+      if (!maruBootedChat) {
+        maruBootedChat = true;
+        const firstName = state.user?.nama_lengkap ? ` ${state.user.nama_lengkap.split(' ')[0]}` : '';
+        appendMaruBubble('bot', `Halo${firstName}! Saya <strong>Maru</strong>. Mau cek ruangan kosong di tanggal tertentu, lihat jadwal, atau langsung pesan ruang rapat? Tinggal tanya saja ya.`);
+      }
+      openModal('maruChatModal');
+      setTimeout(() => document.getElementById('maruInput')?.focus(), 260);
+    }
+
+    function closeMaruChat() {
+      closeModal('maruChatModal');
+    }
+
+    function appendMaruBubble(sender, htmlContent, actionsHtml = '') {
+      const box = document.getElementById('maruMessages');
+      if (!box) return;
+      const isUser = sender === 'user';
+      const el = document.createElement('div');
+      el.className = `flex ${isUser ? 'justify-end' : 'justify-start'} stagger-item`;
+      el.innerHTML = isUser
+        ? `<div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-[#1E1918] text-white text-xs sm:text-sm leading-relaxed">${escapeHtml(htmlContent)}</div>`
+        : `<div class="max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-stone-200/90 text-ink text-xs sm:text-sm leading-relaxed shadow-xs space-y-2"><div>${htmlContent}</div>${actionsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${actionsHtml}</div>` : ''}</div>`;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMaruQuick(text) {
+      const inp = document.getElementById('maruInput');
+      if (inp) inp.value = text;
+      handleMaruSubmit(new Event('submit'));
+    }
+
+    function maruPrefillBooking(roomId, dateIso, startHm, endHm) {
+      closeMaruChat();
+      if (roomId) {
+        const rSel = document.getElementById('fRuangan');
+        if (rSel) { rSel.value = roomId; handleRoomSelectionChange(); }
+      }
+      if (dateIso) {
+        const m1 = document.getElementById('fTglMulai');
+        const m2 = document.getElementById('fTglSelesai');
+        if (m1) m1.value = dateIso;
+        if (m2) m2.value = dateIso;
+      }
+      if (startHm) { const j1 = document.getElementById('fJamMulai'); if (j1) j1.value = startHm; }
+      if (endHm) { const j2 = document.getElementById('fJamSelesai'); if (j2) j2.value = endHm; }
+      navigateTo('ajukan');
+    }
+
+    function parseMaruDateAndTime(rawText) {
+      const q = String(rawText || '').toLowerCase();
+      const now = new Date();
+      let dateIso = null;
+
+      const months = {
+        januari: 1, jan: 1, februari: 2, feb: 2, maret: 3, mar: 3, april: 4, apr: 4,
+        mei: 5, juni: 6, jun: 6, juli: 7, jul: 7, agustus: 8, agu: 8, agt: 8,
+        september: 9, sep: 9, sept: 9, oktober: 10, okt: 10, november: 11, nov: 11, desember: 12, des: 12
+      };
+      const isoMatch = q.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
+      const dmySlash = q.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+      const dmyText = q.match(/\b(\d{1,2})\s+(januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)(?:\s+(20\d{2}))?\b/);
+
+      if (isoMatch) {
+        dateIso = `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+      } else if (dmySlash) {
+        dateIso = `${dmySlash[3]}-${String(dmySlash[2]).padStart(2, '0')}-${String(dmySlash[1]).padStart(2, '0')}`;
+      } else if (dmyText) {
+        const day = Number(dmyText[1]);
+        const mon = months[dmyText[2]];
+        let yr = dmyText[3] ? Number(dmyText[3]) : now.getFullYear();
+        if (!dmyText[3]) {
+          const candidate = new Date(yr, mon - 1, day, 12, 0, 0);
+          if (candidate < new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0)) yr += 1;
+        }
+        dateIso = `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      } else if (q.includes('lusa')) {
+        const d = new Date(now); d.setDate(d.getDate() + 2); dateIso = toLocalIso(d);
+      } else if (q.includes('besok')) {
+        const d = new Date(now); d.setDate(d.getDate() + 1); dateIso = toLocalIso(d);
+      } else if (q.includes('hari ini') || q.includes('sekarang')) {
+        dateIso = toLocalIso(now);
+      } else {
+        const dayMap = { minggu: 0, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, "jum'at": 5, sabtu: 6 };
+        for (const [name, targetDow] of Object.entries(dayMap)) {
+          if (new RegExp(`\\b${name}\\b`).test(q)) {
+            const d = new Date(now);
+            let diff = (targetDow - d.getDay() + 7) % 7;
+            if (diff === 0) diff = 7;
+            d.setDate(d.getDate() + diff);
+            dateIso = toLocalIso(d);
+            break;
+          }
+        }
+      }
+
+      let startHm = null, endHm = null;
+      const timeRange = q.match(/(?:jam|pukul)?\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|s\.?d\.?|sampai|hingga)\s*(\d{1,2})[:.](\d{2})/);
+      const singleTime = q.match(/(?:jam|pukul)\s*(\d{1,2})(?:[:.](\d{2}))?/);
+      if (timeRange) {
+        startHm = `${String(timeRange[1]).padStart(2, '0')}:${timeRange[2]}`;
+        endHm = `${String(timeRange[3]).padStart(2, '0')}:${timeRange[4]}`;
+      } else if (singleTime) {
+        const sh = Number(singleTime[1]);
+        const sm = singleTime[2] || '00';
+        startHm = `${String(sh).padStart(2, '0')}:${sm}`;
+        endHm = `${String(Math.min(23, sh + 2)).padStart(2, '0')}:${sm}`;
+      }
+      return { dateIso, startHm, endHm };
+    }
+
+    function answerMaruQuery(rawText) {
+      const q = String(rawText || '').trim();
+      const ql = q.toLowerCase();
+      const { dateIso, startHm, endHm } = parseMaruDateAndTime(q);
+      const targetDate = dateIso || toLocalIso();
+      const dateLabel = formatIdDate(targetDate);
+      const publikRooms = state.rooms.filter((r) => r.is_aktif && r.is_publik_form);
+
+      // Deteksi nama ruangan yang disebut
+      const matchedRoom = publikRooms.find((r) => {
+        const shortName = r.nama.toLowerCase().replace(/^ruang rapat\s+/i, '').trim();
+        return ql.includes(r.nama.toLowerCase()) || (shortName.length >= 4 && ql.includes(shortName));
+      });
+
+      // 1. Sapaan santai
+      if (/^(halo|hai|hi|pagi|siang|sore|malam|maru|tes|test)[\s!?.]*$/i.test(ql)) {
+        return {
+          html: 'Halo! Ada yang bisa Maru bantu hari ini? Bisa tanya <strong>ruangan kosong</strong> di tanggal tertentu, <strong>kapasitas ruangan</strong>, <strong>jadwal rapat</strong>, atau langsung <strong>pesan ruang</strong>.'
+        };
+      }
+
+      // 2. Role Admin / Teknisi pintasan
+      if ((ql.includes('antrean') || ql.includes('pending') || ql.includes('admin') || ql.includes('setujui')) && state.user?.peran === 'admin') {
+        const pending = state.adminBookings.filter((x) => x.status === 'menunggu' || x.status === 'penjadwalan_ulang').length;
+        return {
+          html: `Saat ini ada <strong>${pending} pengajuan</strong> yang menunggu persetujuan di panel <strong>Kelola Simaru</strong>.`,
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('admin')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Kelola Simaru →</button>`
+        };
+      }
+      if ((ql.includes('tv') || ql.includes('layar') || ql.includes('lobi')) && (state.user?.peran === 'admin' || state.user?.peran === 'teknisi')) {
+        return {
+          html: 'Siap! Anda bisa atur tayangan video/gambar TV, jadwal sholat, cuaca, dan refresh TV dari jauh lewat menu <strong>Layar TV</strong>.',
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('admin');setTimeout(()=>switchAdminTab('tv'),80)" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Kontrol TV →</button>
+                    <button type="button" onclick="closeMaruChat();openTvLobbyMode()" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Pratinjau TV</button>`
+        };
+      }
+
+      // 3. Jadwal / Pengajuan Saya
+      if (ql.includes('pengajuan saya') || ql.includes('jadwal saya') || ql.includes('riwayat saya') || ql.includes('status saya')) {
+        if (!state.user) {
+          return {
+            html: 'Untuk melihat riwayat pengajuan pribadi, silakan masuk akun terlebih dahulu ya.',
+            actions: `<button type="button" onclick="closeMaruChat();openLoginModal()" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Masuk Akun →</button>`
+          };
+        }
+        const mine = state.adminBookings.filter((b) => String(b.email_peminjam || '').toLowerCase() === String(state.user.email_utama || '').toLowerCase() || b.pengguna_id === state.user.id);
+        const upcomingMine = mine.filter((b) => b.tanggal_selesai >= toLocalIso()).slice(0, 3);
+        if (!upcomingMine.length) {
+          return {
+            html: `Belum ada pengajuan aktif atas nama <strong>${escapeHtml(state.user.nama_lengkap)}</strong> saat ini. Total riwayat tercatat: <strong>${mine.length}</strong> kegiatan.`,
+            actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Lihat Riwayat</button>`
+          };
+        }
+        const items = upcomingMine.map((b) => `• <strong>${escapeHtml(b.nama_ruangan)}</strong> (${formatIdDate(b.tanggal_mulai)}, ${shortTime(b.jam_mulai)}–${shortTime(b.jam_selesai)} WIB) — ${statusMeta(b.status).label}`).join('<br>');
+        return {
+          html: `Ini agenda aktif Anda:<br>${items}`,
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Menu Saya →</button>`
+        };
+      }
+
+      // 4. Intent Pesan / Booking Ruangan Langsung
+      if (/\b(pesan|pinjam|booking|book|ajukan|reservasi)\b/.test(ql)) {
+        const datePart = dateIso ? ` pada <strong>${dateLabel}</strong>` : '';
+        const timePart = startHm ? ` pukul <strong>${startHm}–${endHm} WIB</strong>` : '';
+        if (matchedRoom) {
+          const dayEv = state.schedule.filter((e) => e.ruangan_id === matchedRoom.id && e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate && e.status !== 'ditolak' && e.status !== 'dibatalkan');
+          const conflict = startHm ? dayEv.find((e) => shortTime(e.jam_mulai) < endHm && shortTime(e.jam_selesai) > startHm) : null;
+          if (conflict) {
+            return {
+              html: `Sebentar ya — <strong>${escapeHtml(matchedRoom.nama)}</strong> pada ${dateLabel} sudah ada agenda <strong>${escapeHtml(conflict.keterangan_kegiatan)}</strong> (${shortTime(conflict.jam_mulai)}–${shortTime(conflict.jam_selesai)} WIB). Mau pilih jam lain atau ruangan lain?`,
+              actions: `<button type="button" onclick="sendMaruQuick('Ruangan apa yang kosong tanggal ${targetDate}?')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Cek Ruang Lain</button>`
+            };
+          }
+          return {
+            html: `Siap! <strong>${escapeHtml(matchedRoom.nama)}</strong> (${escapeHtml(matchedRoom.kapasitas_teks)}) tersedia${datePart}${timePart}. Maru sudah siapkan formulirnya — tinggal ketuk tombol di bawah ya.`,
+            actions: `<button type="button" onclick="maruPrefillBooking('${escapeHtml(matchedRoom.id)}','${escapeHtml(dateIso || '')}','${escapeHtml(startHm || '')}','${escapeHtml(endHm || '')}')" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Lanjutkan Pemesanan →</button>`
+          };
+        }
+        return {
+          html: `Siap bantu pesan ruang rapat${datePart}${timePart}! Mau pakai ruangan yang mana, atau langsung buka formulir pemesanan?`,
+          actions: `<button type="button" onclick="maruPrefillBooking('','${escapeHtml(dateIso || '')}','${escapeHtml(startHm || '')}','${escapeHtml(endHm || '')}')" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Buka Formulir Pemesanan →</button>
+                    <button type="button" onclick="sendMaruQuick('Ruangan apa yang kosong tanggal ${targetDate}?')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Cek Ruang Kosong</button>`
+        };
+      }
+
+      // 5. Intent Kapasitas / Fasilitas Ruangan
+      const capAsk = ql.match(/(\d{2,3})\s*(orang|peserta|kursi|org)/);
+      if (capAsk || ql.includes('kapasitas') || ql.includes('proyektor') || ql.includes('zoom') || ql.includes('sound') || ql.includes('panggung')) {
+        let matches = [...publikRooms];
+        if (capAsk) {
+          const minCap = Number(capAsk[1]);
+          matches = matches.filter((r) => getRoomLiveStatus(r).capacityNum >= minCap);
+        }
+        const facKeywords = ['proyektor', 'zoom', 'sound', 'tv', 'panggung', 'classroom', 'matador'];
+        const askedFac = facKeywords.find((k) => ql.includes(k));
+        if (askedFac) {
+          matches = matches.filter((r) => (r.kelengkapan_tersedia || []).some((eq) => eq.toLowerCase().includes(askedFac)));
+        }
+        if (!matches.length) {
+          return { html: 'Untuk kriteria tersebut belum ada ruangan yang cocok di daftar aktif. Coba kurangi jumlah kapasitas atau cek semua ruangan di menu <strong>Ruangan</strong> ya.' };
+        }
+        const listHtml = matches.slice(0, 6).map((r) => `• <strong>${escapeHtml(r.nama)}</strong> — ${escapeHtml(r.kapasitas_teks)}`).join('<br>');
+        const topBtns = matches.slice(0, 2).map((r) => `<button type="button" onclick="closeMaruChat();openRoomDetail('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">${escapeHtml(r.nama.replace(/^Ruang Rapat\s+/i, ''))}</button>`).join('');
+        return {
+          html: `Ini ruangan yang sesuai kebutuhan Anda:<br>${listHtml}`,
+          actions: `${topBtns}<button type="button" onclick="closeMaruChat();navigateTo('ruangan')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat Semua</button>`
+        };
+      }
+
+      // 6. Intent Cek Ruang Kosong / Tersedia (Mendukung tanggal natural seperti "Senin 4 Januari 2027"!)
+      if (/\b(kosong|tersedia|available|free|bisa dipakai|siap)\b/.test(ql) || (dateIso && !ql.includes('jadwal') && !ql.includes('agenda'))) {
+        const dayEvents = state.schedule.filter((e) =>
+          e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate &&
+          (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang')
+        );
+        const busyIds = new Set(
+          (startHm ? dayEvents.filter((e) => shortTime(e.jam_mulai) < endHm && shortTime(e.jam_selesai) > startHm) : dayEvents)
+            .map((e) => e.ruangan_id)
+        );
+        if (matchedRoom) {
+          const rEvents = dayEvents.filter((e) => e.ruangan_id === matchedRoom.id);
+          if (!rEvents.length) {
+            return {
+              html: `Kabar baik! <strong>${escapeHtml(matchedRoom.nama)}</strong> kosong sepanjang <strong>${dateLabel}</strong>.`,
+              actions: `<button type="button" onclick="maruPrefillBooking('${escapeHtml(matchedRoom.id)}','${escapeHtml(targetDate)}','${escapeHtml(startHm || '')}','${escapeHtml(endHm || '')}')" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan ${escapeHtml(matchedRoom.nama.replace(/^Ruang Rapat\s+/i, ''))} →</button>`
+            };
+          }
+          const evTxt = rEvents.map((e) => `• ${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB: ${escapeHtml(e.keterangan_kegiatan)}`).join('<br>');
+          return {
+            html: `Pada <strong>${dateLabel}</strong>, <strong>${escapeHtml(matchedRoom.nama)}</strong> sudah ada jadwal:<br>${evTxt}<br><span class="text-ink-muted">Di luar jam tersebut masih bisa diajukan ya.</span>`,
+            actions: `<button type="button" onclick="maruPrefillBooking('${escapeHtml(matchedRoom.id)}','${escapeHtml(targetDate)}','','')" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Ajukan di Jam Kosong →</button>`
+          };
+        }
+
+        const freeRooms = publikRooms.filter((r) => !busyIds.has(r.id));
+        const busyRooms = publikRooms.filter((r) => busyIds.has(r.id));
+        const timeInfo = startHm ? ` pukul <strong>${startHm}–${endHm} WIB</strong>` : '';
+        if (!freeRooms.length) {
+          return { html: `Pada <strong>${dateLabel}</strong>${timeInfo}, seluruh ruangan sudah memiliki jadwal. Coba cek jam lain atau tanggal berikutnya ya.` };
+        }
+        const freeList = freeRooms.slice(0, 7).map((r) => `• <strong>${escapeHtml(r.nama)}</strong> (${escapeHtml(r.kapasitas_teks)})`).join('<br>');
+        const moreNote = freeRooms.length > 7 ? `<br><span class="text-ink-muted">+${freeRooms.length - 7} ruangan lainnya juga kosong.</span>` : '';
+        const busyNote = busyRooms.length ? `<br><span class="text-ink-muted text-[11px]">Sudah ada jadwal: ${busyRooms.map((r) => escapeHtml(r.nama.replace(/^Ruang Rapat\s+/i, ''))).join(', ')}.</span>` : '';
+        return {
+          html: `Pada <strong>${dateLabel}</strong>${timeInfo}, ada <strong>${freeRooms.length} dari ${publikRooms.length} ruangan</strong> yang kosong:<br>${freeList}${moreNote}${busyNote}`,
+          actions: `<button type="button" onclick="maruPrefillBooking('','${escapeHtml(targetDate)}','${escapeHtml(startHm || '')}','${escapeHtml(endHm || '')}')" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan untuk ${dateLabel} →</button>`
+        };
+      }
+
+      // 7. Intent Jadwal / Agenda pada Tanggal Tertentu
+      if (/\b(jadwal|agenda|rapat|kegiatan|acara)\b/.test(ql)) {
+        const dayEvents = state.schedule
+          .filter((e) => e.tanggal_mulai <= targetDate && e.tanggal_selesai >= targetDate && (e.status === 'disetujui' || e.status === 'menunggu' || e.status === 'penjadwalan_ulang'))
+          .sort((a, b) => shortTime(a.jam_mulai).localeCompare(shortTime(b.jam_mulai)));
+        if (!dayEvents.length) {
+          return {
+            html: `Belum ada agenda rapat terjadwal pada <strong>${dateLabel}</strong>. Semua ruang rapat publik siap digunakan.`,
+            actions: `<button type="button" onclick="maruPrefillBooking('','${escapeHtml(targetDate)}','','')" class="px-3.5 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Ajukan Ruangan →</button>`
+          };
+        }
+        const evHtml = dayEvents.slice(0, 6).map((e) => `• <strong>${shortTime(e.jam_mulai)}–${shortTime(e.jam_selesai)} WIB</strong> · ${escapeHtml(e.nama_ruangan)}<br><span class="text-ink-muted">${escapeHtml(e.keterangan_kegiatan)} (${escapeHtml(e.nama_pic || '-')})</span>`).join('<br>');
+        return {
+          html: `Agenda pada <strong>${dateLabel}</strong> (${dayEvents.length} kegiatan):<br>${evHtml}`,
+          actions: `<button type="button" onclick="state.selectedDate='${escapeHtml(targetDate)}';renderCalendar();closeMaruChat();navigateTo('jadwal')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Lihat di Kalender</button>`
+        };
+      }
+
+      // 8. Panduan Fitur (Batal, Jadwal Ulang, Surat PDF, Detail Ruangan)
+      if (ql.includes('batal') || ql.includes('jadwal ulang') || ql.includes('reschedule')) {
+        return {
+          html: 'Untuk <strong>ubah jadwal</strong> atau <strong>batalkan peminjaman</strong>, buka tab <strong>Saya</strong> di pojok kanan bawah, lalu pilih pengajuan Anda. Pembatalan otomatis mengosongkan ruangan untuk unit lain.',
+          actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Tab Saya →</button>`
+        };
+      }
+      if (ql.includes('surat') || ql.includes('pdf') || ql.includes('cetak')) {
+        return {
+          html: 'Anda bisa pratinjau & unduh <strong>Surat Persetujuan PDF</strong> langsung dengan mengetuk kartu kegiatan di <strong>Agenda Terjadwal</strong> atau lewat tab <strong>Saya</strong>.'
+        };
+      }
+      if (matchedRoom) {
+        const live = getRoomLiveStatus(matchedRoom);
+        return {
+          html: `<strong>${escapeHtml(matchedRoom.nama)}</strong> · Kapasitas <strong>${escapeHtml(matchedRoom.kapasitas_teks)}</strong> (${escapeHtml(matchedRoom.lokasi || 'Gedung OJK DIY')}).<br>Status saat ini: <strong>${live.isBusyNow ? 'Dipakai hingga ' + live.busyUntil + ' WIB' : 'Tersedia'}</strong> (${escapeHtml(live.panelLabel)}: ${escapeHtml(live.panelValue)}).`,
+          actions: `<button type="button" onclick="closeMaruChat();openRoomDetail('${escapeHtml(matchedRoom.id)}')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Detail &amp; Foto</button>
+                    <button type="button" onclick="maruPrefillBooking('${escapeHtml(matchedRoom.id)}','','','')" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruang</button>`
+        };
+      }
+
+      // Fallback cerdas & ramah
+      return {
+        html: 'Maru siap bantu! Coba tanyakan hal seperti:<br>• <em>"Ruangan apa yang kosong Senin 4 Januari 2027?"</em><br>• <em>"Pesan Ruang Arjuna besok jam 09.00–11.00"</em><br>• <em>"Ruangan muat 100 orang?"</em><br>• <em>"Jadwal hari ini apa saja?"</em>',
+        actions: `<button type="button" onclick="closeMaruChat();navigateTo('ajukan')" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Pesan Ruangan</button>
+                  <button type="button" onclick="closeMaruChat();navigateTo('ruangan')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Lihat Semua Ruangan</button>`
+      };
+    }
+
+    function handleMaruSubmit(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById('maruInput');
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      appendMaruBubble('user', text);
+      hapticTap(6);
+      setTimeout(() => {
+        const res = answerMaruQuery(text);
+        appendMaruBubble('bot', res.html, res.actions || '');
+      }, 180);
+    }
 
     // ========================================================================
     // SIMARU v6.0 MOBILE NATIVE ENGINE
