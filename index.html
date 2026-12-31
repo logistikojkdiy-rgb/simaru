@@ -1973,20 +1973,32 @@
     </div>
   </div>
 
-  <!-- Modal Galeri Foto Ruangan -->
-  <div id="galleryModal" onclick="if(event.target===this)closeModal('galleryModal')" class="no-print simaru-modal fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/75 p-4">
-    <div class="simaru-modal-card bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
-        <h3 id="galleryTitle" class="font-heading font-bold text-base text-ink">Galeri ruangan</h3>
-        <button type="button" onclick="closeModal('galleryModal')" aria-label="Tutup galeri" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center">
+  <!-- Lightbox Pratinjau Foto Ruangan Fullscreen (v11.0 — Frameless, Geser Kiri/Kanan, Zoom 2x, Geser Turun Tutup) -->
+  <div id="roomLightbox" onclick="if(event.target===this)closeRoomLightbox()" class="no-print simaru-modal fixed inset-0 z-[95] hidden flex-col bg-black/95 backdrop-blur-md select-none">
+    <div class="flex items-center justify-between gap-3 px-4 py-3.5 text-white shrink-0">
+      <div class="min-w-0">
+        <p id="lightboxTitle" class="font-heading font-bold text-sm truncate">Foto Ruangan</p>
+        <p id="lightboxCounter" class="text-[11px] text-white/65 tabular-nums">1 / 1 · Ketuk foto untuk zoom</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleLightboxZoom()" aria-label="Perbesar atau perkecil foto" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+        </button>
+        <button type="button" onclick="closeRoomLightbox()" aria-label="Tutup pratinjau" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-4 bg-zinc-950 flex items-center justify-center">
-        <img id="galleryMainImg" src="" alt="Foto ruangan" class="max-h-[60vh] w-auto object-contain rounded-lg">
-      </div>
-      <div id="galleryThumbs" class="p-3 bg-white flex gap-2 overflow-x-auto"></div>
     </div>
+    <div id="lightboxStage" class="relative flex-1 flex items-center justify-center overflow-hidden px-2 sm:px-14">
+      <button type="button" id="lightboxPrevBtn" onclick="stepRoomLightbox(-1)" aria-label="Foto sebelumnya" class="hidden sm:flex absolute left-3 z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-white/25 text-white items-center justify-center cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <img id="lightboxMainImg" src="" alt="Pratinjau foto ruangan" onclick="toggleLightboxZoom()" class="max-h-[78vh] max-w-[94vw] object-contain rounded-xl transition-transform duration-200 cursor-zoom-in">
+      <button type="button" id="lightboxNextBtn" onclick="stepRoomLightbox(1)" aria-label="Foto berikutnya" class="hidden sm:flex absolute right-3 z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-white/25 text-white items-center justify-center cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div id="lightboxThumbs" class="px-4 py-3 flex items-center justify-center gap-2 overflow-x-auto shrink-0 safe-bottom"></div>
   </div>
 
   <!-- POPUP MORPHING TERPUSAT ALA iOS / ANDROID (Proses -> Loading -> Centang Berhasil) -->
@@ -2964,10 +2976,168 @@
     }
 
     state.selectedSheetLayout = '';
-    function selectRoomDetailLayout(layoutName, btnEl) {
+    state.lightboxItems = [];
+    state.lightboxIndex = 0;
+    state.lightboxZoomed = false;
+
+    function buildRoomMediaItems(room) {
+      const items = [];
+      const seen = new Set();
+      const pushUnique = (rawUrl, caption) => {
+        if (!rawUrl) return;
+        const clean = String(rawUrl).trim();
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        items.push({ url: optimizeImageUrl(clean, 1280), thumb: optimizeImageUrl(clean, 360), raw: clean, caption });
+      };
+      const rawImgs = (room.galeri_foto && room.galeri_foto.length) ? room.galeri_foto : (room.foto_utama ? [room.foto_utama] : []);
+      rawImgs.forEach((u, i) => pushUnique(u, rawImgs.length > 1 ? `${room.nama} · Foto ${i + 1}` : room.nama));
+      (Array.isArray(room.model_penataan) ? room.model_penataan : []).forEach((l) => {
+        if (l?.foto) pushUnique(l.foto, `${room.nama} · Tata Letak ${l.nama}`);
+      });
+      if (!items.length) {
+        const ph = roomPlaceholderDataUri(room.nama);
+        items.push({ url: ph, thumb: ph, raw: ph, caption: room.nama });
+      }
+      return items;
+    }
+
+    function openRoomLightbox(items, startIdx = 0) {
+      if (!Array.isArray(items) || !items.length) return;
+      state.lightboxItems = items;
+      state.lightboxIndex = Math.max(0, Math.min(startIdx, items.length - 1));
+      state.lightboxZoomed = false;
+      renderRoomLightbox();
+      openModal('roomLightbox');
+    }
+
+    function closeRoomLightbox() {
+      state.lightboxZoomed = false;
+      closeModal('roomLightbox');
+    }
+
+    function toggleLightboxZoom() {
+      state.lightboxZoomed = !state.lightboxZoomed;
+      const img = document.getElementById('lightboxMainImg');
+      if (img) {
+        img.style.transform = state.lightboxZoomed ? 'scale(1.85)' : 'scale(1)';
+        img.classList.toggle('cursor-zoom-out', state.lightboxZoomed);
+        img.classList.toggle('cursor-zoom-in', !state.lightboxZoomed);
+      }
+      hapticTap(6);
+    }
+
+    function stepRoomLightbox(delta) {
+      const len = state.lightboxItems.length;
+      if (len <= 1) return;
+      state.lightboxIndex = (state.lightboxIndex + delta + len) % len;
+      state.lightboxZoomed = false;
+      hapticTap(6);
+      renderRoomLightbox();
+    }
+
+    function renderRoomLightbox() {
+      const items = state.lightboxItems || [];
+      const cur = items[state.lightboxIndex] || items[0];
+      if (!cur) return;
+      const img = document.getElementById('lightboxMainImg');
+      if (img) {
+        img.src = cur.url;
+        img.alt = cur.caption;
+        img.style.transform = 'scale(1)';
+        img.classList.remove('cursor-zoom-out');
+        img.classList.add('cursor-zoom-in');
+      }
+      const titleEl = document.getElementById('lightboxTitle');
+      if (titleEl) titleEl.textContent = cur.caption;
+      const cntEl = document.getElementById('lightboxCounter');
+      if (cntEl) cntEl.textContent = `${state.lightboxIndex + 1} / ${items.length} · Ketuk foto untuk zoom`;
+      const showNav = items.length > 1;
+      document.getElementById('lightboxPrevBtn')?.classList.toggle('sm:flex', showNav);
+      document.getElementById('lightboxNextBtn')?.classList.toggle('sm:flex', showNav);
+      const thumbs = document.getElementById('lightboxThumbs');
+      if (thumbs) {
+        thumbs.innerHTML = showNav ? items.map((it, i) => `
+          <button type="button" onclick="state.lightboxIndex=${i};state.lightboxZoomed=false;renderRoomLightbox()" class="shrink-0 w-14 h-10 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${i === state.lightboxIndex ? 'border-white scale-105 opacity-100' : 'border-transparent opacity-55 hover:opacity-85'}">
+            <img src="${escapeHtml(it.thumb)}" alt="" class="w-full h-full object-cover">
+          </button>`).join('') : '';
+      }
+    }
+
+    function renderRoomTodayTimelineHtml(room) {
+      const todayIso = toLocalIso();
+      const todayEvents = state.schedule.filter((e) =>
+        e.ruangan_id === room.id &&
+        e.tanggal_mulai <= todayIso &&
+        e.tanggal_selesai >= todayIso &&
+        (e.status === 'disetujui' || e.status === 'penjadwalan_ulang')
+      );
+      const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+      const segments = hours.map((h) => {
+        const slotStart = `${String(h).padStart(2, '0')}:00`;
+        const slotEnd = `${String(h + 1).padStart(2, '0')}:00`;
+        const busy = todayEvents.some((e) => shortTime(e.jam_mulai) < slotEnd && shortTime(e.jam_selesai) > slotStart);
+        return `<div title="${slotStart}–${slotEnd} WIB: ${busy ? 'Terpakai' : 'Kosong'}" class="h-2.5 flex-1 rounded-full ${busy ? 'bg-ojk' : 'bg-emerald-500/80'}"></div>`;
+      }).join('');
+      return `
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-ink">Ketersediaan hari ini (WIB)</span>
+            <span class="inline-flex items-center gap-2.5 text-ink-muted">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Kosong</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ojk"></span>Terpakai</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-1">${segments}</div>
+          <div class="flex items-center justify-between text-[10px] font-semibold text-ink-subtle tabular-nums">
+            <span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>17:00</span>
+          </div>
+        </div>`;
+    }
+
+    async function shareQuickText(title, text) {
+      const shareUrl = 'https://logistikojkdiy-rgb.github.io/simaru/';
+      hapticTap(8);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+        showStatusPopup('success', 'Info disalin', 'Ringkasan siap ditempel ke WhatsApp.');
+      } catch (_) {
+        showStatusPopup('warning', 'Gagal menyalin', 'Salin manual dari layar rincian.');
+      }
+    }
+
+    function shareRoomInfo(roomId) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+      const live = getRoomLiveStatus(room);
+      const text = `Info Ruang Rapat OJK DIY\nRuangan: ${room.nama}\nKapasitas: ${room.kapasitas_teks}\nLokasi: ${room.lokasi || 'Gedung OJK DIY'}\nStatus: ${live.isBusyNow ? 'Dipakai hingga ' + live.busyUntil + ' WIB' : 'Tersedia'} (${live.panelLabel}: ${live.panelValue})`;
+      shareQuickText(room.nama, text);
+    }
+
+    function shareAgendaInfo(id) {
+      const b = findBookingRecordById(id);
+      if (!b) return;
+      const text = `Jadwal Ruang Rapat OJK DIY\nKegiatan: ${b.keterangan_kegiatan}\nRuangan: ${b.nama_ruangan} (${b.model_penataan || 'Standar'})\nWaktu: ${formatIdDate(b.tanggal_mulai)}, ${shortTime(b.jam_mulai)}–${shortTime(b.jam_selesai)} WIB\nPIC: ${b.nama_pic || '-'} (${b.nama_unit || b.departemen_asli || '-'})`;
+      shareQuickText(b.keterangan_kegiatan, text);
+    }
+
+    function selectRoomDetailLayout(layoutName, btnEl, photoUrl = '') {
       state.selectedSheetLayout = layoutName;
       document.querySelectorAll('.layout-pill-btn').forEach((b) => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
+      if (photoUrl) {
+        const mainImg = document.getElementById('roomDetailMainImg');
+        if (mainImg) mainImg.src = optimizeImageUrl(photoUrl, 960);
+      }
+      hapticTap(6);
     }
 
     function bookRoomWithSelectedLayout(roomId) {
@@ -2988,8 +3158,8 @@
       if (!room) return;
       const todayIso = toLocalIso();
       const live = getRoomLiveStatus(room);
-      const rawImgs = (room.galeri_foto && room.galeri_foto.length) ? room.galeri_foto : (room.foto_utama ? [room.foto_utama] : []);
-      const imgs = rawImgs.length ? rawImgs.map((u) => optimizeImageUrl(u, 960)) : [roomPlaceholderDataUri(room.nama)];
+      const mediaItems = buildRoomMediaItems(room);
+      state.currentDetailMedia = mediaItems;
       const equips = Array.isArray(room.kelengkapan_tersedia) ? room.kelengkapan_tersedia : [];
       const layouts = Array.isArray(room.model_penataan) ? room.model_penataan : [];
       state.selectedSheetLayout = layouts.length ? layouts[0].nama : '';
@@ -3002,21 +3172,26 @@
       document.getElementById('actionModalBody').innerHTML = `
         <div class="space-y-4">
           <div class="space-y-2">
-            <div class="relative rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80">
-              <img id="roomDetailMainImg" src="${escapeHtml(imgs[0])}" alt="${escapeHtml(room.nama)}" class="w-full h-44 sm:h-52 object-cover">
+            <div onclick="openCurrentRoomDetailLightbox()" class="relative rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80 cursor-zoom-in group">
+              <img id="roomDetailMainImg" src="${escapeHtml(mediaItems[0].url)}" alt="${escapeHtml(room.nama)}" class="w-full h-44 sm:h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
               <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[11px] font-bold shadow-sm ${live.isBusyNow ? 'text-ojk' : 'text-emerald-700'}">
                 <span class="w-1.5 h-1.5 rounded-full ${live.isBusyNow ? 'bg-ojk' : 'bg-emerald-500'}"></span>
                 ${live.isBusyNow ? 'Dipakai s.d. ' + live.busyUntil : 'Tersedia sekarang'}
               </span>
+              <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                ${mediaItems.length > 1 ? `1/${mediaItems.length} · Perbesar` : 'Perbesar'}
+              </span>
             </div>
-            ${imgs.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${imgs.map((u, idx) => `<button type="button" onclick="document.getElementById('roomDetailMainImg').src='${escapeHtml(u)}'" class="shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-ojk' : 'border-stone-200'}"><img src="${escapeHtml(u)}" class="w-full h-full object-cover"></button>`).join('')}</div>` : ''}
+            ${mediaItems.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${mediaItems.map((it, idx) => `<button type="button" onclick="selectRoomDetailThumb(${idx}, this)" class="room-thumb-btn shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 cursor-pointer ${idx === 0 ? 'border-ojk' : 'border-stone-200'}"><img src="${escapeHtml(it.thumb)}" alt="" class="w-full h-full object-cover"></button>`).join('')}</div>` : ''}
           </div>
+          ${renderRoomTodayTimelineHtml(room)}
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80"><span class="text-ink-muted block">Kapasitas</span><strong class="text-ink">${escapeHtml(room.kapasitas_teks)}</strong></div>
             <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80"><span class="text-ink-muted block">Lokasi</span><strong class="text-ink">${escapeHtml(room.lokasi || 'Gedung OJK DIY')}</strong></div>
           </div>
           ${room.deskripsi ? `<p class="text-xs text-ink-muted leading-relaxed">${escapeHtml(room.deskripsi)}</p>` : ''}
-          ${layouts.length ? `<div class="space-y-2"><p class="text-xs font-bold text-ink">Pilih tata letak ruang</p><div class="flex flex-wrap gap-2">${layouts.map((l, i) => `<button type="button" onclick="selectRoomDetailLayout('${escapeHtml(l.nama)}', this)" class="layout-pill-btn ${i === 0 ? 'active' : ''} px-3.5 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold text-ink cursor-pointer">${escapeHtml(l.nama)}${l.kapasitas ? ' · ' + escapeHtml(l.kapasitas) : ''}</button>`).join('')}</div></div>` : ''}
+          ${layouts.length ? `<div class="space-y-2"><p class="text-xs font-bold text-ink">Pilih tata letak ruang</p><div class="flex flex-wrap gap-2">${layouts.map((l, i) => `<button type="button" onclick="selectRoomDetailLayout('${escapeHtml(l.nama)}', this, '${escapeHtml(l.foto || '')}')" class="layout-pill-btn ${i === 0 ? 'active' : ''} px-3.5 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold text-ink cursor-pointer">${escapeHtml(l.nama)}${l.kapasitas ? ' · ' + escapeHtml(l.kapasitas) : ''}</button>`).join('')}</div></div>` : ''}
           ${equips.length ? `<div class="space-y-2"><p class="text-xs font-bold text-ink">Fasilitas tersedia</p><div class="flex flex-wrap gap-1.5">${equips.map((eq) => `<span class="px-3 py-1 rounded-full bg-stone-100 text-[11px] font-medium text-stone-700">${escapeHtml(eq)}</span>`).join('')}</div></div>` : ''}
           <div class="pt-3 border-t border-stone-200/80 space-y-2.5">
             <div class="flex items-center justify-between">
@@ -3037,32 +3212,45 @@
                     <span class="text-[10px] font-semibold text-ojk shrink-0">Detail ›</span>
                   </div>
                 </button>`;
-            }).join('')}</div>` : '<div class="p-4 rounded-2xl border border-dashed border-stone-200 text-center text-xs text-ink-muted">Belum ada agenda mendatang — ruangan ini siap dipesan.</div>'}
+            }).join('')}</div>` : '<div class="p-4 rounded-2xl border border-dashed border-stone-200 text-center text-xs text-ink-muted">Belum ada agenda mendatang.</div>'}
           </div>
         </div>`;
       document.getElementById('actionModalFooter').innerHTML = `
-        <button type="button" onclick="bookRoomWithSelectedLayout('${escapeHtml(room.id)}')" class="w-full py-3.5 px-5 rounded-full bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark active:scale-[0.99] transition-[background-color,transform] min-h-[48px] flex items-center justify-between shadow-md cursor-pointer">
-          <span>Ajukan ruangan ini</span>
+        <button type="button" onclick="shareRoomInfo('${escapeHtml(room.id)}')" aria-label="Bagikan info ruangan" class="px-4 py-3 rounded-full border border-stone-300 bg-white text-xs font-semibold text-ink hover:bg-stone-50 inline-flex items-center justify-center gap-1.5 min-h-[48px] shrink-0 cursor-pointer">
+          <svg class="w-4 h-4 text-ojk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Bagikan</span>
+        </button>
+        <button type="button" onclick="bookRoomWithSelectedLayout('${escapeHtml(room.id)}')" class="flex-1 py-3.5 px-5 rounded-full bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark active:scale-[0.99] transition-[background-color,transform] min-h-[48px] flex items-center justify-between shadow-md cursor-pointer">
+          <span>Ajukan ruangan</span>
           <span class="text-xs font-medium text-red-100">${escapeHtml(room.kapasitas_teks)}</span>
         </button>`;
       openModal('actionModal');
     }
 
+    function selectRoomDetailThumb(idx, btnEl) {
+      const items = state.currentDetailMedia || [];
+      if (!items[idx]) return;
+      const img = document.getElementById('roomDetailMainImg');
+      if (img) img.src = items[idx].url;
+      document.querySelectorAll('.room-thumb-btn').forEach((b) => {
+        b.classList.toggle('border-ojk', b === btnEl);
+        b.classList.toggle('border-stone-200', b !== btnEl);
+      });
+      hapticTap(6);
+    }
+
+    function openCurrentRoomDetailLightbox() {
+      const items = state.currentDetailMedia || [];
+      if (!items.length) return;
+      const curSrc = document.getElementById('roomDetailMainImg')?.src || '';
+      const idx = Math.max(0, items.findIndex((it) => curSrc && (curSrc.includes(it.url) || it.url.includes(curSrc))));
+      openRoomLightbox(items, idx);
+    }
+
     function openRoomGallery(roomId) {
       const room = state.rooms.find((r) => r.id === roomId);
       if (!room) return;
-      const rawImgs = (room.galeri_foto && room.galeri_foto.length) ? room.galeri_foto : (room.foto_utama ? [room.foto_utama] : []);
-      if (!rawImgs.length) {
-        showStatusPopup('warning', 'Foto belum tersedia', 'Galeri foto untuk ruangan ini belum ditambahkan.');
-        return;
-      }
-      const imgs = rawImgs.map((u) => optimizeImageUrl(u, 1100));
-      document.getElementById('galleryTitle').textContent = `${room.nama} (${room.kapasitas_teks})`;
-      document.getElementById('galleryMainImg').src = imgs[0];
-      document.getElementById('galleryThumbs').innerHTML = imgs.map((url, idx) =>
-        `<button type="button" onclick="document.getElementById('galleryMainImg').src='${escapeHtml(url)}'" class="shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-ojk' : 'border-zinc-200'}"><img src="${escapeHtml(url)}" alt="Foto ${idx + 1}" class="w-full h-full object-cover"></button>`
-      ).join('');
-      openModal('galleryModal');
+      openRoomLightbox(buildRoomMediaItems(room), 0);
     }
 
     function bookSpecificRoom(roomId) {
@@ -4298,6 +4486,10 @@
         </div>`;
 
       document.getElementById('actionModalFooter').innerHTML = `
+        <button type="button" onclick="shareAgendaInfo('${escapeHtml(b.id)}')" aria-label="Bagikan jadwal" class="px-3.5 py-2.5 rounded-full border border-stone-300 bg-white text-xs font-semibold text-ink hover:bg-stone-50 inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
+          <svg class="w-4 h-4 text-ojk shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="hidden sm:inline">Bagikan</span>
+        </button>
         <button type="button" onclick="openPublicLetterPreview('${escapeHtml(b.id)}')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full bg-[#1E1918] text-white text-xs font-semibold hover:bg-ojk transition-colors inline-flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>${letterLabel}</span>
@@ -7009,12 +7201,39 @@
         card.addEventListener('touchcancel', endDrag, { passive: true });
       }
       document.addEventListener('keydown', (ev) => {
+        const lb = document.getElementById('roomLightbox');
+        if (lb && lb.classList.contains('is-open')) {
+          if (ev.key === 'Escape') closeRoomLightbox();
+          if (ev.key === 'ArrowRight') stepRoomLightbox(1);
+          if (ev.key === 'ArrowLeft') stepRoomLightbox(-1);
+          return;
+        }
         if (ev.key !== 'Escape') return;
-        ['galleryModal', 'actionModal', 'loginModal'].forEach((mid) => {
+        ['actionModal', 'loginModal'].forEach((mid) => {
           const el = document.getElementById(mid);
           if (el && el.classList.contains('is-open')) closeModal(mid);
         });
       });
+
+      // Swipe Kiri/Kanan & Geser Turun Tutup pada Lightbox Fullscreen
+      const lbStage = document.getElementById('lightboxStage');
+      if (lbStage) {
+        let sx = 0, sy = 0;
+        lbStage.addEventListener('touchstart', (ev) => {
+          sx = ev.touches[0].clientX;
+          sy = ev.touches[0].clientY;
+        }, { passive: true });
+        lbStage.addEventListener('touchend', (ev) => {
+          if (state.lightboxZoomed) return;
+          const dx = ev.changedTouches[0].clientX - sx;
+          const dy = ev.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            stepRoomLightbox(dx < 0 ? 1 : -1);
+          } else if (dy > 85 && Math.abs(dy) > Math.abs(dx)) {
+            closeRoomLightbox();
+          }
+        }, { passive: true });
+      }
     })();
 
     // ========================================================================

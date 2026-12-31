@@ -1,4 +1,4 @@
-const CACHE_VERSION = '10.9.0';
+const CACHE_VERSION = '11.0.0';
 const CACHE_NAME = 'simaru-ojk-diy-v' + CACHE_VERSION;
 const STATIC_ASSETS = [
   './',
