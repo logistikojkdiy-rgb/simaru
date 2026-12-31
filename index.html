@@ -270,17 +270,59 @@
       display: inline;
     }
     /* ========================================================================
+       STRICT AUTH GATE v14.0 (Sebelum masuk: hanya halaman Masuk / Pendaftaran)
+       ======================================================================== */
+    body.auth-locked #appSidebar,
+    body.auth-locked > header,
+    body.auth-locked > main,
+    body.auth-locked nav[aria-label="Navigasi seluler"],
+    body.auth-locked #maruFabWrap,
+    body.auth-locked #mobileMenuSheet,
+    body.auth-locked #bottomSheetBackdrop,
+    body.auth-locked #ptrIndicator {
+      display: none !important;
+    }
+    body.auth-locked #loginModal {
+      display: flex !important;
+      opacity: 1 !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 40 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background:
+        radial-gradient(65% 45% at 10% 0%, rgba(139, 30, 36, 0.08) 0%, transparent 65%),
+        radial-gradient(55% 45% at 95% 100%, rgba(217, 119, 6, 0.07) 0%, transparent 65%),
+        #FBF8F4 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 20px 16px !important;
+      overflow-y: auto !important;
+    }
+    body.auth-locked #loginModal .simaru-modal-card {
+      transform: none !important;
+      opacity: 1 !important;
+      border-radius: 26px !important;
+      box-shadow: 0 24px 60px -24px rgba(30, 25, 24, 0.18), 0 2px 6px rgba(30, 25, 24, 0.04) !important;
+      max-height: none !important;
+      margin: auto !important;
+    }
+    body.auth-locked #btnCloseLoginModal {
+      display: none !important;
+    }
+
+    /* ========================================================================
        MARU 3D INTERACTIVE FLOATING ASSISTANT (Translucent, Draggable, Minimizable)
        ======================================================================== */
     #maruFabWrap {
       position: fixed;
-      right: 16px;
-      bottom: calc(84px + env(safe-area-inset-bottom));
+      right: 12px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
       z-index: 34;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      opacity: var(--maru-opacity, 0.68);
+      opacity: var(--maru-opacity, 0.72);
       transition: opacity 0.22s ease;
     }
     #maruFabWrap:hover, #maruFabWrap:focus-within, #maruFabWrap.is-dragging {
@@ -291,19 +333,23 @@
         right: 24px;
         bottom: 24px;
       }
+      #maruFabBtn {
+        width: 56px;
+        height: 56px;
+      }
     }
     #maruFabWrap.is-dragging {
       transition: none !important;
     }
     #maruFabBtn {
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.58);
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(14px) saturate(140%);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 12px 28px -10px rgba(30, 25, 24, 0.24), inset 0 2px 6px rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 24px -8px rgba(30, 25, 24, 0.24), inset 0 2px 6px rgba(255, 255, 255, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -753,7 +799,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col auth-locked">
 
   <!-- Splashscreen Pembuka Gaya iPhone "Halo." (Profesional, tanpa tulisan Simaru di bawah logo) -->
   <div id="simaruSplash" class="no-print" aria-label="Memuat aplikasi">
@@ -1925,7 +1971,7 @@
         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg>
       </button>
       <button id="maruFabBtn" type="button" aria-label="Buka asisten Maru" title="Ketuk untuk chat Maru, geser untuk pindah posisi">
-        <svg class="maru-bot-svg w-11 h-11 drop-shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="maru-bot-svg w-9 h-9 md:w-11 md:h-11 drop-shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="maruHeadGrad" cx="35%" cy="28%" r="72%">
               <stop offset="0%" stop-color="#FFFFFF"/>
@@ -2137,23 +2183,32 @@
     </div>
   </div>
 
-  <!-- Modal Masuk (OTP Email OJK / Uji Coba) -->
-  <div id="loginModal" onclick="if(event.target===this)closeModal('loginModal')" class="no-print simaru-modal simaru-sheet-modal fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-0 sm:p-4">
-    <div class="simaru-modal-card bg-white rounded-t-3xl sm:rounded-2xl border border-zinc-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto safe-bottom">
+  <!-- Gerbang Masuk & Pendaftaran Penuh (v14.0 Strict Auth Gate) -->
+  <div id="loginModal" onclick="if(event.target===this && state.user)closeModal('loginModal')" class="no-print simaru-modal simaru-sheet-modal fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-0 sm:p-4">
+    <div class="simaru-modal-card bg-white rounded-t-3xl sm:rounded-2xl border border-stone-200/90 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto safe-bottom">
       <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="font-heading text-lg font-bold text-ink">Masuk ke Simaru OJK DIY</h3>
-          <p class="text-xs text-ink-muted mt-1">Pakai email <strong>@ojk.go.id</strong> atau email terdaftar.</p>
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="./assets/simaru-splash.png" alt="Logo Simaru OJK DIY" class="w-11 h-11 rounded-2xl object-contain border border-stone-200 bg-white p-1.5 shadow-sm shrink-0">
+          <div class="min-w-0">
+            <h3 class="font-heading text-lg font-extrabold text-ink leading-tight">Simaru OJK DIY</h3>
+            <p class="text-xs text-ink-muted mt-0.5">Masuk atau daftar untuk menggunakan layanan ruang rapat.</p>
+          </div>
         </div>
-        <button type="button" onclick="closeModal('loginModal')" aria-label="Tutup" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
+        <button type="button" id="btnCloseLoginModal" onclick="closeModal('loginModal')" aria-label="Tutup" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
+      <!-- Switcher Utama Gerbang: Masuk vs Daftar Akun Baru -->
+      <div id="authGateMainTabs" class="grid grid-cols-2 p-1 rounded-full bg-stone-100 border border-stone-200/80 text-xs font-bold">
+        <button type="button" id="tabGateMasuk" onclick="switchAuthGateView('login')" class="py-2.5 rounded-full bg-[#1E1918] text-white shadow-sm transition-colors cursor-pointer">Masuk</button>
+        <button type="button" id="tabGateDaftar" onclick="switchAuthGateView('register')" class="py-2.5 rounded-full text-ink-muted hover:text-ink transition-colors cursor-pointer">Daftar Baru</button>
+      </div>
+
       <div id="loginStepEmail" class="space-y-4">
         <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-100 border border-zinc-200 text-xs font-semibold">
-          <button type="button" id="tabLoginPass" onclick="setLoginMode('password')" class="py-2 rounded-lg bg-white text-ink shadow-sm">Kata sandi</button>
-          <button type="button" id="tabLoginOtp" onclick="setLoginMode('otp')" class="py-2 rounded-lg text-ink-muted">Kode OTP 8 digit</button>
+          <button type="button" id="tabLoginPass" onclick="setLoginMode('password')" class="py-2 rounded-lg bg-white text-ink shadow-sm cursor-pointer">Kata sandi</button>
+          <button type="button" id="tabLoginOtp" onclick="setLoginMode('otp')" class="py-2 rounded-lg text-ink-muted cursor-pointer">Kode OTP 8 digit</button>
         </div>
         <div>
           <label for="loginEmailInput" class="block text-sm font-semibold text-ink mb-1.5">Alamat email</label>
@@ -2162,7 +2217,7 @@
         <div id="loginPasswordWrap">
           <div class="flex items-center justify-between mb-1.5">
             <label for="loginPasswordInput" class="block text-sm font-semibold text-ink">Kata sandi</label>
-            <button type="button" onclick="openForgotPasswordHint()" class="text-[11px] font-semibold text-ojk hover:underline">Lupa kata sandi?</button>
+            <button type="button" onclick="openForgotPasswordHint()" class="text-[11px] font-semibold text-ojk hover:underline cursor-pointer">Lupa kata sandi?</button>
           </div>
           <div class="relative">
             <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter huruf & angka" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-zinc-300 text-sm min-h-[44px]">
@@ -2170,9 +2225,9 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
-          <p class="text-[11px] text-ink-muted mt-1">Simpan sandi di browser/HP agar masuk otomatis pakai sidik jari. Aktivasi awal? Pilih tab <strong>Kode OTP 8 digit</strong>.</p>
+          <p class="text-[11px] text-ink-muted mt-1.5">Belum punya sandi? Pilih <strong>Kode OTP 8 digit</strong> untuk aktivasi awal.</p>
         </div>
-        <button type="button" id="btnLoginPrimary" onclick="handleLoginPrimary()" class="w-full py-3 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[46px]">Masuk</button>
+        <button type="button" id="btnLoginPrimary" onclick="handleLoginPrimary()" class="w-full py-3 rounded-full bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark transition min-h-[46px] shadow-sm cursor-pointer">Masuk</button>
         <div id="demoQuickSwitch" class="hidden pt-3 border-t border-zinc-100 space-y-2">
           <p class="text-xs text-ink-muted text-center">Pratinjau cepat (sebelum layanan tersambung penuh):</p>
           <div class="grid grid-cols-2 gap-2">
@@ -2191,14 +2246,14 @@
         <p class="text-sm text-ink-muted">Masukkan <strong>8 digit kode</strong> yang dikirim ke <strong id="otpTargetEmail" class="text-ink"></strong>.</p>
         <input id="loginOtpInput" type="text" inputmode="numeric" maxlength="8" placeholder="00000000" class="w-full px-3 py-3 rounded-xl border border-zinc-300 text-center text-lg font-bold tracking-[0.22em] tabular-nums min-h-[48px]">
         <div class="flex gap-2">
-          <button type="button" onclick="resetLoginStep()" class="px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-medium min-h-[44px]">Ganti email</button>
-          <button type="button" onclick="verifyOtpLogin()" class="flex-1 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Verifikasi & masuk</button>
+          <button type="button" onclick="resetLoginStep()" class="px-4 py-2.5 rounded-full border border-zinc-300 text-sm font-medium min-h-[44px] cursor-pointer">Ganti email</button>
+          <button type="button" onclick="verifyOtpLogin()" class="flex-1 py-2.5 rounded-full bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px] cursor-pointer">Verifikasi &amp; masuk</button>
         </div>
       </div>
 
       <div id="loginStepRegister" class="hidden space-y-3">
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          <strong>Email belum terdaftar di data SPRR.</strong> Silakan lengkapi pendaftaran akun di bawah ini terlebih dahulu.
+        <div id="regInfoBanner" class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-ink-muted leading-relaxed">
+          Lengkapi data di bawah ini untuk mendaftar. Email <strong class="text-ink">@ojk.go.id</strong> langsung aktif lewat kode OTP 8 digit.
         </div>
         <div>
           <label for="regNama" class="block text-xs font-semibold text-ink-muted mb-1">Nama lengkap</label>
@@ -2220,15 +2275,17 @@
             <input id="regEmailOjk" type="email" placeholder="nama@ojk.go.id" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
           </div>
           <div>
-            <label for="regEmailPribadi" class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (alternatif)</label>
+            <label for="regEmailPribadi" class="block text-xs font-semibold text-ink-muted mb-1">Email pribadi (opsional)</label>
             <input id="regEmailPribadi" type="email" placeholder="nama@gmail.com" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm min-h-[42px]">
           </div>
         </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="resetLoginStep()" class="px-4 py-2.5 rounded-xl border border-zinc-300 text-sm font-medium min-h-[44px]">Kembali</button>
-          <button type="button" onclick="submitSelfRegistration()" class="flex-1 py-2.5 rounded-xl bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px]">Daftar akun</button>
+          <button type="button" onclick="switchAuthGateView('login')" class="px-4 py-2.5 rounded-full border border-zinc-300 text-sm font-medium min-h-[44px] cursor-pointer">Kembali</button>
+          <button type="button" onclick="submitSelfRegistration()" class="flex-1 py-2.5 rounded-full bg-ojk text-white text-sm font-semibold hover:bg-ojk-dark min-h-[44px] cursor-pointer">Daftar &amp; kirim OTP</button>
         </div>
       </div>
+
+      <p class="text-[11px] text-center text-ink-subtle pt-1 border-t border-stone-100">Dikelola oleh Tim Logistik OJK Daerah Istimewa Yogyakarta</p>
     </div>
   </div>
 
@@ -3467,7 +3524,7 @@
                 <span class="w-1.5 h-1.5 rounded-full ${live.isBusyNow ? 'bg-ojk' : 'bg-emerald-500'}"></span>
                 ${live.isBusyNow ? 'Dipakai s.d. ' + live.busyUntil : 'Tersedia sekarang'}
               </span>
-              <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-[10px] font-semibold shadow-sm">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                 ${mediaItems.length > 1 ? `1/${mediaItems.length} · Perbesar` : 'Perbesar'}
               </span>
@@ -3613,10 +3670,58 @@
       }).catch(() => {});
     }
 
+    function syncAppAuthGate() {
+      const locked = !state.user && !tvOverlayActive;
+      document.body.classList.toggle('auth-locked', locked);
+      const maruWrap = document.getElementById('maruFabWrap');
+      if (maruWrap) {
+        maruWrap.classList.toggle('hidden', locked || tvOverlayActive);
+      }
+      if (locked) {
+        closeMaruChat();
+        closeBottomMenuSheet();
+        const modal = document.getElementById('loginModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex', 'is-open');
+        }
+      }
+    }
+
+    function switchAuthGateView(tab) {
+      const isReg = tab === 'register';
+      const btnMasuk = document.getElementById('tabGateMasuk');
+      const btnDaftar = document.getElementById('tabGateDaftar');
+      if (btnMasuk) btnMasuk.className = !isReg
+        ? 'py-2.5 rounded-full bg-[#1E1918] text-white shadow-sm transition-colors cursor-pointer'
+        : 'py-2.5 rounded-full text-ink-muted hover:text-ink transition-colors cursor-pointer';
+      if (btnDaftar) btnDaftar.className = isReg
+        ? 'py-2.5 rounded-full bg-[#1E1918] text-white shadow-sm transition-colors cursor-pointer'
+        : 'py-2.5 rounded-full text-ink-muted hover:text-ink transition-colors cursor-pointer';
+
+      if (isReg) {
+        const regUnit = document.getElementById('regUnit');
+        if (regUnit && state.units.length) {
+          regUnit.innerHTML = state.units.map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.nama)}</option>`).join('');
+        }
+        const typedEmail = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
+        if (typedEmail) {
+          const isOjk = typedEmail.endsWith('@ojk.go.id');
+          if (!document.getElementById('regEmailOjk').value) document.getElementById('regEmailOjk').value = isOjk ? typedEmail : '';
+          if (!document.getElementById('regEmailPribadi').value) document.getElementById('regEmailPribadi').value = isOjk ? '' : typedEmail;
+        }
+        document.getElementById('loginStepEmail').classList.add('hidden');
+        document.getElementById('loginStepOtp').classList.add('hidden');
+        document.getElementById('loginStepRegister').classList.remove('hidden');
+      } else {
+        document.getElementById('loginStepEmail').classList.remove('hidden');
+        document.getElementById('loginStepOtp').classList.add('hidden');
+        document.getElementById('loginStepRegister').classList.add('hidden');
+      }
+    }
+
     function resetLoginStep() {
-      document.getElementById('loginStepEmail').classList.remove('hidden');
-      document.getElementById('loginStepOtp').classList.add('hidden');
-      document.getElementById('loginStepRegister').classList.add('hidden');
+      switchAuthGateView('login');
       document.getElementById('otpAccountCard').classList.add('hidden');
       document.getElementById('loginOtpInput').value = '';
     }
@@ -3627,9 +3732,12 @@
       const isOjk = email.endsWith('@ojk.go.id');
       document.getElementById('regEmailOjk').value = isOjk ? email : '';
       document.getElementById('regEmailPribadi').value = isOjk ? '' : email;
-      document.getElementById('loginStepEmail').classList.add('hidden');
-      document.getElementById('loginStepOtp').classList.add('hidden');
-      document.getElementById('loginStepRegister').classList.remove('hidden');
+      const banner = document.getElementById('regInfoBanner');
+      if (banner) {
+        banner.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed';
+        banner.innerHTML = '<strong>Email belum terdaftar di data Simaru.</strong> Silakan lengkapi pendaftaran akun di bawah ini terlebih dahulu.';
+      }
+      switchAuthGateView('register');
     }
 
     async function sendOtpWithMetadata(email, info) {
@@ -3845,8 +3953,12 @@
         }
         if (mobileMenuDot) mobileMenuDot.classList.add('hidden');
       }
+      syncAppAuthGate();
       syncBookingAuthState();
       renderMyBookings();
+      if (state.user && !tvOverlayActive && typeof showMaruInitialGreeting === 'function') {
+        setTimeout(showMaruInitialGreeting, 1100);
+      }
     }
 
     function openProfileMenu() {
@@ -6791,6 +6903,7 @@
       if (!ov) return;
       tvOverlayActive = true;
       tvBootTimestamp = Date.now();
+      syncAppAuthGate();
       ov.classList.remove('hidden');
       document.getElementById('maruFabWrap')?.classList.add('hidden');
       document.body.style.overflow = 'hidden';
@@ -6851,7 +6964,7 @@
       tvOverlayActive = false;
       const ov = document.getElementById('tvKioskOverlay');
       if (ov) { ov.classList.add('hidden'); ov.onmousemove = null; ov.ontouchstart = null; }
-      document.getElementById('maruFabWrap')?.classList.remove('hidden');
+      syncAppAuthGate();
       document.body.style.overflow = '';
       clearInterval(tvClockTimer);
       clearInterval(tvRefreshTimer);
@@ -7438,6 +7551,7 @@
       });
     }
     function closeModal(id) {
+      if (id === 'loginModal' && !state.user && !tvOverlayActive) return;
       const m = document.getElementById(id);
       if (!m) return;
       m.classList.remove('is-open');
@@ -7924,7 +8038,7 @@
     }
 
     function showMaruInitialGreeting() {
-      if (tvOverlayActive) return;
+      if (tvOverlayActive || !state.user) return;
       loadMaruSettings();
       const bubble = document.getElementById('maruGreetingBubble');
       const wrap = document.getElementById('maruFabWrap');
@@ -7933,12 +8047,15 @@
       const isAdmin = state.user?.peran === 'admin';
       const pending = isAdmin ? state.adminBookings.filter((x) => x.status === 'menunggu' || x.status === 'penjadwalan_ulang').length : 0;
       if (isAdmin && pending > 0) {
-        bubble.innerHTML = `<p class="font-semibold text-white">Halo Admin, Maru di sini!</p><p class="text-amber-300 text-[11px] mt-0.5">Ada ${pending} pengajuan menunggu persetujuan.</p>`;
+        bubble.innerHTML = `<p class="font-semibold text-white">Halo Admin, Maru di sini!</p><p class="text-amber-300 text-[11px] mt-0.5">Ada ${pending} pengajuan menunggu.</p>`;
       }
       bubble.classList.add('show');
       clearTimeout(maruGreetingTimer);
-      maruGreetingTimer = setTimeout(() => { bubble.classList.remove('show'); }, 6000);
+      maruGreetingTimer = setTimeout(() => { bubble.classList.remove('show'); }, 3600);
     }
+    window.addEventListener('scroll', () => {
+      document.getElementById('maruGreetingBubble')?.classList.remove('show');
+    }, { passive: true });
 
     function setMaruMinimized(min) {
       const normal = document.getElementById('maruNormalState');
@@ -9283,8 +9400,9 @@
         navigateTo('jadwal');
       }
       renderWizardStep();
-      setTimeout(hideSplash, 380);
       if (qp.get('mode') === 'tv') openTvLobbyMode();
+      syncAppAuthGate();
+      setTimeout(hideSplash, 380);
       checkUrlVerification();
     });
   </script>
