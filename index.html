@@ -760,12 +760,13 @@
     <section id="view-jadwal" class="app-view space-y-6">
       <!-- HEADLINE LANGSUNG DI ATAS KANVAS HANGAT (Tanpa kotak banner gemuk!) -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
-        <div class="space-y-1.5 max-w-xl">
-          <div class="inline-flex items-center gap-2 text-xs font-medium text-ink-muted">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="todayDateLabel">Hari ini</span>
-            <span class="text-stone-400">•</span>
-            <span id="heroAvailNote" class="text-emerald-700 font-semibold">Memeriksa ruang...</span>
+        <div class="space-y-2 max-w-xl w-full">
+          <div class="flex items-center justify-between gap-2">
+            <span id="todayDateLabel" class="text-xs font-medium text-ink-muted truncate">Hari ini</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/95 border border-emerald-200/80 text-[11px] font-bold text-emerald-800 shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="heroAvailNote">Memeriksa...</span>
+            </span>
           </div>
           <h2 class="font-heading text-[26px] sm:text-[32px] font-extrabold tracking-tight text-ink leading-[1.15]">Mau rapat di ruang mana hari ini?</h2>
         </div>
@@ -784,7 +785,7 @@
       <!-- FEATURED ROOMS SCROLL-SNAP CAROUSEL (Kartu tinggi elegan mengintip di kanan, persis Reel!) -->
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-ink-muted">Tersedia sekarang</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-ink-muted">Pilihan ruangan</p>
           <button type="button" onclick="navigateTo('ruangan')" class="text-xs font-semibold text-ojk hover:underline inline-flex items-center gap-1 cursor-pointer">
             Semua ruangan
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -798,7 +799,7 @@
         <div class="snap-item w-[42vw] sm:w-[190px] md:w-auto editorial-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <p class="type-caption font-medium text-ink-muted">Tersedia kini</p>
+            <p class="type-caption font-medium text-ink-muted">Ruang kosong</p>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <p class="font-heading text-2xl font-bold text-ink tabular-nums" id="statAvailNow"><span class="inline-block w-8 h-6 skeleton-shimmer align-middle"></span></p>
@@ -808,7 +809,7 @@
         <div class="snap-item w-[42vw] sm:w-[190px] md:w-auto editorial-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-ojk"></span>
-            <p class="type-caption font-medium text-ink-muted">Agenda hari ini</p>
+            <p class="type-caption font-medium text-ink-muted">Rapat hari ini</p>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <p class="font-heading text-2xl font-bold text-ink tabular-nums" id="statTodayCount"><span class="inline-block w-8 h-6 skeleton-shimmer align-middle"></span></p>
@@ -818,21 +819,21 @@
         <div class="snap-item w-[42vw] sm:w-[190px] md:w-auto editorial-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-stone-400"></span>
-            <p class="type-caption font-medium text-ink-muted">Disetujui bulan ini</p>
+            <p class="type-caption font-medium text-ink-muted">Bulan ini</p>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <p class="font-heading text-2xl font-bold text-ink tabular-nums" id="statMonthApproved"><span class="inline-block w-8 h-6 skeleton-shimmer align-middle"></span></p>
-            <span class="text-xs text-ink-subtle font-medium">acara</span>
+            <span class="text-xs text-ink-subtle font-medium">disetujui</span>
           </div>
         </div>
         <div class="snap-item w-[42vw] sm:w-[190px] md:w-auto editorial-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <p class="type-caption font-medium text-ink-muted">Menunggu proses</p>
+            <p class="type-caption font-medium text-ink-muted">Menunggu</p>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <p class="font-heading text-2xl font-bold text-amber-700 tabular-nums" id="statPendingPublic"><span class="inline-block w-8 h-6 skeleton-shimmer align-middle"></span></p>
-            <span class="text-xs text-ink-subtle font-medium">antrean</span>
+            <span class="text-xs text-ink-subtle font-medium">pengajuan</span>
           </div>
         </div>
       </div>
@@ -931,9 +932,9 @@
     <section id="view-ruangan" class="app-view hidden space-y-5">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
         <div class="space-y-1">
-          <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="roomCatalogAvailNote">Memuat ketersediaan ruangan...</span>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/95 border border-emerald-200/80 text-[11px] font-bold text-emerald-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="roomCatalogAvailNote">Memeriksa...</span>
           </div>
           <h2 class="font-heading text-2xl sm:text-[30px] font-extrabold text-ink tracking-tight leading-tight">Pilih ruang rapat</h2>
           <p class="text-xs sm:text-sm text-ink-muted">Ketuk kartu untuk detail, atau <strong class="text-ink">+</strong> untuk ajukan.</p>
@@ -1215,31 +1216,31 @@
       <div class="editorial-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-200/70">
           <div>
-            <p class="text-xs font-semibold text-ojk">Administrasi Logistik</p>
-            <h2 class="font-heading text-2xl font-extrabold text-ink tracking-tight mt-0.5">Panel Admin Logistik</h2>
-            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Kelola antrean, ruangan, pengguna, dan TV.</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-ojk">OJK DIY</p>
+            <h2 class="font-heading text-2xl font-extrabold text-ink tracking-tight mt-0.5">Kelola Simaru</h2>
+            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Kelola persetujuan, ruangan, pengguna, dan TV.</p>
           </div>
           <button type="button" onclick="pullFromSpreadsheetSprr()" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-1.5 min-h-[40px] shrink-0 self-start sm:self-auto shadow-sm cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></svg>
-            Tarik dari Spreadsheet
+            Sinkron Data SPRR
           </button>
         </div>
         <div class="snap-carousel -mx-2 px-2 pb-1 sm:flex-wrap sm:overflow-visible">
           <button type="button" data-admin-tab="antrean" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#1E1918] text-white inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap shadow-sm cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            Antrean &amp; Data
+            Persetujuan
           </button>
           <button type="button" data-admin-tab="ruang" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
-            Master Ruangan
+            Ruangan
           </button>
           <button type="button" data-admin-tab="divisi" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Master Divisi
+            Divisi
           </button>
           <button type="button" data-admin-tab="pengguna" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Pengguna &amp; RBAC
+            Pengguna &amp; Akses
           </button>
           <button type="button" data-admin-tab="notifikasi" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -1247,19 +1248,19 @@
           </button>
           <button type="button" data-admin-tab="tv" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            Tayangan TV
+            Layar TV
           </button>
           <button type="button" data-admin-tab="arsip" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-            Arsip Batal &amp; Hapus
+            Arsip Batal
           </button>
           <button type="button" data-admin-tab="laporan" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-            Statistik &amp; Cetak
+            Laporan
           </button>
           <button type="button" data-admin-tab="audit" class="snap-item admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stone-200 text-ink hover:bg-stone-50 inline-flex items-center gap-1.5 min-h-[38px] whitespace-nowrap cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Catatan Aktivitas
+            Riwayat Aksi
           </button>
         </div>
       </div>
@@ -2424,9 +2425,9 @@
       const capEl = document.getElementById('statTotalRoomsCap');
       if (capEl) capEl.textContent = `/ ${publikCount} ruang`;
       const heroNote = document.getElementById('heroAvailNote');
-      if (heroNote) heroNote.textContent = `${availNow} dari ${publikCount} ruang tersedia sekarang`;
+      if (heroNote) heroNote.textContent = `${availNow}/${publikCount} Ruang Siap`;
       const catNote = document.getElementById('roomCatalogAvailNote');
-      if (catNote) catNote.textContent = `${availNow} dari ${publikCount} ruangan tersedia saat ini`;
+      if (catNote) catNote.textContent = `${availNow}/${publikCount} Ruang Siap`;
     }
 
     function shiftMonth(delta) {
@@ -2642,23 +2643,41 @@
       const capMatches = String(room.kapasitas_teks || '').match(/\d+/g);
       const capacityNum = capMatches ? Math.max(...capMatches.map(Number)) : 0;
 
-      let summaryText = 'Siap dipakai • Belum ada jadwal hari ini';
+      const formatShortDate = (iso) => {
+        if (!iso) return '-';
+        const d = new Date(iso + 'T12:00:00');
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      };
+
+      let panelLabel = 'Jadwal';
+      let panelValue = 'Belum ada kegiatan';
+      let summaryText = 'Belum ada kegiatan terjadwal';
       let summaryTone = 'emerald';
       if (currentEvent) {
-        summaryText = `Sedang digunakan s.d. ${shortTime(currentEvent.jam_selesai)} WIB`;
+        panelLabel = 'Dipakai hingga';
+        panelValue = `${shortTime(currentEvent.jam_selesai)} WIB`;
+        summaryText = `Dipakai hingga ${shortTime(currentEvent.jam_selesai)} WIB`;
         summaryTone = 'ojk';
       } else if (nextToday) {
-        const extra = todayApproved.length > 1 ? ` (${todayApproved.length} agenda hari ini)` : '';
-        summaryText = `Agenda hari ini • ${shortTime(nextToday.jam_mulai)}–${shortTime(nextToday.jam_selesai)} WIB${extra}`;
+        panelLabel = 'Agenda hari ini';
+        panelValue = `${shortTime(nextToday.jam_mulai)}–${shortTime(nextToday.jam_selesai)} WIB`;
+        const extra = todayApproved.length > 1 ? ` (+${todayApproved.length - 1})` : '';
+        summaryText = `Agenda hari ini · ${panelValue}${extra}`;
         summaryTone = 'amber';
       } else if (todayPending.length) {
-        summaryText = `${todayPending.length} pengajuan menunggu hari ini (${shortTime(todayPending[0].jam_mulai)} WIB)`;
+        panelLabel = 'Menunggu hari ini';
+        panelValue = `${todayPending.length} pengajuan · ${shortTime(todayPending[0].jam_mulai)} WIB`;
+        summaryText = `Menunggu hari ini · ${shortTime(todayPending[0].jam_mulai)} WIB`;
         summaryTone = 'amber';
       } else if (pastToday.length) {
-        summaryText = `Tersedia sekarang • ${pastToday.length} agenda hari ini telah selesai`;
+        panelLabel = 'Hari ini';
+        panelValue = `${pastToday.length} kegiatan selesai`;
+        summaryText = `${pastToday.length} kegiatan hari ini selesai`;
         summaryTone = 'stone';
       } else if (nextFutureDay) {
-        summaryText = `Tersedia hari ini • Berikutnya ${formatIdDate(nextFutureDay.tanggal_mulai)}`;
+        panelLabel = 'Kegiatan berikutnya';
+        panelValue = formatShortDate(nextFutureDay.tanggal_mulai);
+        summaryText = `Kegiatan berikutnya · ${panelValue}`;
         summaryTone = 'emerald';
       }
 
@@ -2667,6 +2686,8 @@
         busyUntil: currentEvent ? shortTime(currentEvent.jam_selesai) : null,
         nextToday: nextToday ? `${shortTime(nextToday.jam_mulai)}–${shortTime(nextToday.jam_selesai)} WIB` : null,
         todayCount: todayAll.length,
+        panelLabel,
+        panelValue,
         summaryText,
         summaryTone,
         upcomingCount,
@@ -2704,23 +2725,29 @@
         const statusBadge = live.isBusyNow
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-ojk shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-ojk"></span>Dipakai s.d. ${live.busyUntil}</span>`
           : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-emerald-700 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia</span>`;
-        const subline = live.summaryText;
+        const panelCls = isDark
+          ? 'bg-white/10 border border-white/15 text-white'
+          : 'bg-stone-100/90 border border-stone-200/80 text-ink';
+        const panelLblCls = isDark ? 'text-red-100/80' : 'text-ink-muted';
 
         return `
           <div class="snap-item room-editorial-card w-[78vw] sm:w-[292px] ${cardCls} rounded-[26px] p-3.5 flex flex-col justify-between gap-3">
-            <div onclick="openRoomDetail('${escapeHtml(r.id)}')" class="cursor-pointer space-y-3">
+            <div onclick="openRoomDetail('${escapeHtml(r.id)}')" class="cursor-pointer space-y-2.5">
               <div class="relative h-36 w-full rounded-2xl overflow-hidden bg-stone-200/40">
                 <img src="${escapeHtml(img)}" alt="${escapeHtml(r.nama)}" data-fallback="${escapeHtml(fallback)}" data-raw="${escapeHtml(r.foto_utama || '')}" onerror="if(this.dataset.rawTried!=='1' && this.dataset.raw){this.dataset.rawTried='1';this.src=this.dataset.raw;}else{this.onerror=null;this.src=this.dataset.fallback;}" class="room-card-img w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>
                 <div class="absolute top-2.5 left-2.5">${statusBadge}</div>
                 <span class="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold">${escapeHtml(r.kapasitas_teks)}</span>
               </div>
-              <div class="px-1 space-y-1">
+              <div class="px-0.5 space-y-2">
                 <h3 class="font-heading font-bold text-[17px] leading-snug truncate">${escapeHtml(r.nama)}</h3>
-                <p class="text-xs ${subCls} truncate">${escapeHtml(subline)}</p>
+                <div class="${panelCls} rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-medium ${panelLblCls} truncate">${escapeHtml(live.panelLabel)}</span>
+                  <span class="text-[11px] font-bold tabular-nums shrink-0">${escapeHtml(live.panelValue)}</span>
+                </div>
               </div>
             </div>
-            <div class="px-1 pt-1 flex items-center justify-between gap-2">
+            <div class="px-0.5 pt-0.5 flex items-center justify-between gap-2">
               <button type="button" onclick="openRoomDetail('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold ${pillCls} cursor-pointer">Jadwal (${live.upcomingCount})</button>
               <button type="button" onclick="bookSpecificRoom('${escapeHtml(r.id)}')" aria-label="Ajukan ${escapeHtml(r.nama)}" class="w-10 h-10 rounded-full ${plusCls} flex items-center justify-center shadow-sm active:scale-95 transition-transform cursor-pointer shrink-0">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
