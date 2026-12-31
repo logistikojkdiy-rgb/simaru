@@ -8516,14 +8516,34 @@
         return;
       }
 
-      // Cek jadwal bersamaan secara real-time!
+      // Rekomendasi Slot Alternatif Otomatis saat jadwal bersamaan (v14.3)
       const conflict = checkMaruSlotConflict(d.roomId, d.dateIso, d.startHm, d.endHm);
       if (conflict.approved && !d.kegiatan) {
+        const triedRoomId = d.roomId;
+        const triedStart = d.startHm;
+        const triedEnd = d.endHm;
+        const triedDate = d.dateIso;
         d.startHm = ''; d.endHm = '';
+
+        // Cari maksimal 2 ruangan kosong di jam yang sama
+        const altRooms = publikRooms
+          .filter((r) => r.id !== triedRoomId && !checkMaruSlotConflict(r.id, triedDate, triedStart, triedEnd).approved)
+          .slice(0, 2);
+        // Cari slot alternatif di ruangan yang sama (siang/pagi)
+        const candSlots = [['08:30', '10:30'], ['10:30', '12:00'], ['13:00', '15:00'], ['15:00', '17:00']];
+        const altTime = candSlots.find(([s, e]) => (s !== triedStart || e !== triedEnd) && !checkMaruSlotConflict(triedRoomId, triedDate, s, e).approved);
+
+        const altBtns = [
+          ...altRooms.map((r) => `<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(r.id)}',dateIso:'${escapeHtml(triedDate)}',startHm:'${escapeHtml(triedStart)}',endHm:'${escapeHtml(triedEnd)}'})" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer">${escapeHtml(r.nama.replace(/^Ruang Rapat\s+/i, ''))} (${triedStart})</button>`),
+          ...(altTime ? [`<button type="button" onclick="startMaruGuidedBooking({roomId:'${escapeHtml(triedRoomId)}',dateIso:'${escapeHtml(triedDate)}',startHm:'${altTime[0]}',endHm:'${altTime[1]}'})" class="px-3 py-1 rounded-full bg-sky-700 text-white text-[11px] font-semibold cursor-pointer">Jam ${altTime[0]}–${altTime[1]}</button>`] : [])
+        ].join('');
+
+        const altNote = altBtns ? '<br><span class="text-ink-muted text-[11.5px]">Rekomendasi slot kosong terdekat:</span>' : '';
         appendMaruBubble(
           'bot',
-          `Mohon maaf, <strong>${escapeHtml(room?.nama)}</strong> pada <strong>${formatIdDate(d.dateIso)}</strong> sudah disetujui untuk kegiatan <strong>${escapeHtml(conflict.approved.keterangan_kegiatan)}</strong> (${shortTime(conflict.approved.jam_mulai)}–${shortTime(conflict.approved.jam_selesai)} WIB). Pemesanan di jam bersamaan tidak dapat diproses — silakan pilih jam lain atau ganti ruangan ya.`,
-          `<button type="button" onclick="maruBookingDraft.roomId='';advanceMaruBookingStep()" class="px-3 py-1 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Ganti Ruangan</button>
+          `Mohon maaf, <strong>${escapeHtml(room?.nama)}</strong> pada <strong>${formatIdDate(triedDate)}</strong> sudah disetujui untuk kegiatan <strong>${escapeHtml(conflict.approved.keterangan_kegiatan)}</strong> (${shortTime(conflict.approved.jam_mulai)}–${shortTime(conflict.approved.jam_selesai)} WIB). Pemesanan di jam bersamaan tidak dapat diproses.${altNote}`,
+          `${altBtns}
+           <button type="button" onclick="maruBookingDraft.roomId='';advanceMaruBookingStep()" class="px-3 py-1 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Ganti Ruangan</button>
            <button type="button" onclick="advanceMaruBookingStep()" class="px-3 py-1 rounded-full bg-stone-100 text-[11px] font-semibold text-ink cursor-pointer">Pilih Jam Lain</button>`
         );
         return;
@@ -8911,15 +8931,33 @@
         return { html: `Belum ada ruang rapat publik yang tercatat di Lantai ${fl}.` };
       }
 
-      // 8. Statistik Bulanan & Ruangan Terpadat
-      if (ql.includes('statistik') || ql.includes('paling sering') || ql.includes('terpadat') || ql.includes('rekap bulan')) {
-        const monthPrefix = toLocalIso().slice(0, 7);
-        const mEvents = state.schedule.filter((e) => String(e.tanggal_mulai || '').startsWith(monthPrefix) && e.status === 'disetujui');
-        const freq = {};
-        mEvents.forEach((e) => { freq[e.nama_ruangan] = (freq[e.nama_ruangan] || 0) + 1; });
-        const topR = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+      // 8. Analitik Singkat & Ruangan Terpadat (v14.3)
+      if (ql.includes('statistik') || ql.includes('analitik') || ql.includes('paling sering') || ql.includes('paling ramai') || ql.includes('terpadat') || ql.includes('teraktif') || ql.includes('rekap bulan')) {
+        const monthPrefix = monthFilter || toLocalIso().slice(0, 7);
+        const mAll = state.schedule.filter((e) => String(e.tanggal_mulai || '').startsWith(monthPrefix));
+        const mApproved = mAll.filter((e) => e.status === 'disetujui');
+        const mPending = mAll.filter((e) => e.status === 'menunggu' || e.status === 'penjadwalan_ulang').length;
+        const roomFreq = {};
+        const deptFreq = {};
+        const hourFreq = {};
+        mApproved.forEach((e) => {
+          roomFreq[e.nama_ruangan] = (roomFreq[e.nama_ruangan] || 0) + 1;
+          const u = e.nama_unit || e.departemen_asli || 'Lainnya';
+          deptFreq[u] = (deptFreq[u] || 0) + 1;
+          const hh = shortTime(e.jam_mulai).slice(0, 2);
+          if (hh && hh !== '--') hourFreq[hh] = (hourFreq[hh] || 0) + 1;
+        });
+        const topRooms = Object.entries(roomFreq).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const topDept = Object.entries(deptFreq).sort((a, b) => b[1] - a[1])[0];
+        const peakHr = Object.entries(hourFreq).sort((a, b) => b[1] - a[1])[0];
+        const roomsHtml = topRooms.length
+          ? topRooms.map(([n, c], idx) => `${idx + 1}. <strong>${escapeHtml(n)}</strong> — ${c} kegiatan`).join('<br>')
+          : 'Belum ada kegiatan disetujui pada periode ini.';
         return {
-          html: `Rekap bulan ini: ada <strong>${mEvents.length} kegiatan disetujui</strong>.${topR ? `<br>Ruangan paling aktif: <strong>${escapeHtml(topR[0])}</strong> (${topR[1]} kegiatan).` : ''}`
+          html: `<strong>Ringkasan Analitik (${monthPrefix}):</strong><br>• Disetujui: <strong>${mApproved.length}</strong> · Menunggu: <strong>${mPending}</strong><br><br><strong>Ruangan Paling Ramai:</strong><br>${roomsHtml}${topDept ? `<br><br><strong>Unit Teraktif:</strong> ${escapeHtml(topDept[0])} (${topDept[1]} rapat)` : ''}${peakHr ? `<br><strong>Jam Puncak:</strong> pukul ${peakHr[0]}:00 WIB` : ''}`,
+          actions: state.user?.peran === 'admin'
+            ? `<button type="button" onclick="closeMaruChat();navigateTo('admin');setTimeout(()=>document.querySelector('[data-admin-tab=laporan]')?.click(),100)" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Laporan Lengkap →</button>`
+            : ''
         };
       }
 
@@ -8948,27 +8986,77 @@
         };
       }
 
-      // 11. Jadwal / Pengajuan Saya
-      if (ql.includes('pengajuan saya') || ql.includes('jadwal saya') || ql.includes('riwayat saya') || ql.includes('status saya')) {
+      // 11. Ringkasan Agenda Pribadi ("Jadwal saya minggu ini?", "Booking saya") (v14.3)
+      if (/\b(pengajuan saya|jadwal saya|agenda saya|booking saya|rapat saya|riwayat saya|status saya)\b/.test(ql)) {
         if (!state.user) {
           return {
-            html: 'Biar Maru bisa cek riwayat pribadi Bapak/Ibu, masuk akun dulu ya.',
+            html: 'Biar Maru bisa cek agenda pribadi Bapak/Ibu, masuk akun dulu ya.',
             actions: `<button type="button" onclick="closeMaruChat();openLoginModal()" class="px-3 py-1.5 rounded-full bg-ojk text-white text-[11px] font-semibold cursor-pointer">Masuk Akun →</button>`
           };
         }
-        const mine = state.adminBookings.filter((b) => String(b.email_peminjam || '').toLowerCase() === String(state.user.email_utama || '').toLowerCase() || b.pengguna_id === state.user.id);
-        const upcomingMine = mine.filter((b) => b.tanggal_selesai >= toLocalIso()).slice(0, 3);
+        const myEmails = new Set([state.user.email_utama, state.user.email_ojk, state.user.email_pribadi].filter(Boolean).map((e) => String(e).toLowerCase()));
+        const mine = state.adminBookings.filter((b) => myEmails.has(String(b.email_peminjam || '').toLowerCase()) || b.pengguna_id === state.user.id);
+        const todayIso = toLocalIso();
+        let upcomingMine = mine.filter((b) => b.tanggal_selesai >= todayIso && b.status !== 'dibatalkan' && b.status !== 'ditolak');
+        if (ql.includes('minggu ini')) {
+          const endW = new Date(); endW.setDate(endW.getDate() + 7);
+          const endIso = toLocalIso(endW);
+          upcomingMine = upcomingMine.filter((b) => b.tanggal_mulai <= endIso);
+        }
+        upcomingMine.sort((a, b) => `${a.tanggal_mulai} ${shortTime(a.jam_mulai)}`.localeCompare(`${b.tanggal_mulai} ${shortTime(b.jam_mulai)}`));
         if (!upcomingMine.length) {
           return {
-            html: `Saat ini belum ada pengajuan aktif atas nama <strong>${escapeHtml(state.user.nama_lengkap)}</strong> (total riwayat: ${mine.length} kegiatan).`,
+            html: `Saat ini belum ada agenda aktif${ql.includes('minggu ini') ? ' dalam 7 hari ke depan' : ''} atas nama <strong>${escapeHtml(state.user.nama_lengkap)}</strong> (total riwayat: ${mine.length} kegiatan).`,
             actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full border border-stone-300 text-[11px] font-semibold text-ink cursor-pointer">Lihat Riwayat</button>`
           };
         }
-        const items = upcomingMine.map((b) => `• <strong>${escapeHtml(b.nama_ruangan)}</strong> (${formatIdDate(b.tanggal_mulai)}, ${shortTime(b.jam_mulai)}–${shortTime(b.jam_selesai)} WIB) — ${statusMeta(b.status).label}`).join('<br>');
+        const cards = upcomingMine.slice(0, 4).map((b) => `
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/90 space-y-1 text-[11.5px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-ojk">${escapeHtml(b.nama_ruangan)}</span>
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusMeta(b.status).cls}">${statusMeta(b.status).label}</span>
+            </div>
+            <p class="font-semibold text-ink leading-snug">${escapeHtml(b.keterangan_kegiatan)}</p>
+            <p class="text-ink-muted tabular-nums">${formatIdDate(b.tanggal_mulai)} · ${shortTime(b.jam_mulai)}–${shortTime(b.jam_selesai)} WIB</p>
+            <div class="pt-1 grid grid-cols-3 gap-1">
+              <button type="button" onclick="closeMaruChat();printBookingSlip('${escapeHtml(b.id)}')" class="py-1 rounded-full border border-stone-200 bg-white text-[10px] font-semibold text-ink cursor-pointer">PDF</button>
+              <button type="button" onclick="closeMaruChat();openUserRescheduleModal('${escapeHtml(b.id)}')" class="py-1 rounded-full border border-sky-200 bg-sky-50 text-[10px] font-semibold text-sky-800 cursor-pointer">Ubah</button>
+              <button type="button" onclick="closeMaruChat();openUserCancelModal('${escapeHtml(b.id)}')" class="py-1 rounded-full border border-red-200 bg-red-50 text-[10px] font-semibold text-red-700 cursor-pointer">Batal</button>
+            </div>
+          </div>`).join('');
         return {
-          html: `Ini agenda aktif Bapak/Ibu:<br>${items}`,
+          html: `<p class="font-semibold mb-1.5">Agenda aktif Bapak/Ibu (${upcomingMine.length}):</p><div class="space-y-2">${cards}</div>`,
           actions: `<button type="button" onclick="closeMaruChat();navigateTo('riwayat')" class="px-3 py-1.5 rounded-full bg-[#1E1918] text-white text-[11px] font-semibold cursor-pointer">Buka Tab Saya →</button>`
         };
+      }
+
+      // 11B. Ubah Jadwal & Batal Langsung via Chat (v14.3)
+      if (/\b(batal|batalkan|cancel|hapus|geser|ubah jadwal|pindah jam|jadwal ulang|reschedule)\b/.test(ql)) {
+        const isCancelIntent = /\b(batal|batalkan|cancel|hapus)\b/.test(ql) && !/\b(ubah|geser|pindah|reschedule|jadwal ulang)\b/.test(ql);
+        const wantsSpecific = Boolean(matchedRoom || dateIso || /smr-\d+/i.test(ql));
+        if (state.user && (wantsSpecific || /\b(rapat|jadwal|booking|pengajuan|acara)\b/.test(ql))) {
+          const myEmails = new Set([state.user.email_utama, state.user.email_ojk, state.user.email_pribadi].filter(Boolean).map((e) => String(e).toLowerCase()));
+          const codeHit = ql.match(/(smr-\d{4}-\w+)/i)?.[1]?.toLowerCase() || '';
+          const todayIso = toLocalIso();
+          let mine = state.adminBookings.filter((b) =>
+            (myEmails.has(String(b.email_peminjam || '').toLowerCase()) || b.pengguna_id === state.user.id) &&
+            b.tanggal_selesai >= todayIso && b.status !== 'dibatalkan' && b.status !== 'ditolak'
+          );
+          if (codeHit) mine = mine.filter((b) => String(b.kode_booking || '').toLowerCase().includes(codeHit));
+          if (matchedRoom) mine = mine.filter((b) => b.ruangan_id === matchedRoom.id);
+          if (dateIso) mine = mine.filter((b) => b.tanggal_mulai <= dateIso && b.tanggal_selesai >= dateIso);
+          if (mine.length) {
+            const target = mine[0];
+            return {
+              html: `Ketemu pengajuan yang cocok untuk ${isCancelIntent ? '<strong>dibatalkan</strong>' : '<strong>diubah jadwalnya</strong>'}:<br>• <strong>${escapeHtml(target.keterangan_kegiatan)}</strong><br>• ${escapeHtml(target.nama_ruangan)} · ${formatIdDate(target.tanggal_mulai)} (${shortTime(target.jam_mulai)}–${shortTime(target.jam_selesai)} WIB)<br>• Kode: <span class="font-mono font-bold">${escapeHtml(target.kode_booking)}</span>`,
+              actions: isCancelIntent
+                ? `<button type="button" onclick="closeMaruChat();openUserCancelModal('${escapeHtml(target.id)}')" class="px-3.5 py-1.5 rounded-full bg-red-700 text-white text-[11px] font-semibold cursor-pointer">Lanjut Batalkan</button>
+                   <button type="button" onclick="closeMaruChat();openUserRescheduleModal('${escapeHtml(target.id)}')" class="px-3 py-1.5 rounded-full border border-sky-200 bg-sky-50 text-sky-800 text-[11px] font-semibold cursor-pointer">Ubah Jadwal Saja</button>`
+                : `<button type="button" onclick="closeMaruChat();openUserRescheduleModal('${escapeHtml(target.id)}')" class="px-3.5 py-1.5 rounded-full bg-sky-700 text-white text-[11px] font-semibold cursor-pointer">Atur Jadwal Baru</button>
+                   <button type="button" onclick="closeMaruChat();openUserCancelModal('${escapeHtml(target.id)}')" class="px-3 py-1.5 rounded-full border border-red-200 bg-red-50 text-red-700 text-[11px] font-semibold cursor-pointer">Batalkan</button>`
+            };
+          }
+        }
       }
 
       // 12. Intent Pesan / Booking Ruangan Langsung via Chat!
