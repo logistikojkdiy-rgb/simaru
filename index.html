@@ -572,6 +572,74 @@
     .tv-slide-enter {
       animation: tvSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    /* ========================================================================
+       SIMARU v10.9 NATIVE MOBILE MOTION PACK (60fps GPU-only: transform & opacity)
+       ======================================================================== */
+    @keyframes appViewEnter {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .app-view-enter {
+      animation: appViewEnter 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    @keyframes microStaggerIn {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .stagger-item {
+      animation: microStaggerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Native Modal & Bottom-Sheet Spring Animation */
+    .simaru-modal {
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+    .simaru-modal.is-open {
+      opacity: 1;
+    }
+    .simaru-modal-card {
+      transform: translate3d(0, 16px, 0) scale(0.97);
+      opacity: 0;
+      transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease;
+      will-change: transform, opacity;
+    }
+    .simaru-modal.is-open .simaru-modal-card {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    @media (max-width: 639px) {
+      .simaru-sheet-modal .simaru-modal-card {
+        transform: translate3d(0, 100%, 0);
+        opacity: 1;
+        transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .simaru-sheet-modal.is-open .simaru-modal-card {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* Tactile Spring Press Physics */
+    .nav-pill-btn, .room-filter-chip, .admin-tab-btn, .room-editorial-card {
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .nav-pill-btn:active, .room-filter-chip:active, .admin-tab-btn:active {
+      transform: scale(0.95);
+    }
+    .room-editorial-card:active {
+      transform: scale(0.985);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .app-view-enter, .stagger-item, .tv-slide-enter, .tv-dock-enter {
+        animation: none !important;
+      }
+      .simaru-modal, .simaru-modal-card, .nav-pill-btn, .room-filter-chip, .admin-tab-btn, .room-editorial-card {
+        transition: none !important;
+      }
+    }
     @keyframes tvDockSwap {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1796,8 +1864,8 @@
   </div>
 
   <!-- Modal Masuk (OTP Email OJK / Uji Coba) -->
-  <div id="loginModal" class="no-print fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-4">
-    <div class="bg-white rounded-2xl border border-zinc-200 max-w-md w-full p-6 shadow-xl space-y-5">
+  <div id="loginModal" onclick="if(event.target===this)closeModal('loginModal')" class="no-print simaru-modal simaru-sheet-modal fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-0 sm:p-4">
+    <div class="simaru-modal-card bg-white rounded-t-3xl sm:rounded-2xl border border-zinc-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto safe-bottom">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 class="font-heading text-lg font-bold text-ink">Masuk ke Simaru OJK DIY</h3>
@@ -1891,9 +1959,9 @@
   </div>
 
   <!-- Modal Tindakan Admin / Detail Ruangan (Bottom Sheet di Mobile, Centered di Desktop) -->
-  <div id="actionModal" class="no-print fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-0 sm:p-4">
-    <div id="actionModalCard" class="bg-white rounded-t-3xl sm:rounded-2xl border border-zinc-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[88vh] sm:max-h-[90vh] overflow-y-auto safe-bottom">
-      <div class="sm:hidden flex justify-center -mt-1 mb-1"><span class="w-10 h-1.5 rounded-full bg-zinc-300"></span></div>
+  <div id="actionModal" onclick="if(event.target===this)closeModal('actionModal')" class="no-print simaru-modal simaru-sheet-modal fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-zinc-900/50 backdrop-blur-[4px] p-0 sm:p-4">
+    <div id="actionModalCard" class="simaru-modal-card bg-white rounded-t-3xl sm:rounded-2xl border border-zinc-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[88vh] sm:max-h-[90vh] overflow-y-auto safe-bottom">
+      <div id="actionModalHandle" class="sm:hidden flex justify-center -mt-1 mb-1 py-1 cursor-grab active:cursor-grabbing"><span class="w-10 h-1.5 rounded-full bg-zinc-300"></span></div>
       <div class="flex items-start justify-between gap-3">
         <h3 id="actionModalTitle" class="font-heading text-lg font-bold text-ink">Rincian pengajuan</h3>
         <button type="button" onclick="closeModal('actionModal')" aria-label="Tutup" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center text-ink-muted">
@@ -1906,8 +1974,8 @@
   </div>
 
   <!-- Modal Galeri Foto Ruangan -->
-  <div id="galleryModal" class="no-print fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/75 p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+  <div id="galleryModal" onclick="if(event.target===this)closeModal('galleryModal')" class="no-print simaru-modal fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/75 p-4">
+    <div class="simaru-modal-card bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
         <h3 id="galleryTitle" class="font-heading font-bold text-base text-ink">Galeri ruangan</h3>
         <button type="button" onclick="closeModal('galleryModal')" aria-label="Tutup galeri" class="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center">
@@ -2369,12 +2437,25 @@
       if (prevUnit) fUnit.value = prevUnit;
     }
 
-    // Navigasi Antar Halaman
+    function hapticTap(ms = 8) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+    }
+
+    // Navigasi Antar Halaman (Transisi Halus Native Mobile v10.9)
     function navigateTo(view) {
+      const changed = state.currentView !== view;
       state.currentView = view;
-      document.querySelectorAll('.app-view').forEach((el) => el.classList.add('hidden'));
+      if (changed) hapticTap(8);
+      document.querySelectorAll('.app-view').forEach((el) => {
+        el.classList.add('hidden');
+        el.classList.remove('app-view-enter');
+      });
       const target = document.getElementById('view-' + view);
-      if (target) target.classList.remove('hidden');
+      if (target) {
+        target.classList.remove('hidden');
+        void target.offsetWidth;
+        target.classList.add('app-view-enter');
+      }
 
       document.querySelectorAll('.nav-desktop').forEach((btn) => {
         btn.classList.toggle('nav-btn-active', btn.dataset.nav === view);
@@ -2587,8 +2668,9 @@
       wrap.innerHTML = list.map((e, idx) => {
         const sm = statusMeta(e.status);
         const isLast = idx === list.length - 1;
+        const delayMs = Math.min(idx, 5) * 35;
         return `
-          <div class="flex gap-3">
+          <div class="flex gap-3 stagger-item" style="animation-delay:${delayMs}ms">
             <div class="w-[54px] shrink-0 text-right pt-0.5">
               <p class="text-xs font-bold text-ink tabular-nums leading-tight">${shortTime(e.jam_mulai)}</p>
               <p class="text-[11px] text-ink-subtle tabular-nums mt-0.5">${shortTime(e.jam_selesai)}</p>
@@ -6852,19 +6934,88 @@
       window.print();
     }
 
-    // Utilitas Modal
+    // Utilitas Modal (Spring Bottom Sheet & Smooth Exit v10.9)
+    const modalCloseTimers = {};
     function openModal(id) {
       const m = document.getElementById(id);
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      if (!m) return;
+      if (modalCloseTimers[id]) { clearTimeout(modalCloseTimers[id]); delete modalCloseTimers[id]; }
+      const card = m.querySelector('.simaru-modal-card');
+      if (card) { card.style.transform = ''; card.style.transition = ''; }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      hapticTap(8);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => { m.classList.add('is-open'); });
+      });
     }
     function closeModal(id) {
       const m = document.getElementById(id);
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-      if (id === 'actionModal') {
-        const card = document.getElementById('actionModalCard');
-        if (card) { card.classList.add('rounded-t-3xl', 'sm:rounded-2xl', 'border-zinc-200'); card.classList.remove('rounded-none', 'border-2', 'border-zinc-900', 'max-w-xl'); }
-      }
+      if (!m) return;
+      m.classList.remove('is-open');
+      if (modalCloseTimers[id]) clearTimeout(modalCloseTimers[id]);
+      modalCloseTimers[id] = setTimeout(() => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        const card = m.querySelector('.simaru-modal-card');
+        if (card) { card.style.transform = ''; card.style.transition = ''; }
+        if (id === 'actionModal' && card) {
+          card.classList.add('rounded-t-3xl', 'sm:rounded-2xl', 'border-zinc-200');
+          card.classList.remove('rounded-none', 'border-2', 'border-zinc-900', 'max-w-xl');
+        }
+        delete modalCloseTimers[id];
+      }, 220);
     }
+
+    // Swipe-Down-to-Dismiss untuk Bottom Sheet Modal (#actionModalCard) & Tombol Escape
+    (function initNativeModalGestures() {
+      const card = document.getElementById('actionModalCard');
+      if (card) {
+        let startY = 0;
+        let currentDy = 0;
+        let dragging = false;
+        card.addEventListener('touchstart', (ev) => {
+          if (window.innerWidth >= 640 || card.scrollTop > 2) return;
+          startY = ev.touches[0].clientY;
+          currentDy = 0;
+          dragging = true;
+          card.style.transition = 'none';
+        }, { passive: true });
+        card.addEventListener('touchmove', (ev) => {
+          if (!dragging) return;
+          const dy = ev.touches[0].clientY - startY;
+          if (dy > 0) {
+            currentDy = dy;
+            card.style.transform = `translate3d(0, ${Math.min(dy, 420)}px, 0)`;
+          } else {
+            dragging = false;
+            card.style.transition = '';
+            card.style.transform = '';
+          }
+        }, { passive: true });
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          card.style.transition = '';
+          if (currentDy > 85) {
+            hapticTap(6);
+            closeModal('actionModal');
+          } else {
+            card.style.transform = '';
+          }
+          currentDy = 0;
+        };
+        card.addEventListener('touchend', endDrag, { passive: true });
+        card.addEventListener('touchcancel', endDrag, { passive: true });
+      }
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Escape') return;
+        ['galleryModal', 'actionModal', 'loginModal'].forEach((mid) => {
+          const el = document.getElementById(mid);
+          if (el && el.classList.contains('is-open')) closeModal(mid);
+        });
+      });
+    })();
 
     // ========================================================================
     // SIMARU v6.0 MOBILE NATIVE ENGINE
